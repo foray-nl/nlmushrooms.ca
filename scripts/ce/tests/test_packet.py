@@ -52,7 +52,7 @@ def test_seo_title_nests_nearest_first(built):
 def test_gaps_logged_against_deficiency_numbers(built):
     gaps = {g["id"]: g for g in built[4].as_list()}
     assert gaps["html-block-tag-table"]["deficiency"] == 2
-    assert gaps["social-flickr"]["deficiency"] == 2 and gaps["legacy-links-in-content"]["count"] == 1
+    assert gaps["social-flickr"]["deficiency"] == 2 and "legacy-links-in-content" not in gaps and gaps["links-rewritten"]["count"] == 1
     assert gaps["blob-total"]["deficiency"] == 3 and gaps["platform-target"]["deficiency"] == 6
 
 

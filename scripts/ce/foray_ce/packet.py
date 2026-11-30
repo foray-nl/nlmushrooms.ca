@@ -12,6 +12,7 @@ import subprocess
 
 import yaml
 
+from . import links as linklib
 from . import redirects as redirectlib
 from . import site as sitelib
 
@@ -153,7 +154,7 @@ def seo_title(site, file):
     return " | ".join(parts + [name])
 
 
-def build_pages(site, uploads_by_path, gaps):
+def build_pages(site, uploads_by_path, gaps, rewrite=None):
     pages, blocks, page_blocks, order = [], [], [], {}
     published_at = source_commit(site.root)[1]
     for file, page in site.pages.items():
@@ -178,6 +179,8 @@ def build_pages(site, uploads_by_path, gaps):
         if body is None:
             gaps.add(2, "page-without-main", f"{file} has no <main>")
             continue
+        if rewrite:
+            body = rewrite(body, file)
         audit_body(body, file, gaps)
         bkey = f"{key}.body"
         blocks.append(record(bkey, {"type": "BetterTogether::Content::Html", "privacy": "public", "visible": True,
@@ -299,7 +302,14 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
     gaps = Gaps()
     by_path = {u["path"]: u for u in uploads if u["status"] == "ok"}
     upload_recs, blobs = build_uploads(site, uploads, gaps)
-    pages, blocks, page_blocks = build_pages(site, by_path, gaps)
+    rewrite, link_report = linklib.make_rewriter(site, uploads, prefix, upload_template)
+    pages, blocks, page_blocks = build_pages(site, by_path, gaps, rewrite)
+    gaps.add(4, "links-rewritten", "Relative page and file links were rewritten to CE paths at build time",
+             len(link_report.rewritten))
+    if link_report.unresolved:
+        gaps.add(4, "links-unresolved", "Relative links that match no page or upload; left as written for the "
+                 "interactive link walk: " + ", ".join(sorted({u for _p, u in link_report.unresolved})[:8]) + " ...",
+                 len(link_report.unresolved))
     areas, items = build_navigation(site, gaps)
     events = build_events(site, by_path, gaps)
     community, contact, socials = build_misc(site, by_path, gaps)
