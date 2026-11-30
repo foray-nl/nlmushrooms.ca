@@ -188,8 +188,8 @@ def build_pages(site, uploads_by_path, gaps):
 
 
 def build_navigation(site, gaps):
-    areas = [record("header", {"visible": True}, {"en": {"name": "Header"}}),
-             record("footer", {"visible": True}, {"en": {"name": "Footer"}})]
+    areas = [record("platform-header", {"visible": True}, {"en": {"name": "Header"}}),
+             record("platform-footer", {"visible": True}, {"en": {"name": "Footer"}})]
     items, position = [], {}
     for file, page in site.pages.items():
         if file == site.home:
@@ -198,7 +198,7 @@ def build_navigation(site, gaps):
         if len(site.chain(file)) > 2:
             gaps.add(2, "nav-depth-3", "Third nav level; NavigationItem nesting depth is unverified")
         position[parent] = position.get(parent, 0) + 1
-        refs = {"navigation_area": ref("navigation_area", "header"), "linkable": ref("page", page_key(site, file))}
+        refs = {"navigation_area": ref("navigation_area", "platform-header"), "linkable": ref("page", page_key(site, file))}
         if parent and parent != site.home:
             refs["parent"] = ref("navigation_item", f"header/{site.path(parent)}")
         items.append(record(f"header/{site.path(file)}", {"item_type": "link", "visible": True, "privacy": "public"},
@@ -211,9 +211,9 @@ def build_navigation(site, gaps):
         gkey = f"footer/group-{group}"
         items.append(record(gkey, {"item_type": "dropdown", "visible": True, "privacy": "public"},
                             {"en": {"title": group.capitalize()}},
-                            {"navigation_area": ref("navigation_area", "footer")}, position=index))
+                            {"navigation_area": ref("navigation_area", "platform-footer")}, position=index))
         for pos, file in enumerate(site.footer.get(group, [])):
-            refs = {"navigation_area": ref("navigation_area", "footer"), "parent": ref("navigation_item", gkey),
+            refs = {"navigation_area": ref("navigation_area", "platform-footer"), "parent": ref("navigation_item", gkey),
                     "linkable": ref("page", page_key(site, file))}
             items.append(record(f"footer/{page_key(site, file)}", {"item_type": "link", "visible": True,
                                                                  "privacy": "public"},
