@@ -35,11 +35,12 @@ def test_pages_nest_by_slug_with_blocks_and_page_blocks(built):
     assert page["translations"]["en"]["title"] == "Foray 2025"
     assert "meta_description" in page["attributes"] and "seo_title" not in page["attributes"]
     blocks = by_key(records(files, "content_blocks"))
-    block = blocks["past-forays/foray-2025.body"]
-    assert block["attributes"]["type"] == "BetterTogether::Content::Html"
+    block = blocks["past-forays/foray-2025.b0"]
+    assert block["attributes"]["type"] == "BetterTogether::Content::RichText"
     assert "<h1>foray_2025</h1>" in block["translations"]["en"]["content"]
-    link = by_key(records(files, "page_blocks"))["past-forays/foray-2025/body"]
-    assert link["refs"] == {"page": "page:past-forays/foray-2025", "block": "content_block:past-forays/foray-2025.body"}
+    link = by_key(records(files, "page_blocks"))["past-forays/foray-2025/0"]
+    assert link["refs"] == {"page": "page:past-forays/foray-2025", "block": "content_block:past-forays/foray-2025.b0"}
+    assert link["position"] == 0
     assert "home" in pages and files["records/pages.yml"][0] == "page"
 
 
@@ -51,9 +52,9 @@ def test_seo_title_nests_nearest_first(built):
 
 def test_gaps_logged_against_deficiency_numbers(built):
     gaps = {g["id"]: g for g in built[4].as_list()}
-    assert gaps["html-block-tag-table"]["deficiency"] == 2
-    assert gaps["social-flickr"]["deficiency"] == 2 and gaps["legacy-links-in-content"]["count"] == 1
-    assert gaps["blob-total"]["deficiency"] == 3 and gaps["platform-target"]["deficiency"] == 6
+    assert "html-block-tag-table" not in gaps and "page-position" not in gaps
+    assert gaps["social-flickr"]["deficiency"] == 2 and "legacy-links-in-content" not in gaps and gaps["links-rewritten"]["count"] == 1
+    assert gaps["blob-licence-unknown"]["deficiency"] == 3 and gaps["platform-target"]["deficiency"] == 6
 
 
 def test_events_use_ce_fields_and_card_art_becomes_the_cover_image(built):
@@ -126,7 +127,7 @@ def test_cli_dry_run_writes_nothing(site_root, tmp_path, capsys):
     out = tmp_path / "pk"
     assert seed_packet.main(["--root", site_root, "--out", str(out), "--dry-run"]) == 0
     assert not out.exists()
-    assert json.loads(capsys.readouterr().out)["blobs"] == 9
+    assert json.loads(capsys.readouterr().out)["blobs"] == 5
 
 
 def test_cli_writes_packet_with_hardlinked_blobs(site_root, tmp_path):
@@ -170,3 +171,33 @@ def test_output_validates_against_cc_schemas_when_available(built, site_root):
     jsonschema.validate(man, load("manifest"))
     for rel in files:
         jsonschema.validate(yaml.safe_load(text[rel]), load("records"))
+
+
+def test_images_are_image_blocks_not_uploads(built):
+    files = built[2]
+    uploads = records(files, "uploads")
+    assert uploads and all(r["files"][0]["attachment"] == "file" for r in uploads)
+    blocks = records(files, "content_blocks")
+    images = [b for b in blocks if b["attributes"]["type"] == "BetterTogether::Content::Image"]
+    for image in images:
+        assert image["files"][0]["attachment"] == "media" and image["key"].startswith("image/")
+    keys = [b["key"] for b in blocks]
+    assert len(keys) == len(set(keys))
+
+
+def test_card_linking_to_an_upload_is_one_download_with_a_preview_image():
+    from foray_ce import blocks
+
+    card = blocks.Card(image=blocks.Image(src="img/cover.jpg", alt="", href=None), href="/f/issue-1",
+                       label="Issue 1", text="Spring")
+    gaps = type("G", (), {"add": lambda *a, **k: None})()
+    parts = packet.card_parts(card, {"issue-1": {"title": "Issue 1"}}, gaps)
+    assert [p[0] for p in parts] == ["download"]
+
+    item = {"slug": "cover", "sha256": "ab" * 32, "path": "x", "size": 1, "content_type": "image/jpeg",
+            "filename": "cover.jpg"}
+    blocks_out, blobs = [], {}
+    key = packet.emit_block(parts[0], "p.b0", blocks_out, {}, blobs, "owner", lambda src: item)
+    rec = blocks_out[0]
+    assert key == rec["key"] and rec["attributes"]["type"].endswith("FileDownloadBlock")
+    assert rec["files"][0]["attachment"] == "preview_image" and item["sha256"] in blobs
