@@ -273,7 +273,8 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve):
         return bkey
     if kind == "events":
         blocks.append(record(bkey, {"type": "BetterTogether::Content::EventsBlock", "privacy": "public", "visible": True,
-                                    "content_data": {"event_scope": part[1]}}))
+                                    "content_data": {"event_scope": part[1], "item_limit": 50,
+                                                     "display_style": "grid"}}))
         return bkey
     if kind == "download":
         key = f"file/{part[1]}-{hashlib.sha1((part[2] + part[3]).encode()).hexdigest()[:6]}"
