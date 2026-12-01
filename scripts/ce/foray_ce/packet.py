@@ -12,14 +12,20 @@ import subprocess
 
 import yaml
 
+from . import blocks as blocklib
 from . import links as linklib
 from . import redirects as redirectlib
 from . import site as sitelib
 
 PACKET_ID = "foray-nl-site"
 COMMUNITY_KEY = "foray-nl"
-TAG_NEEDS_A5 = ("table", "thead", "tbody", "tr", "td", "th", "details", "summary", "section")
-ATTR_NEEDS_A5 = ("id", "role", "scope", "colspan")
+# Tags and attributes the CE Html block sanitizer keeps (BLOCK_HTML_TAGS / BLOCK_HTML_ATTRIBUTES in blocks_helper.rb).
+CE_TAGS = set("""p br strong em b i u s del ins mark small sub sup abbr cite q time address kbd samp var ul ol li dl dt dd a
+span h1 h2 h3 h4 h5 h6 img figure figcaption blockquote pre code div nav section article aside header footer main details
+summary hr table caption thead tbody tfoot tr th td colgroup col""".split())
+CE_ATTRS = set("""href src alt width height loading decoding style title class target rel id role scope colspan rowspan
+headers span open datetime cite lang dir start type""".split()) | {"aria-label", "aria-current", "aria-labelledby",
+                                                                     "aria-describedby", "aria-hidden"}
 VOID = {"br", "hr", "img", "input", "meta", "link", "source", "wbr", "area", "col"}
 TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>")
 
@@ -96,21 +102,12 @@ def _inner(html, pos, tag):
 
 
 def audit_body(html, page, gaps):
-    tags = {m.group(2).lower() for m in TAG.finditer(html)}
-    for name in sorted(tags & set(TAG_NEEDS_A5)):
-        gaps.add(2, "html-block-tag-" + name, f"Html block sanitizer rejects <{name}> (work item A5); used by {page}")
-    for attr in ATTR_NEEDS_A5:
-        if re.search(rf"<[a-zA-Z][^>]*\s{attr}=", html):
-            gaps.add(2, "html-block-attr-" + attr, f"Html block sanitizer drops the {attr} attribute (A5); used by {page}")
-    links = re.findall(r'href="([^"#:]+?)"', html)
-    legacy = [h for h in links if h.endswith(".html") or h.lower().endswith((".pdf", ".xlsx"))]
-    if legacy:
-        gaps.add(4, "legacy-links-in-content", "Body links point at old .html/.pdf paths; the redirect map serves them "
-                 "until the interactive link walk rewrites them", len(legacy))
-    imgs = len(re.findall(r"<img\b", html))
-    if imgs:
-        gaps.add(4, "inline-images-need-upload-refs", "Inline <img> src values are old paths; the protocol has no "
-                 "in-body file reference syntax", imgs)
+    """Report markup the CE Html block sanitizer would strip; the packet keeps it so the gap is visible."""
+    for name in sorted({m.group(2).lower() for m in TAG.finditer(html)} - CE_TAGS):
+        gaps.add(2, "html-block-tag-" + name, f"Html block sanitizer rejects <{name}>; used by {page}")
+    attrs = {a.lower() for tag in re.findall(r"<[a-zA-Z][^>]*>", html) for a in re.findall(r"\s([a-zA-Z-]+)=", tag)}
+    for attr in sorted(attrs - CE_ATTRS):
+        gaps.add(2, "html-block-attr-" + attr, f"Html block sanitizer drops the {attr} attribute; used by {page}")
 
 
 def file_entry(item, attachment):
@@ -118,32 +115,35 @@ def file_entry(item, attachment):
             "content_type": item["content_type"], "checksum": item["sha256"]}
 
 
-def build_uploads(site, uploads, gaps):
-    recs, blobs = [], {}
+def register_blob(blobs, item, owner):
+    """Record a file once by checksum; every record that names it shares the blob."""
+    blobs.setdefault(item["sha256"], {"source": item["path"], "size": item["size"], "owner": owner,
+                                      "media_type": item["content_type"]})
+
+
+def build_uploads(site, uploads, gaps, blobs):
+    """Upload records for documents and spreadsheets. Images are never Uploads: they ride on Image blocks."""
+    recs = []
     owner = site.meta["organization"]["legal_name"]
     for item in uploads:
         if item["status"] != "ok":
             gaps.add(3, "blob-" + item["status"], "File has no real bytes (git lfs pull or locate it)")
             continue
-        entry = file_entry(item, "file")
-        if item["alt"]:
-            entry["alt"] = {"en": item["alt"]}
-        recs.append(record(item["slug"], {"privacy": "public"}, {"en": {"name": item["title"]}}, files=[entry]))
-        blobs.setdefault(item["sha256"], {"source": item["path"], "size": item["size"], "owner": owner,
-                                          "media_type": item["content_type"]})
-    big = [u for u in uploads if u["size"] > 10 * 1024 * 1024]
-    gaps.add(3, "blob-total", f"{sum(u['size'] for u in uploads)} bytes in {len(blobs)} blobs; the 10 MB cap covers the "
-             "YAML only, so blobs need streaming reads and per-blob size policy", len(blobs))
+        if item["kind"] == "image":
+            continue
+        recs.append(record(item["slug"], {"privacy": "public"}, {"en": {"name": item["title"]}},
+                           files=[file_entry(item, "file")]))
+        register_blob(blobs, item, owner)
+    big = [u for u in uploads if u["size"] > 10 * 1024 * 1024 and u["kind"] != "image"]
+    gaps.add(3, "blob-licence-unknown", "Manifest has owner and license per file; the licence of the foray images "
+             "and documents is not recorded in the repository (owner set to the organization)",
+             sum(1 for u in uploads if u["status"] == "ok"))
     if big:
         gaps.add(3, "blob-over-10mb", "Blobs over 10 MB (largest need streaming)", len(big))
-    gaps.add(3, "blob-licence-unknown", "Manifest has owner and license per file; the licence of the foray images "
-             "and documents is not recorded in the repository (owner set to the organization)", len(blobs))
-    gaps.add(2, "upload-source-path", "Upload has no source path or kind field; the old path survives only in the "
-             "redirect map", len(recs))
     ods = [u for u in uploads if u["kind"] == "spreadsheet"]
     if ods:
         gaps.add(2, "spreadsheet-upload", "Confirm Upload accepts .xlsx (species_lists/Omphalina contents.xlsx)", len(ods))
-    return recs, blobs
+    return recs
 
 
 def seo_title(site, file):
@@ -154,20 +154,61 @@ def seo_title(site, file):
     return " | ".join(parts + [name])
 
 
-def build_pages(site, uploads_by_path, gaps, rewrite=None):
+def image_block(item, alt, blobs, owner, seen):
+    """One Image block per (file, alt): reused by every page that shows that picture with that text."""
+    register_blob(blobs, item, owner)
+    base = f"image/{item['slug']}"
+    key = base if seen.setdefault(base, alt) == alt else f"{base}-{hashlib.sha1(alt.encode()).hexdigest()[:6]}"
+    return key, record(key, {"type": "BetterTogether::Content::Image", "privacy": "public", "visible": True},
+                       {"en": {"alt_text": alt}} if alt else None, files=[file_entry(item, "media")])
+
+
+def page_parts(body, page, resolve, uploads_by_slug, gaps):
+    """Body -> ordered block descriptors: ('html', str), ('image', Image), ('download', slug, label), ('gallery', [Image])."""
+    parts = []
+    for kind, value in blocklib.split(body, resolve):
+        if kind != "image":
+            parts.append((kind, value))
+            continue
+        slug = value.href[len("/f/"):].split("/")[0].split("?")[0] if value.href and value.href.startswith("/f/") else None
+        if value.href and not slug:
+            gaps.add(2, "image-link", "Image block has no link field, so a picture that linked to a page is a plain "
+                     "picture (needs link_url on Image)")
+        parts.append(("image", value))
+        if slug and slug in uploads_by_slug:
+            parts.append(("download", slug, value.alt or uploads_by_slug[slug]["title"]))
+    grouped, run = [], []
+    for part in parts + [("end",)]:
+        if part[0] == "image" and not part[1].href:
+            run.append(part[1])
+            continue
+        if len(run) > 1:
+            grouped.append(("gallery", run))
+        else:
+            grouped.extend(("image", img) for img in run)
+        run = []
+        if part[0] != "end":
+            grouped.append(part)
+    return grouped
+
+
+def build_pages(site, uploads, gaps, blobs, rewrite=None):
     pages, blocks, page_blocks, order = [], [], [], {}
     published_at = source_commit(site.root)[1]
+    owner = site.meta["organization"]["legal_name"]
+    resolve = blocklib.resolver(uploads)
+    uploads_by_slug = {u["slug"]: u for u in uploads if u["status"] == "ok" and u["kind"] != "image"}
+    shared = {}
     for file, page in site.pages.items():
         parent = page.get("parent")
         order[parent] = order.get(parent, 0) + 1
         key = page_key(site, file)
         if page.get("image"):
-            gaps.add(2, "page-share-image", "Page has no share image field or alt; the share image is not carried")
+            gaps.add(2, "page-share-image", "Page share image is not carried yet (feature_image is in the registry)")
         if page.get("schema_type"):
             gaps.add(2, "page-schema-type", "Page has no per-page schema_type field (needs yield :structured_data)")
         if page.get("subnav") or page.get("subnav_hidden"):
             gaps.add(2, "page-subnav-flags", "Horizontal section sub-nav and subnav_hidden have no model")
-        gaps.add(2, "page-position", "Page and SocialMediaAccount have no position column; sibling order is not carried")
         gaps.add(2, "page-seo-title", "Page has no separate SEO title; the page title is used")
         # Nested pages carry their path as the slug (about/mission); the Page type has no parent reference.
         attrs = {"slug": key, "privacy": "public", "published_at": published_at, "show_title": True,
@@ -182,12 +223,41 @@ def build_pages(site, uploads_by_path, gaps, rewrite=None):
         if rewrite:
             body = rewrite(body, file)
         audit_body(body, file, gaps)
-        bkey = f"{key}.body"
-        blocks.append(record(bkey, {"type": "BetterTogether::Content::Html", "privacy": "public", "visible": True,
-                                    "content_data": {"html_content": body}}, {"en": {"content": body}}))
-        page_blocks.append(record(f"{key}/body", {}, refs={"page": ref("page", key), "block": ref("content_block", bkey)},
-                                  position=0))
+        for position, part in enumerate(page_parts(body, file, resolve, uploads_by_slug, gaps)):
+            bkey = emit_block(part, f"{key}.b{position}", blocks, shared, blobs, owner, resolve)
+            page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
+                                                                    "block": ref("content_block", bkey)},
+                                      position=position))
     return pages, blocks, page_blocks
+
+
+def emit_block(part, bkey, blocks, shared, blobs, owner, resolve):
+    """Append the block record(s) for one part; return the key of the block the page should show."""
+    kind = part[0]
+    if kind == "html":
+        blocks.append(record(bkey, {"type": "BetterTogether::Content::Html", "privacy": "public", "visible": True,
+                                    "content_data": {"html_content": part[1]}}, {"en": {"content": part[1]}}))
+        return bkey
+    if kind == "download":
+        key = f"file/{part[1]}-{hashlib.sha1(part[2].encode()).hexdigest()[:6]}"
+        if key not in shared:
+            shared[key] = True
+            blocks.append(record(key, {"type": "BetterTogether::Content::FileDownloadBlock", "privacy": "public",
+                                       "visible": True}, {"en": {"label": part[2]}}, refs={"upload": ref("upload", part[1])}))
+        return key
+    images = [part[1]] if kind == "image" else part[1]
+    keys = []
+    for img in images:
+        key, rec = image_block(resolve(img.src), img.alt, blobs, owner, shared.setdefault("alts", {}))
+        if key not in shared:
+            shared[key] = True
+            blocks.append(rec)
+        keys.append(key)
+    if kind == "image":
+        return keys[0]
+    blocks.append(record(bkey, {"type": "BetterTogether::Content::ImageGalleryBlock", "privacy": "public", "visible": True},
+                         refs={"images": [ref("content_block", k) for k in keys]}))
+    return bkey
 
 
 def build_navigation(site, gaps):
@@ -229,7 +299,7 @@ def build_navigation(site, gaps):
 STATUS = {"held": "confirmed", "cancelled": "cancelled"}
 
 
-def build_events(site, uploads_by_path, gaps):
+def build_events(site, uploads_by_path, gaps, blobs):
     recs, seen = [], {}
     for foray in site.forays:
         seen[foray["year"]] = seen.get(foray["year"], 0) + 1
@@ -249,6 +319,7 @@ def build_events(site, uploads_by_path, gaps):
         up = uploads_by_path.get(art) if art else None
         if up:
             files.append(file_entry(up, "cover_image"))
+            register_blob(blobs, up, site.meta["organization"]["legal_name"])
         elif art:
             gaps.add(4, "event-card_art-unresolved", f"card_art {art} is not an inventoried upload (missing file)")
         if foray.get("report"):
@@ -261,12 +332,13 @@ def build_events(site, uploads_by_path, gaps):
     return recs
 
 
-def build_misc(site, uploads_by_path, gaps):
+def build_misc(site, uploads_by_path, gaps, blobs):
     org = site.meta["organization"]
     files = []
     logo = uploads_by_path.get(org.get("logo"))
     if logo:
         files.append(file_entry(logo, "logo"))
+        register_blob(blobs, logo, org["legal_name"])
     community = record(COMMUNITY_KEY, {"privacy": "public"},
                        {"en": {"name": site.meta["name"], "description": site.pages[site.home]["description"]}},
                        files=files or None)
@@ -301,9 +373,10 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
     """Return ({'records/x.yml': (type, [records])}, blobs, gaps)."""
     gaps = Gaps()
     by_path = {u["path"]: u for u in uploads if u["status"] == "ok"}
-    upload_recs, blobs = build_uploads(site, uploads, gaps)
+    blobs = {}
+    upload_recs = build_uploads(site, uploads, gaps, blobs)
     rewrite, link_report = linklib.make_rewriter(site, uploads, prefix, upload_template)
-    pages, blocks, page_blocks = build_pages(site, by_path, gaps, rewrite)
+    pages, blocks, page_blocks = build_pages(site, uploads, gaps, blobs, rewrite)
     gaps.add(4, "links-rewritten", "Relative page and file links were rewritten to CE paths at build time",
              len(link_report.rewritten))
     if link_report.unresolved:
@@ -311,8 +384,8 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
                  "interactive link walk: " + ", ".join(sorted({u for _p, u in link_report.unresolved})[:8]) + " ...",
                  len(link_report.unresolved))
     areas, items = build_navigation(site, gaps)
-    events = build_events(site, by_path, gaps)
-    community, contact, socials = build_misc(site, by_path, gaps)
+    events = build_events(site, by_path, gaps, blobs)
+    community, contact, socials = build_misc(site, by_path, gaps, blobs)
     reds = redirectlib.records(redirectlib.build(site, uploads, prefix, upload_template))
     prefix_rules = [e for e in redirectlib.build(site, uploads, prefix, upload_template) if e["from"].endswith("/*")]
     if prefix_rules:
