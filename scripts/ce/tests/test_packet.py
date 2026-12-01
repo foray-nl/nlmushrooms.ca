@@ -36,7 +36,7 @@ def test_pages_nest_by_slug_with_blocks_and_page_blocks(built):
     assert "meta_description" in page["attributes"] and "seo_title" not in page["attributes"]
     blocks = by_key(records(files, "content_blocks"))
     block = blocks["past-forays/foray-2025.b0"]
-    assert block["attributes"]["type"] == "BetterTogether::Content::Html"
+    assert block["attributes"]["type"] == "BetterTogether::Content::RichText"
     assert "<h1>foray_2025</h1>" in block["translations"]["en"]["content"]
     link = by_key(records(files, "page_blocks"))["past-forays/foray-2025/0"]
     assert link["refs"] == {"page": "page:past-forays/foray-2025", "block": "content_block:past-forays/foray-2025.b0"}

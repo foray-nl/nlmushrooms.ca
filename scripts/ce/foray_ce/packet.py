@@ -163,10 +163,37 @@ def image_block(item, alt, blobs, owner, seen):
                        {"en": {"alt_text": alt}} if alt else None, files=[file_entry(item, "media")])
 
 
+# Prose a steward can edit in the rich text editor. Markup it would flatten (address, tables, forms) stays Html.
+RICH_TEXT_BLOCKERS = re.compile(r"<(address|table|form|iframe|details|time|dl)\b", re.I)
+
+
+def RICH_TEXT_OK(html):
+    return not RICH_TEXT_BLOCKERS.search(html)
+
+
+# Lists replaced whole by a block: the foray directory is the platform's events, listed by an Events block.
+CONTAINERS = {"foray-directory": ("events", "all")}
+
+
+def card_parts(card, uploads_by_slug, gaps):
+    """A card is its cover (Image block) plus, when it links to an upload, a FileDownload with the card's own label."""
+    slug = card.href[len("/f/"):].split("/")[0].split("?")[0] if card.href and card.href.startswith("/f/") else None
+    out = [("image", card.image)]
+    if slug and slug in uploads_by_slug:
+        out.append(("download", slug, card.label or uploads_by_slug[slug]["title"], card.text))
+    elif card.href:
+        gaps.add(2, "image-link", "Image block has no link field, so a picture that linked to a page is a plain "
+                 "picture (needs link_url on Image)")
+    return out
+
+
 def page_parts(body, page, resolve, uploads_by_slug, gaps):
     """Body -> ordered block descriptors: ('html', str), ('image', Image), ('download', slug, label), ('gallery', [Image])."""
     parts = []
-    for kind, value in blocklib.split(body, resolve):
+    for kind, value in blocklib.split(body, resolve, CONTAINERS):
+        if kind == "card":
+            parts.extend(card_parts(value, uploads_by_slug, gaps))
+            continue
         if kind != "image":
             parts.append((kind, value))
             continue
@@ -176,7 +203,7 @@ def page_parts(body, page, resolve, uploads_by_slug, gaps):
                      "picture (needs link_url on Image)")
         parts.append(("image", value))
         if slug and slug in uploads_by_slug:
-            parts.append(("download", slug, value.alt or uploads_by_slug[slug]["title"]))
+            parts.append(("download", slug, value.alt or uploads_by_slug[slug]["title"], ""))
     grouped, run = [], []
     for part in parts + [("end",)]:
         if part[0] == "image" and not part[1].href:
@@ -223,11 +250,13 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         if rewrite:
             body = rewrite(body, file)
         audit_body(body, file, gaps)
-        for position, part in enumerate(page_parts(body, file, resolve, uploads_by_slug, gaps)):
-            bkey = emit_block(part, f"{key}.b{position}", blocks, shared, blobs, owner, resolve)
+        position = 0
+        for index, part in enumerate(page_parts(body, file, resolve, uploads_by_slug, gaps)):
+            bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve)
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
+            position += 1
     return pages, blocks, page_blocks
 
 
@@ -235,15 +264,24 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
     if kind == "html":
+        if RICH_TEXT_OK(part[1]):
+            blocks.append(record(bkey, {"type": "BetterTogether::Content::RichText", "privacy": "public",
+                                        "visible": True}, {"en": {"content": part[1]}}))
+            return bkey
         blocks.append(record(bkey, {"type": "BetterTogether::Content::Html", "privacy": "public", "visible": True,
                                     "content_data": {"html_content": part[1]}}, {"en": {"content": part[1]}}))
         return bkey
+    if kind == "events":
+        blocks.append(record(bkey, {"type": "BetterTogether::Content::EventsBlock", "privacy": "public", "visible": True,
+                                    "content_data": {"event_scope": part[1]}}))
+        return bkey
     if kind == "download":
-        key = f"file/{part[1]}-{hashlib.sha1(part[2].encode()).hexdigest()[:6]}"
+        key = f"file/{part[1]}-{hashlib.sha1((part[2] + part[3]).encode()).hexdigest()[:6]}"
         if key not in shared:
             shared[key] = True
+            fields = {"label": part[2], **({"description": part[3]} if part[3] else {})}
             blocks.append(record(key, {"type": "BetterTogether::Content::FileDownloadBlock", "privacy": "public",
-                                       "visible": True}, {"en": {"label": part[2]}}, refs={"upload": ref("upload", part[1])}))
+                                       "visible": True}, {"en": fields}, refs={"upload": ref("upload", part[1])}))
         return key
     images = [part[1]] if kind == "image" else part[1]
     keys = []
