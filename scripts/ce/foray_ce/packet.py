@@ -176,15 +176,14 @@ CONTAINERS = {"foray-directory": ("events", "all")}
 
 
 def card_parts(card, uploads_by_slug, gaps):
-    """A card is its cover (Image block) plus, when it links to an upload, a FileDownload with the card's own label."""
+    """A card that links to an upload is one FileDownload whose preview_image is the cover; otherwise a plain Image."""
     slug = card.href[len("/f/"):].split("/")[0].split("?")[0] if card.href and card.href.startswith("/f/") else None
-    out = [("image", card.image)]
     if slug and slug in uploads_by_slug:
-        out.append(("download", slug, card.label or uploads_by_slug[slug]["title"], card.text))
-    elif card.href:
+        return [("download", slug, card.label or uploads_by_slug[slug]["title"], card.text, card.image)]
+    if card.href:
         gaps.add(2, "image-link", "Image block has no link field, so a picture that linked to a page is a plain "
                  "picture (needs link_url on Image)")
-    return out
+    return [("image", card.image)]
 
 
 def page_parts(body, page, resolve, uploads_by_slug, gaps):
@@ -277,12 +276,19 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve):
                                                      "display_style": "grid"}}))
         return bkey
     if kind == "download":
+        cover = part[4] if len(part) > 4 else None
         key = f"file/{part[1]}-{hashlib.sha1((part[2] + part[3]).encode()).hexdigest()[:6]}"
         if key not in shared:
             shared[key] = True
             fields = {"label": part[2], **({"description": part[3]} if part[3] else {})}
+            files = []
+            if cover:
+                item = resolve(cover.src)
+                register_blob(blobs, item, owner)
+                files = [file_entry(item, "preview_image")]
             blocks.append(record(key, {"type": "BetterTogether::Content::FileDownloadBlock", "privacy": "public",
-                                       "visible": True}, {"en": fields}, refs={"upload": ref("upload", part[1])}))
+                                       "visible": True}, {"en": fields}, refs={"upload": ref("upload", part[1])},
+                                 files=files or None))
         return key
     images = [part[1]] if kind == "image" else part[1]
     keys = []

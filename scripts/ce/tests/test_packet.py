@@ -183,3 +183,21 @@ def test_images_are_image_blocks_not_uploads(built):
         assert image["files"][0]["attachment"] == "media" and image["key"].startswith("image/")
     keys = [b["key"] for b in blocks]
     assert len(keys) == len(set(keys))
+
+
+def test_card_linking_to_an_upload_is_one_download_with_a_preview_image():
+    from foray_ce import blocks
+
+    card = blocks.Card(image=blocks.Image(src="img/cover.jpg", alt="", href=None), href="/f/issue-1",
+                       label="Issue 1", text="Spring")
+    gaps = type("G", (), {"add": lambda *a, **k: None})()
+    parts = packet.card_parts(card, {"issue-1": {"title": "Issue 1"}}, gaps)
+    assert [p[0] for p in parts] == ["download"]
+
+    item = {"slug": "cover", "sha256": "ab" * 32, "path": "x", "size": 1, "content_type": "image/jpeg",
+            "filename": "cover.jpg"}
+    blocks_out, blobs = [], {}
+    key = packet.emit_block(parts[0], "p.b0", blocks_out, {}, blobs, "owner", lambda src: item)
+    rec = blocks_out[0]
+    assert key == rec["key"] and rec["attributes"]["type"].endswith("FileDownloadBlock")
+    assert rec["files"][0]["attachment"] == "preview_image" and item["sha256"] in blobs
