@@ -7,7 +7,6 @@
   page: omphalina_2026.html
   issues:
     - { issue: 1, pdf: "omphaline/O-17-1.pdf", thumb: images/omphalina/O-17-1.png }
-    - { issue: 2, pdf: "omphaline/O-17-2.pdf", thumb: images/omphalina/O-17-2.png }
 - volume: 16
   year: 2025
   page: omphalina_2025.html
