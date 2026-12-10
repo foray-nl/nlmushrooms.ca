@@ -80,11 +80,7 @@ pages:
     name: Species List
     parent: index.html
     subnav: true
-    description: How the Foray NL species lists are organized, with Omphalina indices, lists by foray, and Flickr and voucher image indexes of Newfoundland and Labrador fungi.
-  - file: species_lists.html
-    name: Omphalina Indices
-    parent: species_list_explanations.html
-    description: Download the Excel spreadsheet indexing Omphalina back issues by author, topic and fungi species covered, from Foray Newfoundland and Labrador.
+    description: How the Foray NL species lists are organized, with lists by foray, and Flickr and voucher image indexes of Newfoundland and Labrador fungi.
   - file: species_list_by_foray.html
     name: Cumulative and Foray Species List
     parent: species_list_explanations.html
@@ -154,9 +150,9 @@ pages:
     parent: omphalina.html
     description: "Download the current issue of Omphalina, Volume 14, No. 3, and recent back issues of the Foray Newfoundland and Labrador newsletter."
   - file: search.html
-    name: Search Back Issues
+    name: Back Issues
     parent: omphalina.html
-    description: Search every back issue of Omphalina by topic, species or author in the Memorial University archive, or browse the indices spreadsheet.
+    description: "Where Omphalina back issues are archived: Library and Archives Canada and Memorial University, with a search by topic, species or author."
   - file: submission_guidelines.html
     name: Submission Guidelines
     parent: omphalina.html

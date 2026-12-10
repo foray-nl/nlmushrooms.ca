@@ -37,8 +37,8 @@ RSpec.describe ApplyLayout do
     end
 
     it 'marks a dropdown item and its parent toggle active on a sub-page' do
-      out = described_class.render(page, 'species_lists.html')
-      expect(out).to include('<a class="dropdown-item active" aria-current="page" href="species_lists.html">')
+      out = described_class.render(page, 'species_list_by_foray.html')
+      expect(out).to include('<a class="dropdown-item active" aria-current="page" href="species_list_by_foray.html">')
       expect(out.scan('dropdown-toggle active').size).to eq(1)
       expect(out).to match(/dropdown-toggle active"[^>]*>Species List</)
     end
