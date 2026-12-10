@@ -1,0 +1,77 @@
+name: Omphalina sync
+
+# Adds Omphalina issues that have appeared in Memorial University's archive and opens a pull request for review.
+on:
+  schedule:
+    - cron: '17 11 * * 1' # Mondays, 11:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: omphalina-sync
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  BRANCH: omphalina-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stop if the last update is still waiting for review
+        id: waiting
+        run: echo "pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" >> "$GITHUB_OUTPUT"
+
+      - uses: ruby/setup-ruby@v1
+        if: steps.waiting.outputs.pr == ''
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Add new issues
+        id: sync
+        if: steps.waiting.outputs.pr == ''
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -qq -y poppler-utils >/dev/null
+          git lfs install --local
+          bundle exec ruby scripts/omphalina_sync.rb --apply | tee "$RUNNER_TEMP/report.txt"
+          if [ -n "$(git status --porcelain -- layout/omphalina.yml)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build and test
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          bundle exec bash scripts/build.sh
+          bundle exec rspec
+
+      - name: Open a pull request
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -q -m 'content(omphalina): add new issues from the archive'
+          git push --force origin "$BRANCH"
+          {
+            echo 'New in the archive. Before merging, open the Netlify preview and check the covers and the Current Issue page.'
+            echo
+            sed -n 's/^added /- /p' "$RUNNER_TEMP/report.txt"
+            echo
+            echo "The build and tests passed in [this run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title 'New Omphalina issue' --body-file "$RUNNER_TEMP/body.md"
+
+      - name: Report a failure
+        if: failure()
+        run: |
+          title='Omphalina sync failed'
+          note="Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          n=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$note"; else gh issue create --title "$title" --body "$note"; fi

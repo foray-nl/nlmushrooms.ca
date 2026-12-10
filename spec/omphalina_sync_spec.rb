@@ -20,6 +20,19 @@ RSpec.describe OmphalinaSync do
     expect(described_class.pdf_url({}, '5')).to end_with('/id/5/download')
   end
 
+  it 'reads the volume and number printed in the PDF' do
+    expect(described_class.printed_number('ISSN | Jan. 2023 • Vol XIV, No. 1 is')).to eq([14, 1])
+    expect(described_class.printed_number('Vol. XVII, Issue 2 November 2026')).to eq([17, 2])
+    expect(described_class.printed_number('A walk in the woods')).to be_nil
+  end
+
+  it 'keeps a second volume of the same year on its own page, listed first' do
+    described_class.add_issue(catalogue, { volume: 13, issue: 1, year: 2021 }, 'a.pdf', 'a.png')
+    expect(catalogue.first['page']).to eq('omphalina_2021_v13.html')
+    site = described_class.register("pages:\n  - file: omphalina_2021.html\n", catalogue.first)
+    expect(site.index('omphalina_2021_v13.html')).to be < site.index("omphalina_2021.html")
+  end
+
   it 'adds a new volume newest first, with its page, registry entry and nav link' do
     described_class.add_issue(catalogue, archive.first, 'omphaline/O-14-2.pdf', 'images/omphalina/O-14-2.png')
     volume = catalogue.first

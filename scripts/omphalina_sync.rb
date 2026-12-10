@@ -35,13 +35,33 @@ module OmphalinaSync
     archive.reject { |a| have.include?([a[:volume], a[:issue]]) }.sort_by { |a| [a[:volume], a[:issue]] }
   end
 
-  def page_name(year) = "omphalina_#{year}.html"
+  # One page per year; a second volume starting in the same year gets its volume number added.
+  def page_name(catalogue, volume, year)
+    name = "omphalina_#{year}.html"
+    catalogue.any? { |v| v['page'] == name } ? "omphalina_#{year}_v#{volume}.html" : name
+  end
+
+  ROMAN = { 'I' => 1, 'V' => 5, 'X' => 10, 'L' => 50 }.freeze
+  MASTHEAD = /\bVol(?:ume|\.)?\s*([IVXL]+|\d+)\b[\s,.]*(?:No\.?|Issue|Number)\s*(\d+)/i
+
+  def roman(text)
+    return text.to_i if text.match?(/\A\d+\z/)
+
+    values = text.upcase.chars.map { |c| ROMAN.fetch(c) }
+    values.each_with_index.sum { |v, i| v < values.fetch(i + 1, 0) ? -v : v }
+  end
+
+  # [volume, issue] as printed in the PDF's text, or nil when none is readable.
+  def printed_number(text)
+    m = MASTHEAD.match(text)
+    m && [roman(m[1]), m[2].to_i]
+  end
 
   # Adds one issue to the catalogue; volumes stay newest first.
   def add_issue(catalogue, issue, pdf, thumb)
     volume = catalogue.find { |v| v['volume'] == issue[:volume] }
     unless volume
-      volume = { 'volume' => issue[:volume], 'year' => issue[:year], 'page' => page_name(issue[:year]), 'issues' => [] }
+      volume = { 'volume' => issue[:volume], 'year' => issue[:year], 'page' => page_name(catalogue, issue[:volume], issue[:year]), 'issues' => [] }
       catalogue << volume
       catalogue.sort_by! { |v| -v['volume'] }
     end
@@ -68,14 +88,14 @@ module OmphalinaSync
         schema_type: CollectionPage
         description: "Omphalina Volume #{volume['volume']}, #{volume['year']}: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
     YAML
-    at = older_position(site_nav, /^  - file: omphalina_(\d{4})\.html$/, volume['year'])
+    at = older_position(site_nav, /^  - file: omphalina_(\d{4})(?:_v\d+)?\.html$/, volume['year'])
     at ? site_nav.dup.insert(at, entry) : site_nav + entry
   end
 
   def link(nav, volume)
     return nav if nav.include?(%(href="#{volume['page']}"))
 
-    at = older_position(nav, /^[ \t]*<li><a class="dropdown-item" href="omphalina_(\d{4})\.html">/, volume['year'])
+    at = older_position(nav, /^[ \t]*<li><a class="dropdown-item" href="omphalina_(\d{4})(?:_v\d+)?\.html">/, volume['year'])
     raise 'No older volume link in the nav partial' unless at
 
     indent = nav[at..][/\A[ \t]*/]
@@ -83,7 +103,7 @@ module OmphalinaSync
   end
 
   def older_position(text, pattern, year)
-    text.to_enum(:scan, pattern).map { Regexp.last_match }.find { |m| m[1].to_i < year }&.begin(0)
+    text.to_enum(:scan, pattern).map { Regexp.last_match }.find { |m| m[1].to_i <= year }&.begin(0)
   end
 
   def volume_page(template, template_volume, volume)
@@ -139,12 +159,17 @@ module OmphalinaSync
     File.binwrite(File.join(ROOT, pdf), data)
     pages = run!('pdfinfo', File.join(ROOT, pdf))[/^Pages:\s+(\d+)/, 1].to_i
     expected = record.dig('objectInfo', 'page')
-    warn "CHECK #{pdf}: #{pages} pages, archive lists #{expected.size}" if expected && expected.size != pages
+    raise "#{pdf}: #{pages} pages, archive lists #{expected.size}" if expected && expected.size != pages
+
+    printed = printed_number(run!('pdftotext', '-l', '3', File.join(ROOT, pdf), '-'))
+    wanted = [issue[:volume], issue[:issue]]
+    raise "#{pdf}: the PDF says Volume #{printed[0]}, No. #{printed[1]}" if printed && printed != wanted
 
     FileUtils.mkdir_p(File.join(ROOT, 'images', 'omphalina'))
     run!('pdftoppm', '-png', '-singlefile', '-f', '1', '-scale-to-x', '208', '-scale-to-y', '-1',
          File.join(ROOT, pdf), File.join(ROOT, thumb.delete_suffix('.png')))
-    puts "added Volume #{issue[:volume]}, No. #{issue[:issue]} (#{pages} pages)"
+    note = printed ? 'number matches the PDF' : 'CHECK THE COVER: no volume/number readable in the PDF'
+    puts "added Volume #{issue[:volume]}, No. #{issue[:issue]} (#{pages} pages, #{(data.bytesize / 1e6).round(1)} MB, #{note})"
     [pdf, thumb]
   end
 
