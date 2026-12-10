@@ -2,6 +2,36 @@
 # Each issue: number, PDF path, cover thumbnail (the existing _wp_generated image). Drives the issue grid on each
 # volume page and the volume list on omphalina.html (scripts/apply_layout.rb). Newest volume first.
 
+- volume: 17
+  year: 2026
+  page: omphalina_2026.html
+  issues:
+    - { issue: 1, pdf: "omphaline/O-17-1.pdf", thumb: images/omphalina/O-17-1.png }
+    - { issue: 2, pdf: "omphaline/O-17-2.pdf", thumb: images/omphalina/O-17-2.png }
+- volume: 16
+  year: 2025
+  page: omphalina_2025.html
+  issues:
+    - { issue: 1, pdf: "omphaline/O-16-1.pdf", thumb: images/omphalina/O-16-1.png }
+- volume: 15
+  year: 2024
+  page: omphalina_2024.html
+  issues:
+    - { issue: 1, pdf: "omphaline/O-15-1.pdf", thumb: images/omphalina/O-15-1.png }
+    - { issue: 2, pdf: "omphaline/O-15-2.pdf", thumb: images/omphalina/O-15-2.png }
+- volume: 14
+  year: 2023
+  page: omphalina_2023.html
+  issues:
+    - { issue: 1, pdf: "omphaline/O-14-1.pdf", thumb: images/omphalina/O-14-1.png }
+    - { issue: 2, pdf: "omphaline/O-14-2.pdf", thumb: images/omphalina/O-14-2.png }
+    - { issue: 3, pdf: "omphaline/O-14-3.pdf", thumb: images/omphalina/O-14-3.png }
+- volume: 13
+  year: 2022
+  page: omphalina_2022.html
+  issues:
+    - { issue: 1, pdf: "omphaline/O-13-1.pdf", thumb: _wp_generated/wpf14fada3_06.png }
+    - { issue: 2, pdf: "omphaline/Omphalina_XIII_No2_2022-Sept (2).pdf", thumb: _wp_generated/wp0cba29c5_06.png }
 - volume: 12
   year: 2021
   page: omphalina_2021.html

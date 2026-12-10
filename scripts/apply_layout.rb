@@ -27,7 +27,7 @@ module ApplyLayout
   ROOT = File.expand_path('..', __dir__)
   PARTIALS = File.join(ROOT, 'layout', 'partials')
   REGIONS = %w[head header nav].freeze
-  GENERATED = %w[meta breadcrumb section-nav social forays reports issues volumes footer].freeze
+  GENERATED = %w[meta breadcrumb section-nav social forays reports issues volumes current footer].freeze
   OMPHALINA = File.join(ROOT, 'layout', 'omphalina.yml')
   FORAYS = File.join(ROOT, 'layout', 'forays.yml')
   SOCIALS = File.join(ROOT, 'layout', 'socials.yml')
@@ -315,6 +315,23 @@ module ApplyLayout
     %(<ul class="report-list">\n#{cards.join}</ul>\n)
   end
 
+  # Heading and cover of the newest issue, for current_issue.html.
+  def current_issue
+    vol = omphalina.first
+    issue = vol['issues'].last
+    w, h = png_size(issue['thumb'])
+    label = "Volume #{vol['volume']}, No. #{issue['issue']}"
+    [
+      %(<h1>Current Issue of Omphalina (#{label})</h1>\n),
+      %(<div class="current-issue">\n  <div>\n),
+      %(    <p>The image to the right shows the cover of the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador. Click on the image to download a PDF file in a separate window.</p>\n),
+      %(    <p>Omphalina is available in Adobe PDF format and can be downloaded, displayed on all Apple, Windows and Android smartphones, tablets, laptops and on desktop computers with Mac and Windows operating systems. Each issue can also be printed in full colour via wireless or direct device to printer connections, although that might be a little taxing on multiple ink cartridges.</p>\n),
+      %(  </div>\n),
+      %(  <a href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{issue['thumb']}" alt="Cover of Omphalina #{label}, the current issue" width="#{w}" height="#{h}" decoding="async"><span class="visually-hidden">Download #{label} (PDF, opens in a new tab)</span></a>\n),
+      %(</div>\n)
+    ].join
+  end
+
   # schema.org Event for a foray that has its own page.
   def event(basename)
     f = foray_for(basename)
@@ -462,7 +479,7 @@ module ApplyLayout
     GENERATED.reduce(source) do |text, name|
       text.gsub(region_pattern(name)) do
         indent = Regexp.last_match(1)
-        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'issues' => issue_grid(basename), 'volumes' => volume_list, 'footer' => footer(basename) }.fetch(name)
+        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'issues' => issue_grid(basename), 'volumes' => volume_list, 'current' => current_issue, 'footer' => footer(basename) }.fetch(name)
         lines = body.lines.map { |l| "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
       end
