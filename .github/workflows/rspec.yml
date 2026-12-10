@@ -15,5 +15,6 @@ jobs:
         with:
           ruby-version: '3.3'
           bundler-cache: true
+      - run: bundle exec bash scripts/build.sh
       - run: bundle exec rspec
       - run: bundle exec bundler-audit check --update

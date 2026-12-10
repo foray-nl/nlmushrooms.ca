@@ -2,6 +2,11 @@
 # The files are still uploaded with each deploy; a forced 404 only hides their URLs. Dotfiles and .github/ are
 # already not served. Add new tooling paths here (and keep website content out of these directories).
 
+# Netlify runs this on every deploy and deploy preview. The Ruby version comes from .ruby-version.
+[build]
+  publish = "."
+  command = "bundle exec bash scripts/build.sh"
+
 # Archived files are kept in the repository but never served: any request under /archive/ gets the 404 page.
 [[redirects]]
   from = "/archive/*"
@@ -241,6 +246,18 @@
 
 [[redirects]]
   from = "/manifests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/vendor"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/vendor/*"
   to = "/404.html"
   status = 404
   force = true
