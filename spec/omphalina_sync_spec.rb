@@ -1,0 +1,36 @@
+require 'spec_helper'
+require_relative '../scripts/omphalina_sync'
+
+RSpec.describe OmphalinaSync do
+  let(:catalogue) { [{ 'volume' => 12, 'year' => 2021, 'page' => 'omphalina_2021.html', 'issues' => [{ 'issue' => 3 }] }] }
+  let(:archive) do
+    described_class.archive_issues('items' => [
+      { 'itemId' => 1, 'title' => 'Omphalina : newsletter, vol. 14, no. 02 (September 2023)' },
+      { 'itemId' => 2, 'title' => 'Omphalina : newsletter, vol. 12, no. 03 (July 2021)' }
+    ])
+  end
+
+  it 'finds only the issues the catalogue does not list' do
+    expect(described_class.missing(archive, catalogue)).to eq([{ id: '1', volume: 14, issue: 2, year: 2023 }])
+  end
+
+  it "prefers the publisher's PDF linked from the record" do
+    record = { 'fields' => [{ 'key' => 'pdf', 'value' => '(58.19MB)--http://dai.mun.ca/PDFs/omphalina/Volume14No2.pdf' }] }
+    expect(described_class.pdf_url(record, '5')).to eq('https://dai.mun.ca/PDFs/omphalina/Volume14No2.pdf')
+    expect(described_class.pdf_url({}, '5')).to end_with('/id/5/download')
+  end
+
+  it 'adds a new volume newest first, with its page, registry entry and nav link' do
+    described_class.add_issue(catalogue, archive.first, 'omphaline/O-14-2.pdf', 'images/omphalina/O-14-2.png')
+    volume = catalogue.first
+    expect(volume).to include('volume' => 14, 'page' => 'omphalina_2023.html')
+
+    nav = described_class.link(%(  <li><a class="dropdown-item" href="omphalina_2021.html">Vol 12, 2021</a></li>\n), volume)
+    expect(nav.lines.first).to include('href="omphalina_2023.html">Vol 14, 2023')
+    expect(described_class.link(nav, volume)).to eq(nav)
+
+    site = described_class.register("pages:\n  - file: omphalina_2021.html\n", volume)
+    expect(site.index('omphalina_2023.html')).to be < site.index('omphalina_2021.html')
+    expect(YAML.safe_load(site)['pages'].first['name']).to eq('Vol 14, 2023')
+  end
+end

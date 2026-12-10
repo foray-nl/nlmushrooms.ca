@@ -148,7 +148,7 @@ pages:
   - file: current_issue.html
     name: Current Issue
     parent: omphalina.html
-    description: "Download the current issue of Omphalina, Volume 14, No. 3, and recent back issues of the Foray Newfoundland and Labrador newsletter."
+    description: "Download the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador."
   - file: search.html
     name: Back Issues
     parent: omphalina.html
@@ -157,6 +157,31 @@ pages:
     name: Submission Guidelines
     parent: omphalina.html
     description: Foray NL welcomes submissions to Omphalina on any subject related to mushrooms, mycology or fungi. Read the submission guidelines.
+  - file: omphalina_2026.html
+    name: "Vol 17, 2026"
+    parent: omphalina.html
+    schema_type: CollectionPage
+    description: "Omphalina Volume 17, 2026: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
+  - file: omphalina_2025.html
+    name: "Vol 16, 2025"
+    parent: omphalina.html
+    schema_type: CollectionPage
+    description: "Omphalina Volume 16, 2025: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
+  - file: omphalina_2024.html
+    name: "Vol 15, 2024"
+    parent: omphalina.html
+    schema_type: CollectionPage
+    description: "Omphalina Volume 15, 2024: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
+  - file: omphalina_2023.html
+    name: "Vol 14, 2023"
+    parent: omphalina.html
+    schema_type: CollectionPage
+    description: "Omphalina Volume 14, 2023: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
+  - file: omphalina_2022.html
+    name: "Vol 13, 2022"
+    parent: omphalina.html
+    schema_type: CollectionPage
+    description: "Omphalina Volume 13, 2022: download the issues of the Foray Newfoundland and Labrador newsletter published that year."
   - file: omphalina_2021.html
     name: "Vol 12, 2021"
     parent: omphalina.html
