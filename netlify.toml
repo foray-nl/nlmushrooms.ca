@@ -262,6 +262,37 @@
   status = 404
   force = true
 
+# The retired Omphalina Indices page and spreadsheet, and the old address that library catalogues still link to.
+[[redirects]]
+  from = "/species_lists.html"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists/Omphalina%20contents.xlsx"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists/Omphalina contents.xlsx"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/page24.html"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/page24"
+  to = "/search.html"
+  status = 301
+
 # Cache policy. Cloudflare sits in front of Netlify and stretches any short origin max-age on static files to its Browser
 # Cache TTL (4 hours), which left visitors with old CSS next to new HTML. So:
 #  - HTML is always revalidated (ETag, 304 when unchanged).
