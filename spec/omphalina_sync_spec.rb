@@ -2,7 +2,7 @@ require 'spec_helper'
 require_relative '../scripts/omphalina_sync'
 
 RSpec.describe OmphalinaSync do
-  let(:catalogue) { [{ 'volume' => 12, 'year' => 2021, 'page' => 'omphalina_2021.html', 'issues' => [{ 'issue' => 3 }] }] }
+  let(:catalogue) { [{ 'volume' => 12, 'year' => 2021, 'issues' => [{ 'issue' => 3 }] }] }
   let(:archive) do
     described_class.archive_issues('items' => [
       { 'itemId' => 1, 'title' => 'Omphalina : newsletter, vol. 14, no. 02 (September 2023)' },
@@ -26,11 +26,9 @@ RSpec.describe OmphalinaSync do
     expect(described_class.printed_number('A walk in the woods')).to be_nil
   end
 
-  it 'keeps a second volume of the same year on its own page, listed first' do
-    described_class.add_issue(catalogue, { volume: 13, issue: 1, year: 2021 }, 'a.pdf', 'a.png')
-    expect(catalogue.first['page']).to eq('omphalina_2021_v13.html')
-    site = described_class.register("pages:\n  - file: omphalina_2021.html\n", catalogue.first)
-    expect(site.index('omphalina_2021_v13.html')).to be < site.index("omphalina_2021.html")
+  it 'names a PDF after its volume, issue and month' do
+    expect(described_class.pdf_path(17, 1, '2026-09')).to eq('omphalina/volume-17/omphalina-volume-17-issue-1-september-2026.pdf')
+    expect(described_class.pdf_path(1, 7, nil)).to eq('omphalina/volume-1/omphalina-volume-1-issue-7.pdf')
   end
 
   it 'asks again when the archive answers with another collection, and gives up rather than guessing' do
@@ -51,17 +49,18 @@ RSpec.describe OmphalinaSync do
     expect(older.first[:date]).to eq('2012-07')
   end
 
-  it 'adds a new volume newest first, with its page, registry entry and nav link' do
-    described_class.add_issue(catalogue, archive.first, 'omphaline/O-14-2.pdf', 'images/omphalina/O-14-2.png')
-    volume = catalogue.first
-    expect(volume).to include('volume' => 14, 'page' => 'omphalina_2023.html')
+  it 'tidies the editor and contents from an archive record, keeping hand-written values' do
+    record = { 'fields' => [{ 'key' => 'creato', 'value' => 'Voitk, Andrus, 1940-' },
+                            { 'key' => 'descri', 'value' => 'Fairy rings / Andrus Voitk -- Mail basket -- Partners' }] }
+    expect(described_class.detail({}, record, nil)).to eq('editor' => 'Andrus Voitk', 'contents' => ['Fairy rings, by Andrus Voitk', 'Mail basket'])
+    noted = { 'fields' => [{ 'key' => 'descri', 'value' => 'Report / [Greg] Thorn [ie. Greg Thorn] -- Notice [Holiday greetings]' }] }
+    expect(described_class.contents_list(noted)).to eq(['Report, by Greg Thorn', 'Notice [Holiday greetings]'])
+    expect(described_class.detail({ 'editor' => 'Don Spencer' }, record, nil)['editor']).to eq('Don Spencer')
+  end
 
-    nav = described_class.link(%(  <li><a class="dropdown-item" href="omphalina_2021.html">Vol 12, 2021</a></li>\n), volume)
-    expect(nav.lines.first).to include('href="omphalina_2023.html">Vol 14, 2023')
-    expect(described_class.link(nav, volume)).to eq(nav)
-
-    site = described_class.register("pages:\n  - file: omphalina_2021.html\n", volume)
-    expect(site.index('omphalina_2023.html')).to be < site.index('omphalina_2021.html')
-    expect(YAML.safe_load(site)['pages'].first['name']).to eq('Vol 14, 2023')
+  it 'adds a new volume newest first and writes the catalogue back' do
+    described_class.add_issue(catalogue, archive.first, 'omphalina/volume-14/a.pdf')
+    expect(catalogue.first).to include('volume' => 14, 'year' => 2023)
+    expect(YAML.safe_load(described_class.catalogue_yaml('', catalogue)).first).to eq(catalogue.first)
   end
 end

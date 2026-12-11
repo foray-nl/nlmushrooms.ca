@@ -11,7 +11,7 @@
 #
 # Regions: head (shared <link>s), header, nav, footer, plus generated regions built from the page registry
 # layout/site-nav.yml: meta (<title>, description, canonical, Open Graph and Twitter tags, JSON-LD graph), breadcrumb and section-nav; and the social region (layout/socials.yml; the header partial gets the same
-# accounts through its {{social-links}} token); the issues (a volume page's covers) and volumes (the Omphalina overview list) regions from layout/omphalina.yml; and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
+# accounts through its {{social-links}} token); the omphalina-page (volume and issue pages), volumes and current regions (scripts/omphalina_pages.rb); and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
 # In the nav region the link to the page being written gets class="... active" and aria-current="page" (and so does its dropdown toggle).
 #
 #   ruby scripts/apply_layout.rb            rewrite every page that has markers
@@ -27,7 +27,7 @@ module ApplyLayout
   ROOT = File.expand_path('..', __dir__)
   PARTIALS = File.join(ROOT, 'layout', 'partials')
   REGIONS = %w[head header nav].freeze
-  GENERATED = %w[meta breadcrumb section-nav social forays reports issues volumes current footer].freeze
+  GENERATED = %w[meta breadcrumb section-nav social forays reports omphalina-page volumes current footer].freeze
   OMPHALINA = File.join(ROOT, 'layout', 'omphalina.yml')
   FORAYS = File.join(ROOT, 'layout', 'forays.yml')
   SOCIALS = File.join(ROOT, 'layout', 'socials.yml')
@@ -60,7 +60,11 @@ module ApplyLayout
   end
 
   def site = hierarchy['site']
-  def registry = hierarchy['pages']
+  def registry = @registry ||= hierarchy['pages'] + omphalina_entries
+
+  # The address of a page relative to the site root: a folder's index.html is the folder itself.
+  def page_href(page) = page.sub(%r{(?<=/)index\.html\z}, '')
+  def page_key(path) = path.sub("#{ROOT}/", '')
   def entry(basename) = registry.find { |p| p['file'] == basename }
   def children(file) = registry.select { |p| p['parent'] == file }
   def segment(page) = page['title'] || page['name']
@@ -95,7 +99,7 @@ module ApplyLayout
   end
 
   def canonical_url(basename)
-    basename == registry.first['file'] ? "#{site['url']}/" : "#{site['url']}/#{basename.gsub(' ', '%20')}"
+    basename == registry.first['file'] ? "#{site['url']}/" : "#{site['url']}/#{page_href(basename).gsub(' ', '%20')}"
   end
 
   # <title>, description, canonical link and BreadcrumbList JSON-LD for a registered page ('' for any other file).
@@ -167,8 +171,11 @@ module ApplyLayout
       'isPartOf' => { '@id' => website_id }, 'about' => { '@id' => org_id }
     }
     node['breadcrumb'] = { '@id' => "#{url}#breadcrumb" } if trail(basename).size > 1
-    vol = volume_for(basename)
-    if vol
+    vol, issue = omphalina_index[basename]
+    if issue
+      node['mainEntity'] = { '@type' => 'PublicationIssue', 'issueNumber' => issue['issue'].to_s, 'datePublished' => issue['date'], 'image' => "#{site['url']}/#{issue_cover(vol['volume'], issue['issue'])}",
+                             'isPartOf' => { '@type' => 'PublicationVolume', 'volumeNumber' => vol['volume'].to_s, 'isPartOf' => { '@type' => 'Periodical', 'name' => 'Omphalina', 'publisher' => { '@id' => org_id } } } }.compact
+    elsif vol
       node['mainEntity'] = { '@type' => 'PublicationVolume', 'volumeNumber' => vol['volume'].to_s, 'datePublished' => vol['year'].to_s,
                              'name' => "Omphalina #{volume_label(vol)}", 'isPartOf' => { '@type' => 'Periodical', 'name' => 'Omphalina', 'publisher' => { '@id' => org_id } } }
     end
@@ -213,7 +220,7 @@ module ApplyLayout
   def report_online?(foray) = foray['report'] && File.exist?(File.join(ROOT, foray['report']))
 
   def report_label(foray)
-    foray['report'].start_with?('omphaline/') ? 'Report (PDF, in an Omphalina issue)' : 'Report (PDF)'
+    foray['report'].start_with?('omphaline/', 'omphalina/') ? 'Report (PDF, in an Omphalina issue)' : 'Report (PDF)'
   end
 
   DEFAULT_CARD = { 'file' => 'default', 'alt' => 'Foray Newfoundland and Labrador logo: a chanterelle mushroom beside the words Foray Newfoundland and Labrador' }.freeze
@@ -273,72 +280,6 @@ module ApplyLayout
       out << %(    <img class="media-card-img" src="images/forays/#{img}.jpg" alt="#{CGI.escapeHTML(alt)}" width="420" height="544" decoding="async">\n  </li>\n)
     end
     %(<ul class="report-list">\n#{rows.join}</ul>\n)
-  end
-
-  def omphalina
-    @omphalina ||= YAML.safe_load_file(OMPHALINA).sort_by { |v| -v['volume'] }
-  end
-
-  def volume_for(basename) = omphalina.find { |v| v['page'] == basename }
-
-  # Width and height of a PNG from its header, so thumbnails reserve their space.
-  def png_size(path)
-    File.binread(File.join(ROOT, path), 24)[16, 8].unpack('NN')
-  end
-
-  def volume_label(vol) = "Volume #{vol['volume']} (#{vol['year']})"
-
-  # Cover grid for one volume page: each cover links to the issue PDF.
-  def issue_grid(basename)
-    vol = volume_for(basename)
-    return '' unless vol
-
-    cards = vol['issues'].map do |i|
-      w, h = png_size(i['thumb'])
-      label = "Volume #{vol['volume']}, Issue #{i['issue']}"
-      %(  <li class="issue-card"><a href="#{pdf_href(i['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{i['thumb']}" alt="Cover of Omphalina #{label}" width="#{w}" height="#{h}" decoding="async"><span class="issue-label">#{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></span>#{issue_date(i, '<span class="issue-date">', '</span>')}</a></li>\n)
-    end
-    %(<ul class="issue-grid">\n#{cards.join}</ul>\n)
-  end
-
-  # Volume list for the Omphalina overview: one media card per volume, newest first, first cover on the right.
-  # "April 2022" for an issue dated "2022-04"; nothing when the catalogue has no date.
-  def issue_date(issue, before, after)
-    return '' unless issue['date']
-
-    year, month = issue['date'].split('-').map(&:to_i)
-    "#{before}#{Date::MONTHNAMES[month]} #{year}#{after}"
-  end
-
-  def volume_list
-    cards = omphalina.map do |v|
-      first = v['issues'].first
-      w, h = png_size(first['thumb'])
-      count = v['issues'].size
-      out = +%(  <li class="media-card">\n    <div class="media-card-body">\n)
-      out << %(      <h3>#{volume_label(v)}</h3>\n      <p>#{count} #{count == 1 ? 'issue' : 'issues'}</p>\n)
-      out << %(      <p class="media-card-link"><a class="stretched-link" href="#{v['page']}">Browse Volume #{v['volume']}</a></p>\n    </div>\n)
-      out << %(    <img class="media-card-img" src="#{first['thumb']}" alt="" width="#{w}" height="#{h}" decoding="async">\n  </li>\n)
-    end
-    %(<ul class="report-list">\n#{cards.join}</ul>\n)
-  end
-
-  # Heading and cover of the newest issue, for current_issue.html.
-  def current_issue
-    vol = omphalina.first
-    issue = vol['issues'].last
-    w, h = png_size(issue['thumb'])
-    label = "Volume #{vol['volume']}, No. #{issue['issue']}"
-    [
-      %(<h1>Current Issue of Omphalina (#{label})</h1>\n),
-      issue_date(issue, '<p class="issue-date">Published ', "</p>\n"),
-      %(<div class="current-issue">\n  <div>\n),
-      %(    <p>The image to the right shows the cover of the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador. Click on the image to download a PDF file in a separate window.</p>\n),
-      %(    <p>Omphalina is available in Adobe PDF format and can be downloaded, displayed on all Apple, Windows and Android smartphones, tablets, laptops and on desktop computers with Mac and Windows operating systems. Each issue can also be printed in full colour via wireless or direct device to printer connections, although that might be a little taxing on multiple ink cartridges.</p>\n),
-      %(  </div>\n),
-      %(  <a href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{issue['thumb']}" alt="Cover of Omphalina #{label}, the current issue" width="#{w}" height="#{h}" decoding="async"><span class="visually-hidden">Download #{label} (PDF, opens in a new tab)</span></a>\n),
-      %(</div>\n)
-    ].join
   end
 
   # schema.org Event for a foray that has its own page.
@@ -412,7 +353,8 @@ module ApplyLayout
       %(        <li><a href="#{a['url']}" target="_blank" rel="noopener noreferrer"><i class="fa-brands #{a['icon']}" aria-hidden="true"></i> #{a['platform']}<span class="visually-hidden"> (opens in a new tab)</span></a></li>\n)
     end.join
     # The 404 page resolves links from the site root (<base href="/">), where "#page-top" would leave the page.
-    top = basename == '404.html' ? '' : %(      <li><a href="#page-top">Back to top</a></li>\n)
+    anchor = basename.include?('/') ? "#{page_href(basename)}#page-top" : '#page-top'
+    top = basename == '404.html' ? '' : %(      <li><a href="#{anchor}">Back to top</a></li>\n)
     [
       %(<footer class="site-footer">\n),
       %(  <div class="footer-inner">\n),
@@ -442,7 +384,7 @@ module ApplyLayout
       if i == chain.size - 1
         %(    <li class="breadcrumb-item active" aria-current="page">#{CGI.escapeHTML(page['name'])}</li>\n)
       else
-        %(    <li class="breadcrumb-item"><a href="#{page['file']}">#{CGI.escapeHTML(page['name'])}</a></li>\n)
+        %(    <li class="breadcrumb-item"><a href="#{page_href(page['file'])}">#{CGI.escapeHTML(page['name'])}</a></li>\n)
       end
     end
     %(<nav class="page-breadcrumb" aria-label="breadcrumb">\n  <ol class="breadcrumb">\n#{items.join}  </ol>\n</nav>\n)
@@ -466,7 +408,7 @@ module ApplyLayout
   end
 
   def render(source, page_path)
-    basename = File.basename(page_path)
+    basename = page_key(page_path)
     source = render_generated(source, basename)
     # Page-level scripts outside the head partial (e.g. the 404 page's) are versioned too; assets/scripts is immutable.
     source = source.gsub(%r{<script[^>]*src="assets/scripts/[^"]+"[^>]*>}) { |tag| version_assets(tag) }
@@ -476,7 +418,11 @@ module ApplyLayout
         body = partial(name)
         body = body.gsub('{{social-links}}') { social_links(:header).lines.map { |l| "  #{l}" }.join.lstrip } if name == 'header'
         body = body.gsub('{{social-links-nav}}') { social_links(:nav).lines.map { |l| "  #{l}" }.join.lstrip } if name == 'nav'
-        body = mark_active(body, File.basename(page_path)) if name == 'nav'
+        if name == 'nav'
+          menu = omphalina_menu.lines.map { |l| "          #{l}" }.join.lstrip
+          active = omphalina_index[basename] ? page_href(volume_page(omphalina_index[basename][0]['volume'])) : basename
+          body = mark_active(body.gsub('{{omphalina-volumes}}') { menu }, active)
+        end
         body = version_assets(body) if name == 'head'
         lines = body.lines.map { |l| l.strip.empty? ? l : "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
@@ -488,7 +434,7 @@ module ApplyLayout
     GENERATED.reduce(source) do |text, name|
       text.gsub(region_pattern(name)) do
         indent = Regexp.last_match(1)
-        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'issues' => issue_grid(basename), 'volumes' => volume_list, 'current' => current_issue, 'footer' => footer(basename) }.fetch(name)
+        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'omphalina-page' => omphalina_page(basename), 'volumes' => volume_list, 'current' => current_issue, 'footer' => footer(basename) }.fetch(name)
         lines = body.lines.map { |l| "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
       end
@@ -512,8 +458,9 @@ module ApplyLayout
 
   def run(argv)
     check = argv.delete('--check')
+    created = argv.empty? && !check ? create_omphalina_pages : []
     files = argv.empty? ? pages : argv.map { |f| File.expand_path(f) }
-    drifted = []
+    drifted = check ? omphalina_index.keys.reject { |page| File.exist?(File.join(ROOT, page)) } : created.map { |p| page_key(p) }
     files.each do |file|
       source = File.read(file, encoding: 'UTF-8')
       next unless source.include?('<!-- layout:')
@@ -524,7 +471,7 @@ module ApplyLayout
       drifted << file.sub("#{ROOT}/", '')
       File.write(file, output) unless check
     end
-    report(drifted, check)
+    report(drifted.uniq, check)
   end
 
   def report(drifted, check)
@@ -536,5 +483,7 @@ module ApplyLayout
     0
   end
 end
+
+require_relative 'omphalina_pages'
 
 exit(ApplyLayout.run(ARGV)) if $PROGRAM_NAME == __FILE__

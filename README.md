@@ -105,10 +105,21 @@ to that commit, so the images survive branch deletion. A `--before` directory al
 
 ## Omphalina issues
 
-`layout/omphalina.yml` lists every issue, and the Current Issue page follows the newest entry. The "Omphalina sync"
-workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a pull request: check the cover
-in the Netlify preview, then merge to publish. A failed run opens a GitHub issue. Run it any time from the Actions tab,
-or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
+`layout/omphalina.yml` lists every issue. Each issue's editor, contents list, page count and PDF size are in
+`layout/omphalina-details.yml`; edit that file to correct them. The build makes everything else from those two files
+(`scripts/omphalina_pages.rb`): a page per volume (`/omphalina/volume-17/`) and per issue
+(`/omphalina/volume-17/issue-1.html`), the Current Issue page, the menu, and the sitemap. Do not edit generated pages.
+
+Issue PDFs live beside their volume as `omphalina/volume-N/omphalina-volume-N-issue-M-month-year.pdf`, with covers in
+`images/omphalina/covers/`. The old `/omphalina_YEAR.html` and `/omphaline/` addresses redirect from `netlify.toml`;
+keep those rules. If you rename a PDF, add a redirect from its old address.
+
+"Read online" on an issue page opens Mozilla's PDF.js viewer, vendored in `assets/vendor/pdfjs-*/` by
+`scripts/vendor_pdfjs.sh` (see the script to upgrade it). It loads only the pages being read.
+
+The "Omphalina sync" workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a
+pull request: check the issue page and cover in the Netlify preview, then merge to publish. A failed run opens a GitHub
+issue. Run it any time from the Actions tab, or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
 
 GitHub switches off schedules in public repositories after 60 days without activity; if that happens, re-enable the
 workflow in the Actions tab.
