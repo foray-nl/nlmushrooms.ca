@@ -46,8 +46,8 @@ RSpec.describe 'Past Forays directory (layout/forays.yml)' do
     %w[foray_reports_all.html past_forays.html].each do |page|
       hrefs = File.read(File.join(ApplyLayout::ROOT, page), encoding: 'UTF-8').scan(/href="([^"]+)">Report \(/).flatten
       expect(hrefs.grep(%r{omphalina/.*\.pdf})).to eq([])
-      expect(hrefs).to include('omphalina/volume-9/issue-9.html')
-      hrefs.each { |h| expect(File).to exist(File.join(ApplyLayout::ROOT, h.gsub('%20', ' '))) }
+      expect(hrefs).to include('omphalina/volume-9/issue-9.html#page-6')
+      hrefs.each { |h| expect(File).to exist(File.join(ApplyLayout::ROOT, h.sub(/#.*/, '').gsub('%20', ' '))) }
     end
   end
 
@@ -68,6 +68,17 @@ RSpec.describe 'Past Forays directory (layout/forays.yml)' do
       html = File.read(File.join(root, ApplyLayout.foray_file(f)), encoding: 'UTF-8')
       expect(html).to include('<h2>Foray records</h2>')
       ApplyLayout.record_links(f).each { |link| expect(html).to include(link) }
+    end
+  end
+
+  it 'opens each report published in Omphalina at a page the issue has' do
+    forays.each do |f|
+      vol, issue = ApplyLayout.report_issue(f)
+      next unless issue
+
+      pages = ApplyLayout.omphalina_details.dig("#{vol['volume']}-#{issue['issue']}", 'pages')
+      expect(f['report_page']).to be_between(1, pages).inclusive, "#{f['year']} needs report_page"
+      expect(ApplyLayout.report_href(f)).to end_with("#page-#{f['report_page']}")
     end
   end
 end

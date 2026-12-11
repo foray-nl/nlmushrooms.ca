@@ -4,6 +4,7 @@
 #
 # year, name, venue (optional), area (region shown on the card), start/end (ISO dates; end may be omitted when only the
 # start is confirmed), status (held, cancelled), page (the foray's own page), report (PDF path, omit when none online),
+# report_page (the PDF page where the report starts, for reports published in Omphalina),
 # species_lists (area and PDF path per list), art (how scripts/foray_card_images.py builds images/forays/<year>.jpg: a PDF page or an image file), art_alt.
 - year: 2026
   name: Foray 2026
@@ -24,6 +25,7 @@
   art: { file: images/Foray-2025-Poster.png }
   art_alt: Foray 2025 poster
   report: omphalina/volume-17/omphalina-volume-17-issue-1-september-2026.pdf
+  report_page: 11
 - year: 2024
   name: Foray 2024
   venue: Salmonier Nature Park
@@ -34,6 +36,7 @@
   art: { file: images/foray2024_poster.png }
   art_alt: Foray 2024 poster
   report: omphalina/volume-16/omphalina-volume-16-issue-1-october-2025.pdf
+  report_page: 6
 - year: 2023
   name: Foray 2023
   venue: Max Simms Lion's Camp, Bishop's Falls
@@ -44,6 +47,7 @@
   art: { file: images/Foray-2023-Poster.jpg }
   art_alt: Foray 2023 poster
   report: omphalina/volume-15/omphalina-volume-15-issue-1-may-2024.pdf
+  report_page: 5
 - year: 2022
   name: Foray 2022
   area: Central Newfoundland
@@ -53,6 +57,7 @@
   art: { pdf: "omphalina/volume-13/omphalina-volume-13-issue-2-september-2022.pdf", page: 42 }
   art_alt: "Return of the Foray poster, September 23-25, 2022, Central Newfoundland"
   report: omphalina/volume-14/omphalina-volume-14-issue-2-september-2023.pdf
+  report_page: 5
 - year: 2021
   name: Foray 2021
   status: not_held
@@ -68,6 +73,7 @@
   report_image_year: 2019
   blurb: The online eForay took the place of the in-person foray.
   report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
+  report_page: 62
   note: In-person foray cancelled; replaced by the online eForay (digital events), reported in the same PDF as 2019.
   art: { pdf: omphalina/volume-11/omphalina-volume-11-issue-1-february-2020.pdf, page: 28 }
   art_alt: Foray 2020 announcement poster
@@ -78,6 +84,7 @@
   start: 2019-09-13
   end: 2019-09-15
   report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
+  report_page: 4
   note: "foray_reports_all.html labelled this '2019 & Central NL'; the report covers the Avalon foray (Mycoblitz at Bowring Park) and the 2020 eForay."
   art: { pdf: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf", page: 1 }
   art_alt: "Cover of the report on the 2019 and 2020 forays"
@@ -88,6 +95,7 @@
   start: 2018-09-28
   end: 2018-09-30
   report: omphalina/volume-9/omphalina-volume-9-issue-9-december-2018.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-9/omphalina-volume-9-issue-9-december-2018.pdf, page: 1 }
   art_alt: "Cover of the 2018 foray report (Omphalina)"
 - year: 2017
@@ -96,6 +104,7 @@
   start: 2017-08-25
   end: 2017-08-27
   report: omphalina/volume-8/omphalina-volume-8-issue-7-december-2017.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-8/omphalina-volume-8-issue-7-december-2017.pdf, page: 1 }
   art_alt: "Cover of the 2017 foray report (Omphalina)"
 - year: 2016
@@ -104,6 +113,7 @@
   start: 2016-09-09
   end: 2016-09-11
   report: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf, page: 1 }
   art_alt: "Cover of the 2016 foray report (Omphalina)"
   species_lists:
@@ -114,6 +124,7 @@
   start: 2015-09-25
   end: 2015-09-27
   report: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf, page: 1 }
   art_alt: "Cover of the 2015 foray report (Omphalina)"
   species_lists:
@@ -124,6 +135,7 @@
   start: 2014-09-12
   end: 2014-09-14
   report: omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf
+  report_page: 6
   note: "Omphalina V-10's cover reads 'Foray 2015 Report' but it reports the 2014 foray. Omphalina IV-10 had announced Sept 19-21, 2014; the 2014 program gives Sept 12-14."
   art: { pdf: omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf, page: 1 }
   art_alt: "Cover of the 2014 foray report (Omphalina)"
@@ -136,6 +148,7 @@
   start: 2013-09-06
   end: 2013-09-08
   report: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf, page: 1 }
   art_alt: "Cover of the 2013 foray report (Omphalina)"
   species_lists:
@@ -147,6 +160,7 @@
   start: 2012-09-28
   end: 2012-09-30
   report: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf
+  report_page: 6
   art: { pdf: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf, page: 1 }
   art_alt: "Cover of the 2012 foray report (Omphalina)"
   species_lists:

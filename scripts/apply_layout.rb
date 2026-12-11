@@ -243,10 +243,13 @@ module ApplyLayout
   # The Omphalina issue a report is, as [volume, issue] catalogue entries, or nil for a standalone report.
   def report_issue(foray) = omphalina_issues.find { |_, i| i['pdf'] == foray['report'] }
 
-  # A report published as an issue leads to that issue's page, which has the reader, download and contributors.
+  # A report published as an issue leads to that issue's page, whose reader opens at the report's first page.
   def report_href(foray)
     vol, issue = report_issue(foray)
-    issue ? page_href(issue_page(vol['volume'], issue['issue'])) : pdf_href(foray['report'])
+    return pdf_href(foray['report']) unless issue
+
+    anchor = "#page-#{foray['report_page']}" if foray['report_page']
+    "#{page_href(issue_page(vol['volume'], issue['issue']))}#{anchor}"
   end
 
   def report_label(foray)
