@@ -1,3 +1,20 @@
+// Google Analytics events for what page views cannot show. gtag exists only on the live site (see
+// scripts/apply_layout.rb), so this does nothing on previews and local copies. No names or addresses are sent.
+function track(name, details) {
+  if (typeof window.gtag === 'function') window.gtag('event', name, details || {});
+}
+
+// "17-2" for the Volume 17, Issue 2 PDF that a reader address names.
+function issueId(address) {
+  var found = /omphalina-volume-(\d+)-issue-(\d+)-/.exec(address || '');
+  return found ? found[1] + '-' + found[2] : '';
+}
+
+// Membership and contact email links.
+document.addEventListener('click', function (event) {
+  if (event.target.closest('a[href^="mailto:"]')) track('email_click');
+});
+
 // Turns on Bootstrap tooltips (social icons). Runs after the deferred Bootstrap bundle; links keep their aria-label.
 document.addEventListener('DOMContentLoaded', function () {
   if (!window.bootstrap) return;
@@ -63,6 +80,10 @@ document.addEventListener('DOMContentLoaded', function () {
   link.addEventListener('click', function (event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     var open = box.classList.contains('is-open');
+    // A click made by this script comes from an address ending in "#page-N", such as a foray report link.
+    // Narrow screens do not click for the visitor, so there the address alone says they came from such a link.
+    var fromLink = !event.isTrusted || (window.matchMedia('(max-width: 700px)').matches && /^#page-\d+$/.test(window.location.hash));
+    if (!open) track('reader_open', { issue_id: issueId(address), reader_source: fromLink ? 'link_to_page' : 'button' });
     if (!open && window.matchMedia('(max-width: 700px)').matches) return;
     event.preventDefault();
     if (!frame) load(link.href);
@@ -73,6 +94,9 @@ document.addEventListener('DOMContentLoaded', function () {
   document.addEventListener('click', function (event) {
     var jump = event.target.closest('a[data-reader-page]');
     if (!jump || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var details = { issue_id: issueId(address), reader_page: Number(jump.dataset.readerPage) };
+    track('contribution_view', details);
+    if (!box.classList.contains('is-open')) track('reader_open', { issue_id: details.issue_id, reader_source: 'contribution' });
     if (window.matchMedia('(max-width: 700px)').matches) return;
     event.preventDefault();
     var page = Number(jump.dataset.readerPage);
@@ -123,6 +147,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (button) window.bootstrap.Tab.getOrCreateInstance(button).show();
   }
   list.addEventListener('shown.bs.tab', function (event) {
+    track('tab_view', { tab_name: event.target.dataset.bsTarget.slice(1) });
     window.history.replaceState(null, '', window.location.pathname + event.target.dataset.bsTarget);
   });
   window.addEventListener('hashchange', showFromHash);

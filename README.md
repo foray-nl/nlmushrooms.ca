@@ -30,6 +30,17 @@ bundle exec bash scripts/build.sh
 Google Analytics is added to the live site only. `netlify.toml` sets `GA_MEASUREMENT_ID` for the production build, so
 deploy previews, local builds and the committed pages have no tracking tag. Do not set it when building by hand.
 
+## Analytics events
+Besides what Google Analytics measures by itself (page views, downloads, outbound clicks), `assets/scripts/site.js`
+sends these on the live site. Keep this table and the script in step.
+
+| Event | When | Details |
+|---|---|---|
+| `reader_open` | The on-page PDF reader is opened (on phones, followed) | `issue_id`, `reader_source` (`button`, `link_to_page`, `contribution`) |
+| `contribution_view` | A contribution link in an issue's Contributors tab | `issue_id`, `reader_page` |
+| `tab_view` | A tab is shown on an issue or contributor page | `tab_name` |
+| `email_click` | An email link, without the address | none |
+
 ## Running Tests
 Build first, then run the RSpec suite (CI does the same):
 
