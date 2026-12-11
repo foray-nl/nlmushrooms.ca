@@ -120,16 +120,16 @@ after it adds an issue.
 | Address | Page |
 |---|---|
 | `/contributors/` | Everyone, A to Z |
-| `/contributors/<name>/` | One person: a summary and links to each kind of contribution |
-| `/contributors/<name>/articles/` | Articles they wrote, grouped by volume |
-| `/contributors/<name>/photographs/` | Photographs, including covers |
-| `/contributors/<name>/artwork/` | Drawings, paintings and cartoons |
-| `/contributors/<name>/editing/` | Issues they edited |
+| `/contributors/<name>/` | One person: their details, then their contributions in Bootstrap tabs |
+
+The tabs are Articles, Photographs (including covers), Artwork and Editing, each grouped by volume. A person has only
+the tabs that apply to them. `#articles`, `#photographs`, `#artwork` and `#editing` open a given tab, so each can be
+linked to without a page of its own. Without JavaScript the four lists are shown one after another.
 
 * `<name>` is the person's `slug`: given and family name in plain letters, such as `/contributors/andrus-voitk/`.
   Two people with the same name get `-2`. A published address does not change; if a name must be corrected, the old
   address redirects to the new one.
-* A person has only the sub-pages that apply to them. People with `listed: false` have none.
+* People with `listed: false` have no page.
 * Contributions link to the issue page, with the page of the PDF as an anchor:
   `/omphalina/volume-14/issue-2.html#page-7` will open the reader there. No PDF or issue address changes.
 
