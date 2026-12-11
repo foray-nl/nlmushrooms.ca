@@ -240,8 +240,18 @@ module ApplyLayout
 
   def report_online?(foray) = foray['report'] && File.exist?(File.join(ROOT, foray['report']))
 
+  # The Omphalina issue a report is, as [volume, issue] catalogue entries, or nil for a standalone report.
+  def report_issue(foray) = omphalina_issues.find { |_, i| i['pdf'] == foray['report'] }
+
+  # A report published as an issue leads to that issue's page, which has the reader, download and contributors.
+  def report_href(foray)
+    vol, issue = report_issue(foray)
+    issue ? page_href(issue_page(vol['volume'], issue['issue'])) : pdf_href(foray['report'])
+  end
+
   def report_label(foray)
-    foray['report'].start_with?('omphaline/', 'omphalina/') ? 'Report (PDF, in an Omphalina issue)' : 'Report (PDF)'
+    vol, issue = report_issue(foray)
+    issue ? "Report (Omphalina Volume #{vol['volume']}, No. #{issue['issue']})" : 'Report (PDF)'
   end
 
   DEFAULT_CARD = { 'file' => 'default', 'alt' => 'Foray Newfoundland and Labrador logo: a chanterelle mushroom beside the words Foray Newfoundland and Labrador' }.freeze
@@ -275,7 +285,7 @@ module ApplyLayout
       out << %(      <p class="foray-dates"><time datetime="#{date_attr(f)}">#{dates}</time></p>\n) if dates
       out << %(      <p>#{CGI.escapeHTML(f['blurb'])}</p>\n) if f['blurb']
       if f['report'] && report_online?(f)
-        out << %(      <p class="foray-links"><a href="#{pdf_href(f['report'])}">#{report_label(f)}</a></p>\n)
+        out << %(      <p class="foray-links"><a href="#{report_href(f)}">#{report_label(f)}</a></p>\n)
       elsif f['report']
         out << %(      <p class="foray-links">Report not currently online</p>\n)
       end
@@ -290,7 +300,7 @@ module ApplyLayout
       img, alt = card_image(f)
       place = [f['venue'], f['area']].compact.join(', ')
       link = if report_online?(f)
-               %(<a class="stretched-link" href="#{pdf_href(f['report'])}">#{report_label(f)}</a>)
+               %(<a class="stretched-link" href="#{report_href(f)}">#{report_label(f)}</a>)
              else
                'Not currently online'
              end
