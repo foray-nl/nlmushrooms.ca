@@ -105,9 +105,13 @@ to that commit, so the images survive branch deletion. A `--before` directory al
 
 ## Omphalina issues
 
-`layout/omphalina.yml` lists every issue. After a new issue appears in Memorial University's archive,
-`ruby scripts/omphalina_sync.rb` shows what is missing and `--apply` downloads it, makes the cover and adds any new
-volume page. The Current Issue page follows the newest entry. Check the covers, then commit (PDFs go through Git LFS).
+`layout/omphalina.yml` lists every issue, and the Current Issue page follows the newest entry. The "Omphalina sync"
+workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a pull request: check the cover
+in the Netlify preview, then merge to publish. A failed run opens a GitHub issue. Run it any time from the Actions tab,
+or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
+
+GitHub switches off schedules in public repositories after 60 days without activity; if that happens, re-enable the
+workflow in the Actions tab.
 
 ## Past Forays directory
 
