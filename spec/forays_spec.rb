@@ -41,4 +41,13 @@ RSpec.describe 'Past Forays directory (layout/forays.yml)' do
       expect(event['organizer']).to eq('@id' => "#{ApplyLayout.site['url']}/#organization")
     end
   end
+
+  it 'links a report published in Omphalina to that issue page, and only standalone reports to a PDF' do
+    %w[foray_reports_all.html past_forays.html].each do |page|
+      hrefs = File.read(File.join(ApplyLayout::ROOT, page), encoding: 'UTF-8').scan(/href="([^"]+)">Report \(/).flatten
+      expect(hrefs.grep(%r{omphalina/.*\.pdf})).to eq([])
+      expect(hrefs).to include('omphalina/volume-9/issue-9.html')
+      hrefs.each { |h| expect(File).to exist(File.join(ApplyLayout::ROOT, h.gsub('%20', ' '))) }
+    end
+  end
 end
