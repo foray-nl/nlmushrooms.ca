@@ -67,4 +67,34 @@ document.addEventListener('DOMContentLoaded', function () {
     setOpen(!open);
   });
   full.addEventListener('click', function () { if (frame) frame.requestFullscreen(); });
+
+  // A link to "#page-7" opens the reader there. On narrow screens it only points the button at that page.
+  var wanted = /^#page-(\d+)$/.exec(window.location.hash);
+  if (!wanted) return;
+  link.href += '#page=' + wanted[1];
+  if (!window.matchMedia('(max-width: 700px)').matches) { link.click(); return; }
+  link.firstChild.textContent = 'Read online from page ' + wanted[1];
+  link.scrollIntoView({ block: 'center' });
+});
+
+// Contributor pages: the contribution lists become Bootstrap tabs, and "#photographs" opens that tab. Without
+// JavaScript they stay as headed sections, one after another.
+document.addEventListener('DOMContentLoaded', function () {
+  var box = document.querySelector('[data-contributions]');
+  if (!box || !window.bootstrap) return;
+  var list = box.querySelector('[role="tablist"]');
+  var panes = box.querySelector('[role="tabpanel"]').parentNode;
+  list.hidden = false;
+  panes.classList.add('tab-content');
+  box.classList.add('is-tabbed');
+
+  function showFromHash() {
+    var button = list.querySelector('[data-bs-target="' + window.location.hash.replace(/[^#a-z]/g, '') + '"]');
+    if (button) window.bootstrap.Tab.getOrCreateInstance(button).show();
+  }
+  list.addEventListener('shown.bs.tab', function (event) {
+    window.history.replaceState(null, '', window.location.pathname + event.target.dataset.bsTarget);
+  });
+  window.addEventListener('hashchange', showFromHash);
+  showFromHash();
 });

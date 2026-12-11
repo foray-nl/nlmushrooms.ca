@@ -11,7 +11,7 @@
 #
 # Regions: head (shared <link>s), header, nav, footer, plus generated regions built from the page registry
 # layout/site-nav.yml: meta (<title>, description, canonical, Open Graph and Twitter tags, JSON-LD graph), breadcrumb and section-nav; and the social region (layout/socials.yml; the header partial gets the same
-# accounts through its {{social-links}} token); the omphalina-page (volume and issue pages), volumes and current regions (scripts/omphalina_pages.rb); and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
+# accounts through its {{social-links}} token); the omphalina-page (volume, issue and contributor pages), volumes and current regions (scripts/omphalina_pages.rb); and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
 # In the nav region the link to the page being written gets class="... active" and aria-current="page" (and so does its dropdown toggle).
 #
 #   ruby scripts/apply_layout.rb            rewrite every page that has markers
@@ -60,7 +60,7 @@ module ApplyLayout
   end
 
   def site = hierarchy['site']
-  def registry = @registry ||= hierarchy['pages'] + omphalina_entries
+  def registry = @registry ||= hierarchy['pages'] + omphalina_entries + contributor_entries
 
   # The address of a page relative to the site root: a folder's index.html is the folder itself.
   def page_href(page) = page.sub(%r{(?<=/)index\.html\z}, '')
@@ -421,6 +421,7 @@ module ApplyLayout
         if name == 'nav'
           menu = omphalina_menu.lines.map { |l| "          #{l}" }.join.lstrip
           active = omphalina_index[basename] ? page_href(volume_page(omphalina_index[basename][0]['volume'])) : basename
+          active = page_href(CONTRIBUTORS_INDEX) if basename.start_with?('contributors/')
           body = mark_active(body.gsub('{{omphalina-volumes}}') { menu }, active)
         end
         body = version_assets(body) if name == 'head'
@@ -459,8 +460,9 @@ module ApplyLayout
   def run(argv)
     check = argv.delete('--check')
     created = argv.empty? && !check ? create_omphalina_pages : []
+    remove_stale_contributor_pages if argv.empty? && !check
     files = argv.empty? ? pages : argv.map { |f| File.expand_path(f) }
-    drifted = check ? omphalina_index.keys.reject { |page| File.exist?(File.join(ROOT, page)) } : created.map { |p| page_key(p) }
+    drifted = check ? generated_pages.reject { |page| File.exist?(File.join(ROOT, page)) } + stale_contributor_pages : created.map { |p| page_key(p) }
     files.each do |file|
       source = File.read(file, encoding: 'UTF-8')
       next unless source.include?('<!-- layout:')
@@ -485,5 +487,6 @@ module ApplyLayout
 end
 
 require_relative 'omphalina_pages'
+require_relative 'omphalina_contributor_pages'
 
 exit(ApplyLayout.run(ARGV)) if $PROGRAM_NAME == __FILE__

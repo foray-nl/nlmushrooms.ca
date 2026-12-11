@@ -29,6 +29,8 @@
   - { name: "Maria Voitk", role: "photograph", page: 14 }
   - { name: "Henry Mann", role: "photograph", page: 15 }
   - { name: "Michael Burzynski", role: "photograph", page: 17 }
+  - { role: "unread", page: 9, note: "Title photo: Amanita muscaria: public domain" }
+  - { role: "unread", page: 17, note: "from the Konrad Brook Six (photo: various sources, who prefer anonymity), at its reunion" }
 "2-1":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Message from the editor" }
@@ -46,6 +48,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Fomitopsis ochracea [Requiem for a conk]" }
   - { name: "Andrus Voitk", role: "author", title: "Fomitopsis pinicola", page: 11 }
   - { name: "Joe Blake", role: "photograph", page: 4 }
+  - { role: "unread", page: 6, note: "Photo: Malkowski / National Wild Turkey Federation" }
 "2-3":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Urve Manuel", role: "author", title: "Fungal arts", page: 12 }
@@ -55,6 +58,10 @@
   - { name: "Michael Beug", role: "author", title: "Radioactive mushrooms", page: 18 }
   - { name: "Doug Phelan", role: "photograph", page: 21 }
   - { name: "B. Pinsent", role: "photograph", page: 25 }
+  - { role: "unread", page: 20, note: "Photo: Parks and Natural Areas Division" }
+  - { role: "unread", page: 21, note: "Photo: A Glen Ryan" }
+  - { role: "unread", page: 24, note: "Photo: A Glen Ryan" }
+  - { role: "unread", page: 25, note: "Photo: Parks and Natural Areas Division" }
 "2-4":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Distress fruiting", page: 8 }
@@ -76,6 +83,7 @@
   - { name: "Jim Cornish", role: "author", title: "Lichens (reprinted from Downhome Magazine)" }
   - { name: "Henry Mann", role: "photograph", page: 2 }
   - { name: "Roger Smith", role: "cover", page: 8 }
+  - { role: "unread", page: 15, note: "Photo: Michael" }
 "2-6":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Totipotentiality and parallel evolution" }
@@ -135,6 +143,7 @@
   - { name: "Roger Smith", role: "photograph", page: 23 }
   - { name: "Andrus Voitk", role: "photograph", page: 23 }
   - { name: "Henry Mann", role: "photograph", page: 23 }
+  - { role: "unread", page: 14, note: "Photos: Internet " }
 "3-1":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Henry Mann", role: "author", title: "Guest editorial : madness" }
@@ -290,6 +299,8 @@
   - { name: "Maria Voitk", role: "photograph", page: 21 }
   - { name: "Claudia Hanel", role: "photograph", page: 23 }
   - { name: "Claudia Brückner", role: "photograph", page: 24 }
+  - { role: "unread", page: 18, note: "Photo: Reader " }
+  - { role: "unread", page: 20, note: "Photo: Reader " }
 "3-11":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Robin McGrath", role: "author", title: "The red mushroom in Labrador" }
@@ -402,6 +413,7 @@
   - { name: "Faye Murrin", role: "photograph", page: 20 }
   - { name: "Michael Burzynski", role: "photograph", page: 21 }
   - { name: "Henry Mann", role: "photograph", page: 27 }
+  - { role: "unread", page: 10, note: "Photos: winter chanterelle (Michelle Leblanc), king bolete (Faye Murrin), pine mushroom (Marian Wissink)" }
 "4-4":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "John McCarthy", role: "author", title: "Arctoparmelia in NL" }
@@ -575,6 +587,7 @@
   - { name: "Michael Burzynski", role: "photograph", page: 5 }
   - { name: "Mike Sexton", role: "photograph", page: 16 }
   - { name: "Roger Smith", role: "photograph", page: 17 }
+  - { role: "unread", page: 17, note: "The two Phellini. Title banner and top photo: Phellinus chrysoloma in Newfoundland. Note a thicker cap that" }
 "5-2":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Kerry O'Donnell", role: "author", title: "True morels in NL" }
@@ -660,6 +673,16 @@
   - { name: "A. Voitk", role: "photograph", page: 20 }
   - { name: "Roger Smith", role: "photograph", page: 21 }
   - { name: "Roger Smith", role: "photograph", page: 25 }
+  - { role: "unread", page: 11, note: "from Japan (photo: Tomomatsu), B:" }
+  - { role: "unread", page: 11, note: "black-brown from Sweden (photo: H." }
+  - { role: "unread", page: 11, note: "mushroom colour) (photo: GG)" }
+  - { role: "unread", page: 20, note: "Photo: ST, FNL collection TN2-241." }
+  - { role: "unread", page: 22, note: "Upper photo: ST, Alaska;" }
+  - { role: "unread", page: 23, note: "Photo: GG, Norway." }
+  - { role: "unread", page: 23, note: "Photo: ST, Alaska" }
+  - { role: "unread", page: 24, note: "Photo: ST, North Carolina." }
+  - { role: "unread", page: 25, note: "Upper photo: ST, Washington" }
+  - { role: "unread", page: 25, note: "Photo: ST, FNL coll. TN1-014." }
 "5-7":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Michael Burzynski", role: "author", title: "The granite highlands of Gros Morne" }
@@ -671,6 +694,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Arrhenia peltigerina", page: 25 }
   - { name: "Andrus Voitk", role: "author", title: "Arrhenia epichysium", page: 26 }
   - { name: "Michael Burzynski", role: "photograph", page: 25 }
+  - { role: "unread", page: 25, note: "Photo: Roger" }
 "5-8":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Michael Burzynski", role: "author", title: "Wetlands of Gros Morne", page: 6 }
@@ -917,6 +941,7 @@
   - { name: "Allan Light", role: "photograph", page: 14 }
   - { name: "Andrus Voitk", role: "photograph", page: 22 }
   - { name: "Muskrat Falls", role: "photograph", page: 24 }
+  - { role: "unread", page: 15, note: "Photos: Tuckerman from the Internet," }
 "7-2":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "New morels from NL" }
@@ -988,6 +1013,8 @@
   - { name: "Roger Smith", role: "photograph", page: 34 }
   - { name: "Andrus Voitk", role: "photograph", page: 35 }
   - { name: "Muskrat Falls", role: "photograph", page: 38 }
+  - { role: "unread", page: 20, note: "Photo: Photos:Roger" }
+  - { role: "unread", page: 20, note: "Photos:Roger" }
 "7-6":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Book review : Mushrooms of Toronto" }
@@ -1089,6 +1116,9 @@
   - { name: "Andrus Voitk", role: "photograph", page: 18 }
   - { name: "Roger Smith", role: "photograph", page: 19 }
   - { name: "Andrus Voitk", role: "photograph", page: 19 }
+  - { role: "unread", page: 18, note: "Photos: Left, Pruitt-Murray collection; Middle, 2016" }
+  - { role: "unread", page: 19, note: "Photos: Upper, Pruitt-Murray collection; Lower," }
+  - { role: "unread", page: 19, note: "Photos: Left, Pruitt-Murray collection; Middle, 2016" }
 "8-3":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Michael Burzynski", role: "author", title: "Foray 2017 - Corner Brook" }
@@ -1185,6 +1215,7 @@
   - { name: "Roger Smith", role: "photograph", page: 9 }
   - { name: "Troy Mc", role: "photograph", page: 19 }
   - { name: "Timothy J. Baroni", role: "photograph", page: 21 }
+  - { role: "unread", page: 7, note: "Photos: see cover, title banner and this page." }
 "9-2":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Suillus of NL", page: 5 }
@@ -1287,6 +1318,8 @@
   - { name: "Roger Smith", role: "photograph", page: 46 }
   - { name: "Bettina Lori", role: "photograph", page: 54 }
   - { name: "Susan Burzynski", role: "photograph", page: 55 }
+  - { role: "unread", page: 2, note: "Photo: MB." }
+  - { role: "unread", page: 39, note: "Sistotrema muscicola Photo: With permission" }
 "10-1":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "One Mystery Solved : Hebeloma avallaneum Kauffman" }
@@ -1379,6 +1412,8 @@
   - { name: "Glynn Bishop", role: "art", page: 3 }
   - { name: "Radek Grzybowski", role: "photograph", page: 20 }
   - { name: "Bill Bryden", role: "photograph", page: 22 }
+  - { role: "unread", page: 14, note: "the ground, now known as Phaeolepiota aurea. Photo: Bernie, Public Domain, accessed at https://commons." }
+  - { role: "unread", page: 14, note: "Gymnopilus junonius. Photo: Strobilomyces, CC-BY-SA" }
 "11-4":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "From Esteri's to Bond's mushroom - some new and old Cuphophylli in NL", page: 7 }
@@ -1426,6 +1461,7 @@
   - { name: "Jay Mantri", role: "photograph", page: 16 }
   - { name: "Russell Pilgrim", role: "photograph", page: 28 }
   - { name: "Isabella St", role: "photograph", page: 28 }
+  - { role: "unread", page: 19, note: "labraratory. Photo: Anonymous via Wikimedia Commons (CC" }
 "12-3":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Dave Malloch", role: "author", title: "Review : Répertoire des cortinaires du Québec", page: 6 }
@@ -1500,6 +1536,10 @@
   - { name: "Maria Voitk", role: "photograph", page: 27 }
   - { name: "Renée Lebeuf", role: "photograph", page: 28 }
   - { name: "S. Jenkins", role: "photograph", page: 35 }
+  - { role: "unread", page: 7, note: "around birch, but these were found a bit into the forest from the trail. Photo: anonymous. D. Different location near Deer Lake. Under birch (not shown on" }
+  - { role: "unread", page: 7, note: "photo). Photo: anonymous. E. How often do you pick mushrooms from your" }
+  - { role: "unread", page: 20, note: "scales. Photo: 2008-08-12_Cantharellus_amethysteus_19170.jpg by Gerhard Koller at" }
+  - { role: "unread", page: 29, note: "photo: Pleurocybella porrigens, taken in Pippy Park, St. John’s, NL, by S. Jenkins" }
 "13-2":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "The FNL logo mushroom gets a name!", page: 15 }
@@ -1536,6 +1576,9 @@
   - { name: "Maria Voitk", role: "photograph", page: 15 }
   - { name: "Roger Smith", role: "photograph", page: 15 }
   - { name: "Henry Mann", role: "photograph", page: 15 }
+  - { role: "unread", page: 8, note: "Photo: Heads et al.," }
+  - { role: "unread", page: 9, note: "Photo: Veronidae CC BY-SA-3.0, via Wikimedia Commons." }
+  - { role: "unread", page: 13, note: "Clockwise from top left: Oluna and Adolf Češka celebrating the successful end of Foray 2014, testing a chanterelle-vodka martini (photo: M." }
 "14-2":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Kathy Vatcher", role: "author", title: "Foray 2022 impressions", page: 5 }
@@ -1601,6 +1644,10 @@
   - { name: "R. Smith", role: "photograph", page: 36 }
   - { name: "M. Burzynski", role: "photograph", page: 36 }
   - { name: "U. Voitk", role: "photograph", page: 36 }
+  - { role: "unread", page: 8, note: "Images: (top) Xylaria polymorpha aka Dead Man’s Fingers (Photo: https://commons.wikimedia.org/wiki/File:Xilaria_polymorpha,mrtvacki_" }
+  - { role: "unread", page: 9, note: "example. (Photo: https://commons.wikimedia.org/wiki/File:H_Peckii_2019_KOPMB." }
+  - { role: "unread", page: 10, note: "fuzzy and clearly separate from their gills; (bottom, right) when actively growing, Panellus stipticus can be strongly bioluminescent. (Photo: Ylem)" }
+  - { role: "unread", page: 14, note: "out of its Carpenter ant host, Camponotus herculaeanus. Photo: S." }
 "15-1":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Carolyn Seeley Mayo", role: "author", title: "Foray 2023 impressions", page: 5 }
@@ -1647,6 +1694,15 @@
   - { name: "S. Jenkins", role: "photograph", page: 32 }
   - { name: "A. Wiersma", role: "photograph", page: 43 }
   - { name: "Michael Burzynski", role: "photograph", page: 46 }
+  - { role: "unread", page: 3, note: "The Weekend Foray in Photos: Collecting, Documenting, Feasts," }
+  - { role: "unread", page: 15, note: "mushrooms for dinner (photo: SJ)" }
+  - { role: "unread", page: 21, note: "Tim and Lori Ann parse collections onto trays for ID (photo: HS)" }
+  - { role: "unread", page: 21, note: "Jan’s expertise draws a crowd, even the camp chef! (photo: RS)" }
+  - { role: "unread", page: 21, note: "photo: SJ" }
+  - { role: "unread", page: 21, note: "literature (photo: RS)" }
+  - { role: "unread", page: 21, note: "Julien Koga, 1/2 of the data team (photo: MB)" }
+  - { role: "unread", page: 24, note: "Photo: M." }
+  - { role: "unread", page: 47, note: "Photos: a collection of mouth-watering shots of morels collected" }
 "15-2":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Red-pored boletes with a blueing reaction: TOXIC", page: 5 }
@@ -1667,6 +1723,7 @@
   - { name: "Pieter van Heerden", role: "photograph", page: 16 }
   - { name: "Sandra Genge Hodder", role: "photograph", page: 16 }
   - { name: "Michael Burzynski", role: "photograph", page: 17 }
+  - { role: "unread", page: 9, note: "Photo: Pieter van" }
 "16-1":
   - { name: "Don Spencer", role: "editor" }
   - { name: "Yolanda Wiersma", role: "author", title: "Sleuths from Foray nab elusive BFL" }
@@ -1693,6 +1750,8 @@
   - { name: "Mycology Wiki", role: "photograph", page: 40 }
   - { name: "Renée Lebeuf", role: "photograph", page: 41 }
   - { name: "Brandon Evans", role: "photograph", page: 46, blanket: true }
+  - { role: "unread", page: 39, note: "Photo: Mushrooms of Northeastern NA, A.B. Bessette et al." }
+  - { role: "unread", page: 41, note: "Photo: Ann F Berger, Mushroom Observer" }
 "17-1":
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Urgently wanted: jelly cups on moose poop", page: 7 }
@@ -1750,6 +1809,9 @@
   - { name: "Roger Smith", role: "photograph", page: 49 }
   - { name: "André Arsenault", role: "photograph", page: 51, blanket: true }
   - { name: "Roger Smith", role: "photograph", page: 52 }
+  - { role: "unread", page: 7, note: "like it. The reaction of Dave Malloch (another discerning eye) to the photo: “Amazing! I have never seen" }
+  - { role: "unread", page: 32, note: "with participants at a table talk. photo: M.Burzynski" }
+  - { role: "unread", page: 44, note: "Xerocomus tenax (Photo: 7951)" }
 "17-2":
   - { name: "Yolanda Wiersma", role: "editor" }
   - { name: "Helen Spencer", role: "author", title: "President's message", page: 5 }
@@ -1787,3 +1849,4 @@
   - { name: "Brandon Evans", role: "photograph", page: 37 }
   - { name: "Maria Voitk", role: "photograph", page: 37 }
   - { name: "Brandon Evans", role: "photograph", page: 38 }
+  - { role: "unread", page: 1, note: "Cover Photo: Hygrocybe sp by Greg Thorn" }

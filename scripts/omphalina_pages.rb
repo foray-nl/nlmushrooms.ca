@@ -145,7 +145,7 @@ module ApplyLayout
   # The body of a volume or issue page.
   def omphalina_page(page)
     vol, issue = omphalina_index[page]
-    return '' unless vol
+    return contributor_content(page) unless vol
 
     issue ? issue_body(vol, issue) : volume_body(vol)
   end
@@ -244,7 +244,7 @@ module ApplyLayout
 
   # Creates the page files that the catalogue lists and the repository lacks; render fills them in.
   def create_omphalina_pages
-    omphalina_index.keys.map { |page| File.join(ROOT, page) }.reject { |path| File.exist?(path) }.map do |path|
+    generated_pages.map { |page| File.join(ROOT, page) }.reject { |path| File.exist?(path) }.map do |path|
       FileUtils.mkdir_p(File.dirname(path))
       FileUtils.cp(OMPHALINA_TEMPLATE, path)
       path

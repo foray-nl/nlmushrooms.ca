@@ -36,6 +36,18 @@ RSpec.describe OmphalinaContributors do
     expect(described_class.page_of('Mycena adonis', ['Nobody Else'], pages.first(4))).to be_nil
   end
 
+  it 'keeps captions and page numbers for an issue whose PDF is not downloaded' do
+    detail = { 'contents' => ['Mycena adonis, by Jim Cornish'] }
+    earlier = [{ 'name' => 'Jim Cornish', 'role' => 'author', 'title' => 'Mycena adonis', 'page' => 6 },
+               { 'name' => 'Roger Smith', 'role' => 'photograph', 'page' => 7 }]
+    expect(described_class.issue_credits(detail, nil, earlier)).to eq(earlier)
+  end
+
+  it 'keeps hand-added details about a person' do
+    person = { 'name' => 'A B', 'slug' => 'a-b', 'aliases' => [], 'listed' => true, 'bio' => 'Grows: mushrooms' }
+    expect(YAML.safe_load(described_class.people_yaml([person]))).to eq([person])
+  end
+
   describe 'the generated files' do
     let(:people) { load(described_class::PEOPLE) }
 
@@ -47,7 +59,7 @@ RSpec.describe OmphalinaContributors do
 
     it 'has a person for every full name credited' do
       known = described_class.index_of(people)
-      names = load(described_class::CREDITS).values.flatten.map { |r| r['name'] }.select { |n| described_class.full_name?(n) }
+      names = load(described_class::CREDITS).values.flatten.filter_map { |r| r['name'] }.select { |n| described_class.full_name?(n) }
       expect(names.reject { |n| known[described_class.key(n)] }.uniq).to eq([])
     end
   end

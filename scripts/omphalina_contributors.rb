@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 # Finds who contributed what to each Omphalina issue and keeps the list of people. Needs pdftotext (poppler-utils)
-# and the real PDFs (git lfs checkout), no network. It writes three files and builds no pages:
+# and the real PDFs (git lfs checkout), no network. It writes three files; scripts/build.sh builds the pages from the first two:
 #
 #   layout/contributor-credits.yml   one row per contribution (regenerated; do not edit)
 #   layout/contributors.yml          the people (yours to edit: names, other spellings, listed: false)
@@ -107,31 +107,32 @@ module OmphalinaContributors
     index && index + 1
   end
 
-  # [contributions, unread credit lines] for one issue.
-  def issue_credits(detail, pages)
+  # Contributions to one issue, with the photo notes that could not be read (role "unread"). Without the PDF (pages
+  # nil), authors and editors still come from the contents list; page numbers and captions are kept from `earlier`.
+  def issue_credits(detail, pages, earlier = [])
     rows = []
     names_in(detail['editor'].to_s).each { |n| rows << { 'name' => n, 'role' => 'editor' } }
     detail.fetch('contents', []).each do |entry|
       title, names = byline(entry)
-      page = title && page_of(title, names, pages)
+      page = title && (pages ? page_of(title, names, pages) : earlier.find { |r| r['title'] == title }&.dig('page'))
       Array(names).each { |n| rows << { 'name' => n, 'role' => 'author', 'title' => title, 'page' => page }.compact }
     end
+    return (rows + earlier.reject { |r| %w[author editor].include?(r['role']) }) unless pages
+
     unread = []
     pages.each_with_index do |page, i|
-      found = captions(page)
-      found.each do |role, names, blanket|
+      captions(page).each do |role, names, blanket|
         names.each { |n| rows << { 'name' => n, 'role' => role, 'page' => i + 1, 'blanket' => blanket || nil }.compact }
       end
-      lines(page).each { |l| unread << [i + 1, l] if l.match?(/\bphotos?\s*:\s*\S/i) && !l.match?(CREDIT) }
+      lines(page).each { |l| unread << { 'role' => 'unread', 'page' => i + 1, 'note' => l } if l.match?(/\bphotos?\s*:\s*\S/i) && !l.match?(CREDIT) }
     end
-    [rows.uniq { |r| [key(r['name']), r['role'], r['page'], r['title']] }, unread]
+    rows.uniq { |r| [key(r['name']), r['role'], r['page'], r['title']] } + unread
   end
 
-  def pages_of(pdf)
-    path = File.join(ROOT, pdf)
-    raise "#{pdf} is not downloaded: run git lfs checkout" unless File.binread(path, 4) == '%PDF'
+  def downloaded?(pdf) = File.binread(File.join(ROOT, pdf), 4) == '%PDF'
 
-    out, status = Open3.capture2('pdftotext', path, '-')
+  def pages_of(pdf)
+    out, status = Open3.capture2('pdftotext', File.join(ROOT, pdf), '-')
     raise "pdftotext failed on #{pdf}" unless status.success?
 
     out.scrub.split("\f")
@@ -236,34 +237,39 @@ module OmphalinaContributors
     # Omphalina contributors. Edit freely: the extractor only adds people it has not seen.
     # name: as shown on the site. slug: the page address, /contributors/<slug>/; do not change it once published.
     # aliases: other spellings found in issues. listed: false leaves the person off the site.
+    # Optional, only with the person's permission: bio: (a sentence or two) and website: (https://...).
   TEXT
 
   def people_yaml(people)
     PEOPLE_HEADER + people.map do |p|
-      "- name: #{p['name'].to_json}\n  slug: #{p['slug']}\n  aliases: #{p['aliases'].to_json}\n  listed: #{p['listed']}\n"
+      extra = p.except('name', 'slug', 'aliases', 'listed').map { |k, v| "  #{k}: #{v.to_json}\n" }.join
+      "- name: #{p['name'].to_json}\n  slug: #{p['slug']}\n  aliases: #{p['aliases'].to_json}\n  listed: #{p['listed']}\n#{extra}"
     end.join
   end
 
+  # Reads every issue whose PDF is here. An issue still held by Git LFS keeps what was read from it before.
   def run
     details = read('layout/omphalina-details.yml')
     pdfs = read('layout/omphalina.yml').flat_map { |v| v['issues'].map { |i| ["#{v['volume']}-#{i['issue']}", i['pdf']] } }.to_h
-    credits = {}
-    unread = []
-    pdfs.keys.sort_by { |k| k.split('-').map(&:to_i) }.each do |issue|
-      rows, missed = issue_credits(details.fetch(issue, {}), pages_of(pdfs[issue]))
-      credits[issue] = rows
-      unread.concat(missed.map { |page, line| [issue, page, line] })
+    earlier = File.exist?(File.join(ROOT, CREDITS)) ? read(CREDITS) : {}
+    credits = pdfs.keys.sort_by { |k| k.split('-').map(&:to_i) }.to_h do |issue|
+      here = downloaded?(pdfs[issue])
+      raise "#{pdfs[issue]} is not downloaded: run git lfs checkout" unless here || earlier[issue]
+
+      [issue, issue_credits(details.fetch(issue, {}), (pages_of(pdfs[issue]) if here), earlier.fetch(issue, []))]
     end
+    unread = credits.flat_map { |issue, list| list.filter_map { |r| [issue, r['page'], r['note']] if r['role'] == 'unread' } }
+    named = credits.transform_values { |list| list.select { |r| r['name'] } }
     archive = details.transform_values { |d| d.fetch('contributors', []) }
     people = File.exist?(File.join(ROOT, PEOPLE)) ? read(PEOPLE) : []
     # The archive's contributor lists fix spellings but name no role, so they add nobody on their own.
-    printed = credits.values.flatten.map { |r| r['name'] }
+    printed = named.values.flatten.map { |r| r['name'] }
     seen = printed.map { |n| key(n) }.uniq
     add_people(people, printed + archive.values.flatten.select { |n| seen.include?(key(n)) })
     File.write(File.join(ROOT, PEOPLE), people_yaml(people))
     File.write(File.join(ROOT, CREDITS), credits_yaml(credits))
-    File.write(File.join(ROOT, REVIEW), review(people, credits, unread, archive))
-    puts "#{people.size} people, #{credits.values.sum(&:size)} contributions, #{unread.size} unread photo notes. See #{REVIEW}."
+    File.write(File.join(ROOT, REVIEW), review(people, named, unread, archive))
+    puts "#{people.size} people, #{named.values.sum(&:size)} contributions, #{unread.size} unread photo notes. See #{REVIEW}."
     0
   end
 end

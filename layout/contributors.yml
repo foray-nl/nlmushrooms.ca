@@ -1,6 +1,7 @@
 # Omphalina contributors. Edit freely: the extractor only adds people it has not seen.
 # name: as shown on the site. slug: the page address, /contributors/<slug>/; do not change it once published.
 # aliases: other spellings found in issues. listed: false leaves the person off the site.
+# Optional, only with the person's permission: bio: (a sentence or two) and website: (https://...).
 - name: "Daniel Abraham"
   slug: daniel-abraham
   aliases: []

@@ -106,7 +106,8 @@ to that commit, so the images survive branch deletion. A `--before` directory al
 ## Omphalina contributors
 
 `scripts/omphalina_contributors.rb` reads each issue's contents list and PDF and records who wrote, photographed,
-drew or edited what, with the page where it can be found. It builds no web pages yet.
+drew or edited what, with the page where it can be found. `scripts/build.sh` turns its two files into the contributor
+pages (`scripts/omphalina_contributor_pages.rb`), so after editing the people file you only need to build.
 
 * `layout/contributors.yml`: the people. Edit it freely; the script only adds people it has not seen.
 * `layout/contributor-credits.yml`: one row per contribution. Generated.
@@ -115,7 +116,7 @@ drew or edited what, with the page where it can be found. It builds no web pages
 Photo and art credits are read from captions, so some will be missed or misread. The monthly sync runs the script
 after it adds an issue.
 
-### Page addresses (proposed, to be agreed before any page is generated)
+### Page addresses
 
 | Address | Page |
 |---|---|
@@ -130,8 +131,10 @@ linked to without a page of its own. Without JavaScript the four lists are shown
   Two people with the same name get `-2`. A published address does not change; if a name must be corrected, the old
   address redirects to the new one.
 * People with `listed: false` have no page.
+* Optional `bio` and `website` fields in the people file are shown on the person's page. Add them only with their
+  permission.
 * Contributions link to the issue page, with the page of the PDF as an anchor:
-  `/omphalina/volume-14/issue-2.html#page-7` will open the reader there. No PDF or issue address changes.
+  `/omphalina/volume-14/issue-2.html#page-7` opens the reader there. No PDF or issue address changes.
 
 ## Omphalina issues
 
