@@ -306,13 +306,6 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# PDFs are already compressed, and compressing them again stops the issue-page reader from fetching single pages
-# (it then has to download the whole file before showing anything).
-[[headers]]
-  for = "/*.pdf"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate, no-transform"
-
 [[headers]]
   for = "/assets/vendor/*"
   [headers.values]
