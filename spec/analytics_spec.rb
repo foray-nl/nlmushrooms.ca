@@ -32,3 +32,16 @@ RSpec.describe 'Google Analytics' do
     expect(pages.select { |p| File.read(p, encoding: 'UTF-8').include?('googletagmanager') }).to eq([])
   end
 end
+
+RSpec.describe 'Analytics events' do
+  let(:script) { File.read(File.join(ApplyLayout::ROOT, 'assets/scripts/site.js'), encoding: 'UTF-8') }
+
+  it 'documents exactly the events the script sends' do
+    documented = File.read(File.join(ApplyLayout::ROOT, 'README.md'), encoding: 'UTF-8')[/## Analytics events.*?(?=\n## )/m].scan(/^\| `(\w+)`/).flatten
+    expect(script.scan(/track\('(\w+)'/).flatten.uniq).to match_array(documented)
+  end
+
+  it 'never sends an email address' do
+    expect(script).to include("track('email_click');")
+  end
+end
