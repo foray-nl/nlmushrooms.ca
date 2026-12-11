@@ -18,32 +18,54 @@ document.addEventListener('DOMContentLoaded', function () {
   if (line.dataset.end >= today) line.hidden = false;
 });
 
-// Omphalina "Read online": open the PDF reader in a frame on the issue page. On narrow screens the link is followed
-// instead, so the reader gets the whole window. Without JavaScript it is an ordinary link.
+// Omphalina "Read online": the button opens the PDF reader further down the page and then closes it again. On narrow
+// screens the link is followed instead, so the reader gets the whole window. Without JavaScript it is an ordinary link.
 document.addEventListener('DOMContentLoaded', function () {
-  var box = document.querySelector('.pdf-reader');
+  var box = document.getElementById('pdf-reader');
   var link = document.querySelector('a[data-reader]');
   if (!box || !link) return;
+  var inner = box.querySelector('.pdf-reader-inner');
   var full = box.querySelector('[data-reader-fullscreen]');
+  var closedLabel = link.innerHTML;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var frame = null;
+
+  function reveal() {
+    if (box.classList.contains('is-open')) box.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function setOpen(open) {
+    box.classList.toggle('is-open', open);
+    link.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      link.innerHTML = closedLabel;
+      return;
+    }
+    link.textContent = 'Close reader';
+    // Scroll once the reader has its full height.
+    if (still.matches) reveal();
+    else box.addEventListener('transitionend', function done(event) {
+      if (event.target !== box || event.propertyName !== 'grid-template-rows') return;
+      box.removeEventListener('transitionend', done);
+      reveal();
+    });
+  }
+
+  link.setAttribute('aria-controls', box.id);
   link.addEventListener('click', function (event) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || window.matchMedia('(max-width: 700px)').matches) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var open = box.classList.contains('is-open');
+    if (!open && window.matchMedia('(max-width: 700px)').matches) return;
     event.preventDefault();
     if (!frame) {
       frame = document.createElement('iframe');
       frame.title = link.dataset.reader + ', PDF reader';
       frame.allow = 'fullscreen';
       frame.src = link.href;
-      box.appendChild(frame);
+      inner.appendChild(frame);
       full.hidden = !document.fullscreenEnabled;
     }
-    box.hidden = false;
-    box.scrollIntoView({ block: 'start' });
-    frame.focus();
+    setOpen(!open);
   });
   full.addEventListener('click', function () { if (frame) frame.requestFullscreen(); });
-  box.querySelector('[data-reader-close]').addEventListener('click', function () {
-    box.hidden = true;
-    link.focus();
-  });
 });

@@ -117,7 +117,7 @@ module ApplyLayout
   end
 
   def reader_frame
-    %(<div class="pdf-reader" hidden>\n  <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button> <button type="button" class="issue-button" data-reader-close>Close reader</button></p>\n</div>\n)
+    %(<div class="pdf-reader" id="pdf-reader">\n  <div class="pdf-reader-inner">\n    <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button></p>\n  </div>\n</div>\n)
   end
 
   def issue_facts(vol, issue)
@@ -161,8 +161,8 @@ module ApplyLayout
       %(  <a class="issue-cover" href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer">#{cover_image(vol, issue, "Cover of Omphalina #{label}")}<span class="visually-hidden">Download the PDF (opens in a new tab)</span></a>\n),
       %(  <div>\n    #{issue_facts(vol, issue)}\n    <p>#{read_link(vol, issue)} #{pdf_link(vol, issue, 'issue-button')}</p>\n  </div>\n),
       %(</div>\n),
-      reader_frame,
       contents_list(vol, issue),
+      reader_frame,
       pager('Other issues', (link.(all[at - 1]) if at.positive?), (all[at + 1] && link.(all[at + 1]))),
       %(<p><a href="#{page_href(volume_page(vol['volume']))}">All issues in Volume #{vol['volume']}</a></p>\n)
     ].join
@@ -230,8 +230,8 @@ module ApplyLayout
       %(    <p>#{read_link(vol, issue)} #{pdf_link(vol, issue, 'issue-button')} <a href="#{page_href(issue_page(vol['volume'], issue['issue']))}">View the issue page</a></p>\n),
       %(  </div>\n),
       %(</div>\n),
-      reader_frame,
-      contents_list(vol, issue)
+      contents_list(vol, issue),
+      reader_frame
     ].join
   end
 

@@ -32,7 +32,9 @@ RSpec.describe 'Omphalina volume and issue pages' do
   it 'offers each issue in the vendored PDF reader, which reads only the pages asked for' do
     html = File.read(File.join(root, 'omphalina/volume-17/issue-1.html'), encoding: 'UTF-8')
     pdf = ApplyLayout.omphalina.first['issues'].first['pdf']
-    expect(html).to include(%(href="#{ApplyLayout::PDF_READER}?file=/#{pdf}"), 'class="pdf-reader" hidden')
+    expect(html).to include(%(href="#{ApplyLayout::PDF_READER}?file=/#{pdf}"), 'class="pdf-reader" id="pdf-reader"')
+    expect(html.index('class="issue-toc"')).to be < html.index('id="pdf-reader"')
+    expect(html.index('id="pdf-reader"')).to be < html.index('class="issue-pager"')
     web = File.dirname(File.join(root, ApplyLayout::PDF_READER))
     expect(File.read(File.join(web, 'viewer.html'))).to include('<script src="reader-config.js"></script>')
     expect(File.read(File.join(web, 'reader-config.js'))).to include("'disableAutoFetch', true")
