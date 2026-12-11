@@ -18,7 +18,7 @@ RSpec.describe "Site footer" do
     nav = File.read(File.join(root, "layout/partials/nav.html"), encoding: "UTF-8")
     top = nav.scan(/<li class="nav-item">\s*<a [^>]*href="([^"]+)"/).flatten +
           nav.scan(/<li class="nav-item dropdown">.*?<a class="dropdown-item" href="([^"]+)"/m).flatten
-    expect(top - hrefs - %w[index.html about_us.html]).to be_empty
+    expect(top - hrefs - %w[/ about_us.html]).to be_empty
   end
 
   it "keeps the next-foray line hidden until the script has compared dates" do

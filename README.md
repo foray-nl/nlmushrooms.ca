@@ -103,6 +103,45 @@ Every PR that changes how a page looks shows the page before and after, desktop 
 to that commit, so the images survive branch deletion. A `--before` directory already under `docs/screenshots/`
 (for example the committed baseline) is referenced in place.
 
+## Omphalina contributors
+
+`scripts/omphalina_contributors.rb` reads each issue's contents list and PDF and records who wrote, photographed,
+drew or edited what, with the page where it can be found. `scripts/build.sh` turns its two files into the contributor
+pages (`scripts/omphalina_contributor_pages.rb`), so after editing the people file you only need to build.
+
+* `layout/contributors.yml`: the people. Edit it freely; the script only adds people it has not seen.
+* `layout/contributor-names.yml`: who a name such as "Voitk" means in particular issues. Edit it by hand, then run
+  the script. A spelling that always means the same person goes in that person's `aliases` instead.
+* `layout/contributor-credits.yml`: one row per contribution. Generated.
+* `images/omphalina/pages/`: a small picture of each credited page. Generated and committed.
+* `manifests/contributors-review.md`: names that need a person to decide. Generated, not served by the site.
+
+Photo and art credits are read from captions, so some will be missed or misread. The monthly sync runs the script
+after it adds an issue.
+
+### Page addresses
+
+| Address | Page |
+|---|---|
+| `/contributors/` | Everyone, A to Z |
+| `/contributors/<name>/` | One person: their details, then their contributions in Bootstrap tabs |
+
+The tabs are Articles, Photographs (including covers), Artwork and Editing, each grouped by volume. A person has only
+the tabs that apply to them. `#articles`, `#photographs`, `#artwork` and `#editing` open a given tab, so each can be
+linked to without a page of its own. Without JavaScript the four lists are shown one after another.
+
+Each issue page has the same kind of tabs: Overview, and Contributors (`#contributors`), which lists who did what page
+by page. A page number there turns the reader on that page to it.
+
+* `<name>` is the person's `slug`: given and family name in plain letters, such as `/contributors/andrus-voitk/`.
+  Two people with the same name get `-2`. A published address does not change; if a name must be corrected, the old
+  address redirects to the new one.
+* People with `listed: false` have no page.
+* Optional `bio` and `website` fields in the people file are shown on the person's page. Add them only with their
+  permission.
+* Contributions link to the issue page, with the page of the PDF as an anchor:
+  `/omphalina/volume-14/issue-2.html#page-7` opens the reader there. No PDF or issue address changes.
+
 ## Omphalina issues
 
 `layout/omphalina.yml` lists every issue. Each issue's editor, contents list, page count and PDF size are in

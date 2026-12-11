@@ -51,20 +51,80 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   link.setAttribute('aria-controls', box.id);
+  var address = link.getAttribute('href');
+  function load(src) {
+    frame = document.createElement('iframe');
+    frame.title = link.dataset.reader + ', PDF reader';
+    frame.allow = 'fullscreen';
+    frame.src = src;
+    box.appendChild(frame);
+    full.hidden = !document.fullscreenEnabled;
+  }
   link.addEventListener('click', function (event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     var open = box.classList.contains('is-open');
     if (!open && window.matchMedia('(max-width: 700px)').matches) return;
     event.preventDefault();
-    if (!frame) {
-      frame = document.createElement('iframe');
-      frame.title = link.dataset.reader + ', PDF reader';
-      frame.allow = 'fullscreen';
-      frame.src = link.href;
-      box.appendChild(frame);
-      full.hidden = !document.fullscreenEnabled;
-    }
+    if (!frame) load(link.href);
     setOpen(!open);
   });
+
+  // "Page 7" in the contributors list turns the reader to that page. Narrow screens follow the link to the reader.
+  document.addEventListener('click', function (event) {
+    var jump = event.target.closest('a[data-reader-page]');
+    if (!jump || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (window.matchMedia('(max-width: 700px)').matches) return;
+    event.preventDefault();
+    var page = Number(jump.dataset.readerPage);
+    var viewer = frame && frame.contentWindow.PDFViewerApplication;
+    if (viewer && viewer.pdfDocument) viewer.page = page;
+    else {
+      if (frame) frame.remove();
+      load(address + '#page=' + page);
+    }
+    if (box.classList.contains('is-open')) reveal();
+    else setOpen(true);
+  });
   full.addEventListener('click', function () { if (frame) frame.requestFullscreen(); });
+
+  // A link to "#page-7" opens the reader there. On narrow screens it only points the button at that page.
+  var wanted = /^#page-(\d+)$/.exec(window.location.hash);
+  if (!wanted) return;
+  link.href += '#page=' + wanted[1];
+  if (!window.matchMedia('(max-width: 700px)').matches) { link.click(); return; }
+  link.firstChild.textContent = 'Read online from page ' + wanted[1];
+  link.scrollIntoView({ block: 'center' });
+});
+
+// Says in words what the new-tab icon shows, for links that do not already say it.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+    var label = a.getAttribute('aria-label');
+    var alts = Array.prototype.map.call(a.querySelectorAll('img[alt]'), function (img) { return img.alt; }).join(' ');
+    if (/new (tab|window)/i.test([a.textContent, label, alts].join(' '))) return;
+    if (label) a.setAttribute('aria-label', label + ' (opens in a new tab)');
+    else a.insertAdjacentHTML('beforeend', '<span class="visually-hidden"> (opens in a new tab)</span>');
+  });
+});
+
+// Contributor pages: the contribution lists become Bootstrap tabs, and "#photographs" opens that tab. Without
+// JavaScript they stay as headed sections, one after another.
+document.addEventListener('DOMContentLoaded', function () {
+  var box = document.querySelector('[data-contributions]');
+  if (!box || !window.bootstrap) return;
+  var list = box.querySelector('[role="tablist"]');
+  var panes = box.querySelector('[role="tabpanel"]').parentNode;
+  list.hidden = false;
+  panes.classList.add('tab-content');
+  box.classList.add('is-tabbed');
+
+  function showFromHash() {
+    var button = list.querySelector('[data-bs-target="' + window.location.hash.replace(/[^#a-z]/g, '') + '"]');
+    if (button) window.bootstrap.Tab.getOrCreateInstance(button).show();
+  }
+  list.addEventListener('shown.bs.tab', function (event) {
+    window.history.replaceState(null, '', window.location.pathname + event.target.dataset.bsTarget);
+  });
+  window.addEventListener('hashchange', showFromHash);
+  showFromHash();
 });

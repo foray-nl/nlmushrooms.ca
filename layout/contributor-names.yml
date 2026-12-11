@@ -1,0 +1,25 @@
+# Who a name means in particular issues, for names that do not always mean the same person ("Voitk", "R. Smith").
+# Edit by hand, then run scripts/omphalina_contributors.rb. A spelling that always means one person is an alias instead.
+- { printed: "A. Voitk", name: "Andrus Voitk", issues: ["2-8","5-6","8-7","14-3"] }
+- { printed: "Voitk", name: "Andrus Voitk", issues: ["3-6","4-5","5-1","5-3","5-5","5-6","5-7","5-8","5-11","6-1","6-2"] }
+- { printed: "Andrus", name: "Andrus Voitk", issues: ["3-1","3-3","3-5","4-5","4-9","14-3","15-2"] }
+- { printed: "R. Smith", name: "Roger Smith", issues: ["14-2","14-3","15-1","17-1"] }
+- { printed: "J. McCarthy", name: "John McCarthy", issues: ["17-1"] }
+- { printed: "McCarthy", name: "John McCarthy", issues: ["4-11"] }
+- { printed: "Ahti", name: "Teuvo Ahti", issues: ["4-11"] }
+- { printed: "Aime", name: "Cathie Aime", issues: ["5-3"] }
+- { printed: "Beug", name: "Michael Beug", issues: ["5-2"] }
+- { printed: "Gulden", name: "Gro Gulden", issues: ["5-6"] }
+- { printed: "Hallenberg", name: "Nils Hallenberg", issues: ["4-5"] }
+- { printed: "Lebeuf", name: "Renée Lebeuf", issues: ["5-7","5-8","6-2"] }
+- { printed: "Lodge", name: "Deborah J. Lodge", issues: ["5-1"] }
+- { printed: "Mann", name: "Henry Mann", issues: ["5-7","6-1"] }
+- { printed: "Manuel", name: "Urve Manuel", issues: ["3-6"] }
+- { printed: "McMullin", name: "R. Troy McMullin", issues: ["8-6"] }
+- { printed: "Muirhead", name: "April Muirhead", issues: ["4-2"] }
+- { printed: "Ryvarden", name: "Leif Ryvarden", issues: ["3-3","6-2"] }
+- { printed: "Sveshnikov", name: "Dmitry Sveshnikov", issues: ["6-1"] }
+- { printed: "Tedersoo", name: "Leho Tedersoo", issues: ["6-1"] }
+- { printed: "Thorn", name: "Greg Thorn", issues: ["5-11"] }
+- { printed: "Trudell", name: "Steve Trudell", issues: ["5-6"] }
+- { printed: "Wiersma", name: "Yolanda Wiersma", issues: ["5-9"] }

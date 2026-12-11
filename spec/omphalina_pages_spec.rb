@@ -8,6 +8,12 @@ RSpec.describe 'Omphalina volume and issue pages' do
   let(:netlify) { File.read(File.join(root, 'netlify.toml')) }
   let(:redirects) { netlify.scan(/from = "([^"]+)"\s+to = "([^"]+)"/).to_h }
 
+  it 'links home as "/", since Netlify turns "index.html" into the current folder' do
+    pages = Dir.glob(File.join(ApplyLayout::ROOT, '{*.html,omphalina/**/*.html,contributors/**/*.html}'))
+    bad = pages.select { |p| File.read(p, encoding: 'UTF-8').match?(%r{href=["'](\./|/)?index\.html}) }
+    expect(bad.map { |p| p.delete_prefix("#{ApplyLayout::ROOT}/") }).to eq([])
+  end
+
   it 'has a page and a cover for every volume and issue' do
     ApplyLayout.omphalina_index.each_key { |page| expect(File).to exist(File.join(root, page)) }
     ApplyLayout.omphalina_issues.each do |v, i|
