@@ -117,7 +117,7 @@ module ApplyLayout
   end
 
   def reader_frame
-    %(<div class="pdf-reader" id="pdf-reader">\n  <div class="pdf-reader-inner">\n    <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button></p>\n  </div>\n</div>\n)
+    %(<div class="pdf-reader" id="pdf-reader">\n  <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button></p>\n</div>\n)
   end
 
   def issue_facts(vol, issue)

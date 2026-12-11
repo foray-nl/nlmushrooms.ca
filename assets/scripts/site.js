@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', function () {
   var box = document.getElementById('pdf-reader');
   var link = document.querySelector('a[data-reader]');
   if (!box || !link) return;
-  var inner = box.querySelector('.pdf-reader-inner');
   var full = box.querySelector('[data-reader-fullscreen]');
   var closedLabel = link.innerHTML;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Scroll once the reader has its full height.
     if (still.matches) reveal();
     else box.addEventListener('transitionend', function done(event) {
-      if (event.target !== box || event.propertyName !== 'grid-template-rows') return;
+      if (event.target !== box || event.propertyName !== 'max-height') return;
       box.removeEventListener('transitionend', done);
       reveal();
     });
@@ -62,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
       frame.title = link.dataset.reader + ', PDF reader';
       frame.allow = 'fullscreen';
       frame.src = link.href;
-      inner.appendChild(frame);
+      box.appendChild(frame);
       full.hidden = !document.fullscreenEnabled;
     }
     setOpen(!open);

@@ -350,9 +350,9 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 button.issue-button { background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: #243542; }
 .issue-button { margin-bottom: 0.5rem; }
 .issue-button-primary, .issue-button-primary:hover, .issue-button-primary:focus-visible { background: #243542; color: #fff; }
-.pdf-reader { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.45s ease, visibility 0.45s; }
-.pdf-reader.is-open { grid-template-rows: 1fr; visibility: visible; }
-.pdf-reader-inner { min-height: 0; overflow: hidden; }
+/* max-height is the frame (85vh) plus the button row: it animates in every browser, unlike grid row sizes. */
+.pdf-reader { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.45s ease, visibility 0.45s; }
+.pdf-reader.is-open { max-height: calc(85vh + 8rem); visibility: visible; }
 .pdf-reader p { margin-top: 1.5rem; }
 .pdf-reader iframe { display: block; width: 100%; height: 85vh; border: 1px solid #d9d9d9; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .pdf-reader { transition: none; } }
