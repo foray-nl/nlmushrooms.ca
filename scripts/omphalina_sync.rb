@@ -16,6 +16,7 @@ require 'fileutils'
 
 module OmphalinaSync
   ROOT = File.expand_path('..', __dir__)
+  DETAILS = 'layout/omphalina-details.yml'
   HOST = 'collections.mun.ca'
   API = "https://#{HOST}/digital/api"
   TITLE = /vol\.\s*0*(\d+),\s*no\.\s*0*(\d+)\s*\((?:\d{1,2}\s+)?([a-z]+)\.?\s+((?:19|20)\d\d)\)/i
@@ -89,6 +90,53 @@ module OmphalinaSync
     catalogue.each do |volume|
       volume['issues'].each { |i| i['date'] ||= dates[[volume['volume'], i['issue']]] }
     end
+  end
+
+  def field(record, key) = record.fetch('fields', []).find { |f| f['key'] == key }&.fetch('value', nil).to_s
+
+  # "Voitk, Andrus, 1940-" becomes "Andrus Voitk".
+  def editor_name(record)
+    names = %w[creato editor].flat_map { |k| field(record, k).split(';') }.map(&:strip).reject(&:empty?)
+    names.map { |n| n =~ /\A([^,.]+)[,.]\s*([^,]+)/ ? "#{$2.strip} #{$1.strip}" : n }.uniq.join(' and ')
+  end
+
+  # The archive writes contents as "Title / Author -- Title / Author".
+  def contents_list(record)
+    # Cataloguers' name notes: "[ie. Greg Thorn]" goes, "[Greg] Thorn" loses its brackets.
+    text = field(record, 'descri').gsub(/\s*\[ie\. [A-Z][^\]]*\]/, '').gsub(/\[(\p{Lu}\p{Ll}+)\](?=\s+\p{Lu})/, '\1')
+    text.split(/\s+--\s+/).map { |c| c.gsub(%r{\s*/\s*(?:by\s+)?}, ', by ').gsub(/\s+/, ' ').strip }
+                           .reject { |c| c.empty? || c.match?(/\A(our )?partners?\.?\z/i) }
+  end
+
+  # Fills what an issue's entry lacks, without overwriting. Page count and size need the real PDF (not an LFS pointer).
+  def detail(entry, record, pdf_path)
+    entry['editor'] ||= editor_name(record) unless editor_name(record).empty?
+    entry['contents'] ||= contents_list(record) unless contents_list(record).empty?
+    return entry unless pdf_path && File.binread(pdf_path, 4) == '%PDF'
+
+    entry['pages'] ||= run!('pdfinfo', pdf_path)[/^Pages:\s+(\d+)/, 1].to_i
+    entry['bytes'] ||= File.size(pdf_path)
+    entry
+  end
+
+  def details_yaml(header, details)
+    keys = details.keys.sort_by { |k| k.split('-').map(&:to_i) }.reverse
+    header + keys.map { |k| "#{k.to_json}:\n" + details[k].map { |a, b| "  #{a}: #{b.to_json}\n" }.join }.join
+  end
+
+  def write_details(todo, catalogue)
+    path = File.join(ROOT, DETAILS)
+    text = File.read(path, encoding: 'UTF-8')
+    details = YAML.safe_load(text) || {}
+    todo.each do |issue|
+      pdf = catalogue.find { |v| v['volume'] == issue[:volume] }['issues'].find { |i| i['issue'] == issue[:issue] }['pdf']
+      record = JSON.parse(get("#{API}/singleitem/collection/omphalina/id/#{issue[:id]}"))
+      entry = detail(details["#{issue[:volume]}-#{issue[:issue]}"] ||= {}, record, File.join(ROOT, pdf))
+      count = entry.fetch('contents', []).size
+      puts "added listing for Volume #{issue[:volume]}, No. #{issue[:issue]}: editor #{entry['editor'] || 'UNKNOWN'}, " \
+           "#{count > 2 ? "#{count} contents entries" : "CHECK THE CONTENTS LIST in #{DETAILS}"}"
+    end
+    File.write(path, details_yaml(text[/\A(?:#[^\n]*\n|\n)*/], details))
   end
 
   def catalogue_yaml(header, catalogue)
@@ -224,6 +272,7 @@ module OmphalinaSync
     todo.each { |issue| add_issue(catalogue, issue, *fetch(issue)) }
     fill_dates(catalogue, archive)
     File.write(path, catalogue_yaml(text[/\A(?:#[^\n]*\n|\n)*/], catalogue))
+    write_details(todo, catalogue)
     scaffold(catalogue)
     0
   end

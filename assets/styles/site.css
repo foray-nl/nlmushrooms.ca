@@ -338,6 +338,12 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 .issue-card a:hover img, .issue-card a:focus-visible img { border-color: #ee722a; box-shadow: 0 2px 8px rgba(36, 53, 66, 0.2); }
 .issue-label { font-weight: 600; color: #243542; }
 .issue-date { display: block; font-size: 0.9rem; color: #4a5a66; }
+.issue-meta { margin: 0; font-size: 0.85rem; text-align: center; color: #4a5a66; }
+.issue-contents { margin-top: 0.4rem; font-size: 0.9rem; }
+.issue-contents summary { cursor: pointer; text-align: center; font-weight: 600; }
+.issue-contents ul { width: fit-content; max-width: 100%; margin: 0.5rem auto 0; padding-left: 1.2rem; text-align: left; }
+.issue-card:has(details[open]) { grid-column: 1 / -1; }
+.issue-card:has(details[open]) > a { max-width: 14rem; margin: 0 auto; }
 .current-issue { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .current-issue > div { flex: 1 1 320px; min-width: 0; }
 .current-issue img { display: block; width: 240px; max-width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; }

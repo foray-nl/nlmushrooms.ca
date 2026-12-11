@@ -51,6 +51,15 @@ RSpec.describe OmphalinaSync do
     expect(older.first[:date]).to eq('2012-07')
   end
 
+  it 'tidies the editor and contents from an archive record, keeping hand-written values' do
+    record = { 'fields' => [{ 'key' => 'creato', 'value' => 'Voitk, Andrus, 1940-' },
+                            { 'key' => 'descri', 'value' => 'Fairy rings / Andrus Voitk -- Mail basket -- Partners' }] }
+    expect(described_class.detail({}, record, nil)).to eq('editor' => 'Andrus Voitk', 'contents' => ['Fairy rings, by Andrus Voitk', 'Mail basket'])
+    noted = { 'fields' => [{ 'key' => 'descri', 'value' => 'Report / [Greg] Thorn [ie. Greg Thorn] -- Notice [Holiday greetings]' }] }
+    expect(described_class.contents_list(noted)).to eq(['Report, by Greg Thorn', 'Notice [Holiday greetings]'])
+    expect(described_class.detail({ 'editor' => 'Don Spencer' }, record, nil)['editor']).to eq('Don Spencer')
+  end
+
   it 'adds a new volume newest first, with its page, registry entry and nav link' do
     described_class.add_issue(catalogue, archive.first, 'omphaline/O-14-2.pdf', 'images/omphalina/O-14-2.png')
     volume = catalogue.first

@@ -296,7 +296,7 @@ module ApplyLayout
     cards = vol['issues'].map do |i|
       w, h = png_size(i['thumb'])
       label = "Volume #{vol['volume']}, Issue #{i['issue']}"
-      %(  <li class="issue-card"><a href="#{pdf_href(i['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{i['thumb']}" alt="Cover of Omphalina #{label}" width="#{w}" height="#{h}" decoding="async"><span class="issue-label">#{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></span>#{issue_date(i, '<span class="issue-date">', '</span>')}</a></li>\n)
+      %(  <li class="issue-card"><a href="#{pdf_href(i['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{i['thumb']}" alt="Cover of Omphalina #{label}" width="#{w}" height="#{h}" decoding="async"><span class="issue-label">#{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></span>#{issue_date(i, '<span class="issue-date">', '</span>')}</a>#{issue_details(vol['volume'], i)}</li>\n)
     end
     %(<ul class="issue-grid">\n#{cards.join}</ul>\n)
   end
@@ -308,6 +308,22 @@ module ApplyLayout
 
     year, month = issue['date'].split('-').map(&:to_i)
     "#{before}#{Date::MONTHNAMES[month]} #{year}#{after}"
+  end
+
+  # Editor, length and an expandable contents list from layout/omphalina-details.yml.
+  def issue_details(volume, issue)
+    @omphalina_details ||= YAML.safe_load(File.read(File.join(ROOT, 'layout/omphalina-details.yml'), encoding: 'UTF-8')) || {}
+    d = @omphalina_details["#{volume}-#{issue['issue']}"] or return ''
+
+    out = +''
+    out << %(<p class="issue-meta">Editor: #{CGI.escapeHTML(d['editor'])}</p>) if d['editor']
+    size = d['bytes'] && "#{[(d['bytes'] / 1e6).round, 1].max} MB"
+    length = [d['pages'] && "#{d['pages']} pages", size].compact.join(', ')
+    out << %(<p class="issue-meta">PDF: #{length}</p>) unless length.empty?
+    return out unless d['contents']
+
+    items = d['contents'].map { |c| "<li>#{CGI.escapeHTML(c)}</li>" }.join
+    out << %(<details class="issue-contents"><summary>In this issue<span class="visually-hidden">: Volume #{volume}, Issue #{issue['issue']}</span></summary><ul>#{items}</ul></details>)
   end
 
   def volume_list
@@ -332,6 +348,7 @@ module ApplyLayout
     [
       %(<h1>Current Issue of Omphalina (#{label})</h1>\n),
       issue_date(issue, '<p class="issue-date">Published ', "</p>\n"),
+      issue_details(vol['volume'], issue),
       %(<div class="current-issue">\n  <div>\n),
       %(    <p>The image to the right shows the cover of the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador. Click on the image to download a PDF file in a separate window.</p>\n),
       %(    <p>Omphalina is available in Adobe PDF format and can be downloaded, displayed on all Apple, Windows and Android smartphones, tablets, laptops and on desktop computers with Mac and Windows operating systems. Each issue can also be printed in full colour via wireless or direct device to printer connections, although that might be a little taxing on multiple ink cartridges.</p>\n),
