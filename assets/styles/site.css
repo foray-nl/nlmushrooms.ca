@@ -420,6 +420,8 @@ footer.site-footer { background: #243542; color: #fff; text-align: left; padding
 .work-list > li { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
 .work-list > li > div:last-child { flex: 1; min-width: 0; }
 .work-list h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+/* The issue's contributors sit as far in as the overview's contents list. */
+#contributors > .work-list { margin-top: 1rem; padding-left: 40px; }
 .work-picture { flex: 0 0 6rem; }
 .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem; }
 .work-grid span { display: block; margin-top: 0.25rem; font-size: 0.85em; }

@@ -62,8 +62,9 @@ module ApplyLayout
   def site = hierarchy['site']
   def registry = @registry ||= hierarchy['pages'] + omphalina_entries + contributor_entries
 
-  # The address of a page relative to the site root: a folder's index.html is the folder itself.
-  def page_href(page) = page.sub(%r{(?<=/)index\.html\z}, '')
+  # The address of a page relative to the site root: a folder's index.html is the folder itself. The home page is "/",
+  # because Netlify rewrites a link to "index.html" to the current folder, even with <base href="/">.
+  def page_href(page) = page == 'index.html' ? '/' : page.sub(%r{(?<=/)index\.html\z}, '')
   def page_key(path) = path.sub("#{ROOT}/", '')
   def entry(basename) = registry.find { |p| p['file'] == basename }
   def children(file) = registry.select { |p| p['parent'] == file }
@@ -420,7 +421,7 @@ module ApplyLayout
         body = body.gsub('{{social-links-nav}}') { social_links(:nav).lines.map { |l| "  #{l}" }.join.lstrip } if name == 'nav'
         if name == 'nav'
           menu = omphalina_menu.lines.map { |l| "          #{l}" }.join.lstrip
-          active = omphalina_index[basename] ? page_href(volume_page(omphalina_index[basename][0]['volume'])) : basename
+          active = omphalina_index[basename] ? page_href(volume_page(omphalina_index[basename][0]['volume'])) : page_href(basename)
           active = page_href(CONTRIBUTORS_INDEX) if basename.start_with?('contributors/')
           body = mark_active(body.gsub('{{omphalina-volumes}}') { menu }, active)
         end

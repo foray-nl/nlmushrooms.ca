@@ -59,7 +59,7 @@ RSpec.describe ApplyLayout do
 
     it 'builds Home > Section > Page on a sub-page, with the last crumb as plain text' do
       out = described_class.render(page, 'mission.html')
-      expect(out).to include('<li class="breadcrumb-item"><a href="index.html">Home</a></li>')
+      expect(out).to include('<li class="breadcrumb-item"><a href="/">Home</a></li>')
       expect(out).to include('<li class="breadcrumb-item"><a href="about_us.html">About Us</a></li>')
       expect(out).to include('<li class="breadcrumb-item active" aria-current="page">Mission</li>')
     end
