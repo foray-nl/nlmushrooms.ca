@@ -30,6 +30,17 @@ module OmphalinaSync
     end
   end
 
+  # The archive has answered with other collections' items; that response is unusable, so ask again.
+  def archive_list(attempts: 3, pause: 30)
+    attempts.times do |n|
+      sleep(pause) if n.positive?
+      json = JSON.parse(get("#{API}/search/collection/omphalina/maxRecords/1000"))
+      items = json.fetch('items')
+      return json if items.any? && items.all? { |i| i['collectionAlias'] == 'omphalina' }
+    end
+    raise "The archive did not return the Omphalina list after #{attempts} attempts"
+  end
+
   def missing(archive, catalogue)
     have = catalogue.flat_map { |v| v['issues'].map { |i| [v['volume'], i['issue']] } }
     archive.reject { |a| have.include?([a[:volume], a[:issue]]) }.sort_by { |a| [a[:volume], a[:issue]] }
@@ -194,8 +205,7 @@ module OmphalinaSync
     path = File.join(ROOT, 'layout/omphalina.yml')
     text = File.read(path, encoding: 'UTF-8')
     catalogue = YAML.safe_load(text)
-    list = get("#{API}/search/collection/omphalina/maxRecords/1000")
-    todo = missing(archive_issues(JSON.parse(list)), catalogue)
+    todo = missing(archive_issues(archive_list), catalogue)
     puts todo.empty? ? 'Catalogue is up to date.' : todo.map { |i| "missing: Volume #{i[:volume]}, No. #{i[:issue]} (#{i[:year]})" }
     return 0 unless argv.include?('--apply')
 
