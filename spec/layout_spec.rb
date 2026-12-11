@@ -103,7 +103,8 @@ RSpec.describe ApplyLayout do
       refs = Dir.glob(File.join(described_class::ROOT, '*.html')).flat_map do |file|
         File.read(file, encoding: 'UTF-8').scan(%r{(?:href|src)="(assets/(?:vendor/|scripts/|styles/site\.css)[^"]*)"}).flatten.map { |r| [File.basename(file), r] }
       end
-      stale = refs.reject do |_, ref|
+      # The PDF reader's folder name carries its version, so its address changes on upgrade.
+      stale = refs.reject { |_, ref| ref.match?(%r{\Aassets/vendor/pdfjs-\d+\.\d+\.\d+/}) }.reject do |_, ref|
         path, version = ref.split('?v=')
         version && version == Digest::SHA256.file(File.join(described_class::ROOT, path)).hexdigest[0, 10]
       end

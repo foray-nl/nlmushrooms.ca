@@ -29,6 +29,15 @@ RSpec.describe 'Omphalina volume and issue pages' do
     expect(html).not_to include('<details')
   end
 
+  it 'offers each issue in the vendored PDF reader, which reads only the pages asked for' do
+    html = File.read(File.join(root, 'omphalina/volume-17/issue-1.html'), encoding: 'UTF-8')
+    pdf = ApplyLayout.omphalina.first['issues'].first['pdf']
+    expect(html).to include(%(href="#{ApplyLayout::PDF_READER}?file=/#{pdf}"), 'class="pdf-reader" hidden')
+    web = File.dirname(File.join(root, ApplyLayout::PDF_READER))
+    expect(File.read(File.join(web, 'viewer.html'))).to include('<script src="reader-config.js"></script>')
+    expect(File.read(File.join(web, 'reader-config.js'))).to include("'disableAutoFetch', true")
+  end
+
   it 'gives every issue description a unique 70 to 160 characters' do
     descriptions = ApplyLayout.omphalina_entries.map { |e| e['description'] }
     expect(descriptions.uniq.size).to eq(descriptions.size)
@@ -45,7 +54,7 @@ RSpec.describe 'Omphalina volume and issue pages' do
 
   it 'redirects old addresses straight to a page or file that exists' do
     old = redirects.select { |from, _| from.start_with?('/omphaline/', '/omphalina_', '/page3', '/page40') }
-    expect(old.keys.count { |from| from.start_with?('/omphaline/') }).to eq(102)
+    expect(old.keys.count { |from| from.start_with?('/omphaline/') }).to eq(103)
     old.each_value do |to|
       expect(redirects).not_to have_key(to)
       expect(File).to exist(File.join(root, to.end_with?('/') ? "#{to}index.html" : to)), "#{to} is missing"

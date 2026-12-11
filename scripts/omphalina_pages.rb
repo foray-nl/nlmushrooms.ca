@@ -11,6 +11,8 @@ require 'yaml'
 module ApplyLayout
   OMPHALINA_DETAILS = File.join(ROOT, 'layout', 'omphalina-details.yml')
   OMPHALINA_TEMPLATE = File.join(ROOT, 'layout', 'templates', 'omphalina-page.html')
+  # Folder made by scripts/vendor_pdfjs.sh.
+  PDF_READER = 'assets/vendor/pdfjs-6.5.438/web/viewer.html'
   # Contents entries every issue has; they say nothing about what is in this one.
   ROUTINE_ENTRY = /\A(a letter|letter from|message|editor|president|announcement|(our )?partner|mail|notice|foray \d{4} registration)/i
 
@@ -108,6 +110,16 @@ module ApplyLayout
     %(<a class="#{css}" href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer">Download PDF<span class="visually-hidden"> of #{label}</span>#{" (#{size})" if size}<span class="visually-hidden"> (opens in a new tab)</span></a>)
   end
 
+  # A plain link to the reader; assets/scripts/site.js opens it in a frame on the page where the screen allows.
+  def read_link(vol, issue)
+    label = "Volume #{vol['volume']}, Issue #{issue['issue']}"
+    %(<a class="issue-button issue-button-primary" href="#{PDF_READER}?file=/#{pdf_href(issue['pdf'])}" data-reader="Omphalina #{label}">Read online<span class="visually-hidden">: #{label}</span></a>)
+  end
+
+  def reader_frame
+    %(<div class="pdf-reader" hidden>\n  <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button> <button type="button" class="issue-button" data-reader-close>Close reader</button></p>\n</div>\n)
+  end
+
   def issue_facts(vol, issue)
     d = detail_for(vol, issue)
     facts = []
@@ -147,8 +159,9 @@ module ApplyLayout
       %(<h1>Omphalina #{label}</h1>\n),
       %(<div class="issue-head">\n),
       %(  <a class="issue-cover" href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer">#{cover_image(vol, issue, "Cover of Omphalina #{label}")}<span class="visually-hidden">Download the PDF (opens in a new tab)</span></a>\n),
-      %(  <div>\n    #{issue_facts(vol, issue)}\n    <p>#{pdf_link(vol, issue, 'issue-button')}</p>\n  </div>\n),
+      %(  <div>\n    #{issue_facts(vol, issue)}\n    <p>#{read_link(vol, issue)} #{pdf_link(vol, issue, 'issue-button')}</p>\n  </div>\n),
       %(</div>\n),
+      reader_frame,
       contents_list(vol, issue),
       pager('Other issues', (link.(all[at - 1]) if at.positive?), (all[at + 1] && link.(all[at + 1]))),
       %(<p><a href="#{page_href(volume_page(vol['volume']))}">All issues in Volume #{vol['volume']}</a></p>\n)
@@ -214,9 +227,10 @@ module ApplyLayout
       %(  <div>\n),
       %(    <p>Omphalina is the newsletter of Foray Newfoundland and Labrador. It is available as a PDF that can be read on phones, tablets and computers, or printed in colour.</p>\n),
       %(    #{issue_facts(vol, issue)}\n),
-      %(    <p>#{pdf_link(vol, issue, 'issue-button')} <a href="#{page_href(issue_page(vol['volume'], issue['issue']))}">View the issue page</a></p>\n),
+      %(    <p>#{read_link(vol, issue)} #{pdf_link(vol, issue, 'issue-button')} <a href="#{page_href(issue_page(vol['volume'], issue['issue']))}">View the issue page</a></p>\n),
       %(  </div>\n),
       %(</div>\n),
+      reader_frame,
       contents_list(vol, issue)
     ].join
   end

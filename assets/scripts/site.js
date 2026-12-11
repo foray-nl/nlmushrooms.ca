@@ -17,3 +17,33 @@ document.addEventListener('DOMContentLoaded', function () {
     : now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
   if (line.dataset.end >= today) line.hidden = false;
 });
+
+// Omphalina "Read online": open the PDF reader in a frame on the issue page. On narrow screens the link is followed
+// instead, so the reader gets the whole window. Without JavaScript it is an ordinary link.
+document.addEventListener('DOMContentLoaded', function () {
+  var box = document.querySelector('.pdf-reader');
+  var link = document.querySelector('a[data-reader]');
+  if (!box || !link) return;
+  var full = box.querySelector('[data-reader-fullscreen]');
+  var frame = null;
+  link.addEventListener('click', function (event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || window.matchMedia('(max-width: 700px)').matches) return;
+    event.preventDefault();
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.title = link.dataset.reader + ', PDF reader';
+      frame.allow = 'fullscreen';
+      frame.src = link.href;
+      box.appendChild(frame);
+      full.hidden = !document.fullscreenEnabled;
+    }
+    box.hidden = false;
+    box.scrollIntoView({ block: 'start' });
+    frame.focus();
+  });
+  full.addEventListener('click', function () { if (frame) frame.requestFullscreen(); });
+  box.querySelector('[data-reader-close]').addEventListener('click', function () {
+    box.hidden = true;
+    link.focus();
+  });
+});

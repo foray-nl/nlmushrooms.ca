@@ -1017,3 +1017,9 @@
   from = "/omphaline/O-I-7.pdf"
   to = "/omphalina/volume-1/omphalina-volume-1-issue-7-december-2010.pdf"
   status = 301
+
+# The uncorrected copy of 12.1 is gone; its address serves the corrected issue.
+[[redirects]]
+  from = "/omphaline/Foray%20Report%202019%20and%20eForay%202020.pdf"
+  to = "/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
+  status = 301

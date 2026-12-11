@@ -347,6 +347,11 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 .issue-facts dd { margin: 0; }
 .issue-actions a { margin-right: 1.25rem; }
 .issue-button { display: inline-block; margin-right: 1rem; padding: 0.5rem 1rem; border: 2px solid #243542; border-radius: 4px; font-weight: 600; text-decoration: none; }
+button.issue-button { background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: #243542; }
+.issue-button { margin-bottom: 0.5rem; }
+.issue-button-primary, .issue-button-primary:hover, .issue-button-primary:focus-visible { background: #243542; color: #fff; }
+.pdf-reader { margin: 1.5rem 0; }
+.pdf-reader iframe { display: block; width: 100%; height: 85vh; border: 1px solid #d9d9d9; border-radius: 4px; }
 .issue-toc li { margin-bottom: 0.3rem; }
 .issue-pager { display: flex; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
 .issue-pager .pager-next { margin-left: auto; }

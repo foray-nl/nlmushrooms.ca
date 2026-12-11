@@ -63,7 +63,7 @@
   status: cancelled
   report_image_year: 2019
   blurb: The online eForay took the place of the in-person foray.
-  report: "omphaline/Foray Report 2019 and eForay 2020.pdf"
+  report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
   note: In-person foray cancelled; replaced by the online eForay (digital events), reported in the same PDF as 2019.
   art: { pdf: omphalina/volume-11/omphalina-volume-11-issue-1-february-2020.pdf, page: 28 }
   art_alt: Foray 2020 announcement poster
@@ -73,9 +73,9 @@
   area: Avalon Peninsula
   start: 2019-09-13
   end: 2019-09-15
-  report: "omphaline/Foray Report 2019 and eForay 2020.pdf"
+  report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
   note: "foray_reports_all.html labelled this '2019 & Central NL'; the report covers the Avalon foray (Mycoblitz at Bowring Park) and the 2020 eForay."
-  art: { pdf: "omphaline/Foray Report 2019 and eForay 2020.pdf", page: 1 }
+  art: { pdf: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf", page: 1 }
   art_alt: "Cover of the report on the 2019 and 2020 forays"
 - year: 2018
   name: Foray 2018

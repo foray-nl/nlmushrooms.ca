@@ -114,6 +114,9 @@ Issue PDFs live beside their volume as `omphalina/volume-N/omphalina-volume-N-is
 `images/omphalina/covers/`. The old `/omphalina_YEAR.html` and `/omphaline/` addresses redirect from `netlify.toml`;
 keep those rules. If you rename a PDF, add a redirect from its old address.
 
+"Read online" on an issue page opens Mozilla's PDF.js viewer, vendored in `assets/vendor/pdfjs-*/` by
+`scripts/vendor_pdfjs.sh` (see the script to upgrade it). It loads only the pages being read.
+
 The "Omphalina sync" workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a
 pull request: check the issue page and cover in the Netlify preview, then merge to publish. A failed run opens a GitHub
 issue. Run it any time from the Actions tab, or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
