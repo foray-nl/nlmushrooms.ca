@@ -598,8 +598,8 @@
   slug: juri-luist
   aliases: []
   listed: true
-- name: "Bob Mac"
-  slug: bob-mac
+- name: "Bob MacDonald"
+  slug: bob-macdonald
   aliases: []
   listed: true
 - name: "Bruce Malloch"
@@ -650,28 +650,8 @@
   slug: lem-mayo
   aliases: []
   listed: true
-- name: "David Mc"
-  slug: david-mc
-  aliases: []
-  listed: true
-- name: "J. Mc"
-  slug: j-mc
-  aliases: []
-  listed: true
-- name: "John Mc"
-  slug: john-mc
-  aliases: []
-  listed: true
-- name: "Meghan Mc"
-  slug: meghan-mc
-  aliases: []
-  listed: true
-- name: "Richard Mc"
-  slug: richard-mc
-  aliases: []
-  listed: true
-- name: "Troy Mc"
-  slug: troy-mc
+- name: "J. McCarthy"
+  slug: j-mccarthy
   aliases: []
   listed: true
 - name: "John McCarthy"
@@ -686,12 +666,20 @@
   slug: meghan-mccarthy
   aliases: []
   listed: true
+- name: "David McConkey"
+  slug: david-mcconkey
+  aliases: []
+  listed: true
 - name: "Robin McGrath"
   slug: robin-mcgrath
   aliases: []
   listed: true
 - name: "Erin McKee"
   slug: erin-mckee
+  aliases: []
+  listed: true
+- name: "Richard McKenna"
+  slug: richard-mckenna
   aliases: []
   listed: true
 - name: "R. Troy McMullin"
@@ -1052,10 +1040,6 @@
   listed: true
 - name: "Peter Thompson"
   slug: peter-thompson
-  aliases: []
-  listed: true
-- name: "DarrenJacobs Greg Thorn"
-  slug: darrenjacobs-greg-thorn
   aliases: []
   listed: true
 - name: "G. Thorn"

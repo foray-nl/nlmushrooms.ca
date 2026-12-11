@@ -19,6 +19,11 @@ RSpec.describe OmphalinaContributors do
                                                   ['photograph', ['Henry Mann'], false], ['photograph', ['Jan Thornhill'], true]])
   end
 
+  it 'reads whole names with inner capitals, and does not join a run-together one to the next line' do
+    expect(described_class.captions('Photo: John McCarthy')).to eq([['photograph', ['John McCarthy'], false]])
+    expect(described_class.captions("Photo: DarrenJacobs\nGreg Thorn")).to eq([])
+  end
+
   it 'does not take organisations for people' do
     expect(described_class.captions('Photo: Parks and Natural Areas Division')).to eq([])
   end

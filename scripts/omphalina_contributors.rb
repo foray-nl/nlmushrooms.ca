@@ -19,7 +19,8 @@ module OmphalinaContributors
   CREDITS = 'layout/contributor-credits.yml'
   REVIEW = 'manifests/contributors-review.md'
 
-  WORD = /\p{Lu}(?:\p{Ll}+|[\p{L}’'\-]*\p{Ll}+)(?:-\p{Lu}\p{Ll}+)?/
+  # The longer alternative comes first, or "McCarthy" is cut to "Mc".
+  WORD = /\p{Lu}(?:[\p{L}’'\-]*\p{Ll}|\p{Ll}+)/
   # "Maria Voitk", "Henry E. Mann", "TA Loeffler", "Pieter van Heerden"
   NAME = /(?:#{WORD}|[A-Z]{2}\b|(?:\p{Lu}\. ?)+)(?: (?:\p{Lu}\.|van|von|de|der|den|le|la))* #{WORD}(?: #{WORD})?/
   KINDS = { 'photo' => 'photograph', 'photograph' => 'photograph', 'drawing' => 'art', 'illustration' => 'art',
@@ -52,7 +53,7 @@ module OmphalinaContributors
   def full_name?(name) = name.split.size > 1
 
   def clean(name)
-    name.gsub(/\([^)]*\)|\bet al\b\.?|[\[\]]/, '').sub(/\A\s*(?:by|and|Dr\.?)\s+/i, '').gsub(/\s+/, ' ')
+    name.gsub(/\([^)]*\)|\bet al\b\.?|[\[\]]|-internet\b/i, '').sub(/\A\s*(?:by|and|Dr\.?)\s+/i, '').gsub(/\s+/, ' ')
         .sub(/[\s.,;:]+\z/, '').strip
   end
 
@@ -73,7 +74,7 @@ module OmphalinaContributors
     all = page.lines.map(&:strip)
     all.each_with_index.map do |line, i|
       wraps = line.match?(/\b(?i:photos?|photographs?|drawings?|illustrations?)(?:\s*:|\s+by)(?:\s+#{WORD})?\z/)
-      wraps ? "#{line} #{all[i + 1]}" : line
+      wraps && !line.match?(/\p{Ll}{3}\p{Lu}\p{Ll}+\z/) ? "#{line} #{all[i + 1]}" : line
     end
   end
 
