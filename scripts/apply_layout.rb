@@ -45,6 +45,25 @@ module ApplyLayout
     File.read(File.join(PARTIALS, "#{name}.html"), encoding: 'UTF-8')
   end
 
+  # Google Analytics, only where the build is given an ID. netlify.toml gives one to the live site alone, so deploy
+  # previews, local builds and the committed pages send nothing.
+  def analytics(id = ENV['GA_MEASUREMENT_ID'].to_s)
+    return '' if id.empty?
+    raise ArgumentError, "GA_MEASUREMENT_ID is not a Google Analytics ID: #{id.inspect}" unless id.match?(/\AG-[A-Z0-9]+\z/)
+
+    <<~HTML
+      <!-- Google tag (gtag.js) -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id=#{id}"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', '#{id}');
+      </script>
+    HTML
+  end
+
   # Local stylesheet and script URLs in the head get ?v=<content hash> so a browser or CDN holding an older copy
   # (Netlify serves assets with max-age=14400) fetches the new file as soon as the page's HTML changes.
   def version_assets(html)
@@ -425,7 +444,7 @@ module ApplyLayout
           active = page_href(CONTRIBUTORS_INDEX) if basename.start_with?('contributors/')
           body = mark_active(body.gsub('{{omphalina-volumes}}') { menu }, active)
         end
-        body = version_assets(body) if name == 'head'
+        body = version_assets(body.sub("{{analytics}}\n") { analytics }) if name == 'head'
         lines = body.lines.map { |l| l.strip.empty? ? l : "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
       end

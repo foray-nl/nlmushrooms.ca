@@ -27,6 +27,9 @@ bundle install
 bundle exec bash scripts/build.sh
 ```
 
+Google Analytics is added to the live site only. `netlify.toml` sets `GA_MEASUREMENT_ID` for the production build, so
+deploy previews, local builds and the committed pages have no tracking tag. Do not set it when building by hand.
+
 ## Running Tests
 Build first, then run the RSpec suite (CI does the same):
 
