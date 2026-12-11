@@ -231,7 +231,7 @@ module ApplyLayout
   def create_omphalina_pages
     generated_pages.map { |page| File.join(ROOT, page) }.reject { |path| File.exist?(path) }.map do |path|
       FileUtils.mkdir_p(File.dirname(path))
-      FileUtils.cp(OMPHALINA_TEMPLATE, path)
+      FileUtils.cp(File.basename(path).start_with?('foray_') ? FORAY_TEMPLATE : OMPHALINA_TEMPLATE, path)
       path
     end
   end

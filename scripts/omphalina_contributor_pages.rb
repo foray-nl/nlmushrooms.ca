@@ -244,7 +244,7 @@ module ApplyLayout
     person ? contributor_body(person, rows) : ''
   end
 
-  def generated_pages = omphalina_index.keys + [CONTRIBUTORS_INDEX] + contributors.keys
+  def generated_pages = omphalina_index.keys + [CONTRIBUTORS_INDEX] + contributors.keys + foray_record_pages
 
   # Person pages whose person is no longer listed.
   def stale_contributor_pages

@@ -27,7 +27,7 @@ module ApplyLayout
   ROOT = File.expand_path('..', __dir__)
   PARTIALS = File.join(ROOT, 'layout', 'partials')
   REGIONS = %w[head header nav].freeze
-  GENERATED = %w[meta breadcrumb section-nav social forays reports omphalina-page volumes footer].freeze
+  GENERATED = %w[meta breadcrumb section-nav social forays reports omphalina-page volumes foray-page foray-records footer].freeze
   OMPHALINA = File.join(ROOT, 'layout', 'omphalina.yml')
   REDIRECTS = File.join(ROOT, '_redirects')
   FORAYS = File.join(ROOT, 'layout', 'forays.yml')
@@ -80,7 +80,7 @@ module ApplyLayout
   end
 
   def site = hierarchy['site']
-  def registry = @registry ||= hierarchy['pages'] + omphalina_entries + contributor_entries
+  def registry = @registry ||= hierarchy['pages'] + omphalina_entries + contributor_entries + foray_entries
 
   # The address of a page relative to the site root: a folder's index.html is the folder itself. The home page is "/",
   # because Netlify rewrites a link to "index.html" to the current folder, even with <base href="/">.
@@ -217,7 +217,7 @@ module ApplyLayout
     @forays ||= YAML.safe_load_file(FORAYS, permitted_classes: [Date]).sort_by { |f| -f['year'] }
   end
 
-  def foray_for(basename) = forays.find { |f| f['page'] == basename }
+  def foray_for(basename) = forays.find { |f| foray_file(f) == basename }
   def long_date(date) = date.strftime('%B %-d, %Y')
 
   # "October 2-4, 2026", "September 29 to October 1, 2023", "From September 10, 2010" or nil when no date is known.
@@ -243,10 +243,13 @@ module ApplyLayout
   # The Omphalina issue a report is, as [volume, issue] catalogue entries, or nil for a standalone report.
   def report_issue(foray) = omphalina_issues.find { |_, i| i['pdf'] == foray['report'] }
 
-  # A report published as an issue leads to that issue's page, which has the reader, download and contributors.
+  # A report published as an issue leads to that issue's page, whose reader opens at the report's first page.
   def report_href(foray)
     vol, issue = report_issue(foray)
-    issue ? page_href(issue_page(vol['volume'], issue['issue'])) : pdf_href(foray['report'])
+    return pdf_href(foray['report']) unless issue
+
+    anchor = "#page-#{foray['report_page']}" if foray['report_page']
+    "#{page_href(issue_page(vol['volume'], issue['issue']))}#{anchor}"
   end
 
   def report_label(foray)
@@ -276,7 +279,7 @@ module ApplyLayout
       out << %(    <img src="images/forays/#{img}.jpg" alt="#{CGI.escapeHTML(alt)}" width="420" height="544" decoding="async">\n)
       out << %(    <div class="foray-card-body">\n)
       title = CGI.escapeHTML(f['name'])
-      title = %(<a href="#{f['page']}">#{title}</a>) if f['page']
+      title = %(<a href="#{foray_file(f)}">#{title}</a>) if foray_file(f)
       out << %(      <h3>#{title}</h3>\n)
       out << %(      <p class="foray-status">#{STATUS_TEXT[f['status']]}</p>\n) if STATUS_TEXT[f['status']]
       place = [f['venue'], f['area']].compact.join(', ')
@@ -481,7 +484,7 @@ module ApplyLayout
     GENERATED.reduce(source) do |text, name|
       text.gsub(region_pattern(name)) do
         indent = Regexp.last_match(1)
-        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'omphalina-page' => omphalina_page(basename), 'volumes' => volume_list, 'footer' => footer(basename) }.fetch(name)
+        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'omphalina-page' => omphalina_page(basename), 'volumes' => volume_list, 'foray-page' => foray_page(basename), 'foray-records' => foray_records(basename), 'footer' => footer(basename) }.fetch(name)
         lines = body.lines.map { |l| "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
       end
@@ -538,5 +541,6 @@ end
 
 require_relative 'omphalina_pages'
 require_relative 'omphalina_contributor_pages'
+require_relative 'foray_pages'
 
 exit(ApplyLayout.run(ARGV)) if $PROGRAM_NAME == __FILE__

@@ -63,6 +63,11 @@ Netlify builds and publishes every push to `main`. CI does not block publishing,
 A failed build leaves the previous deploy live. To roll back, publish an earlier deploy in Netlify (Deploys,
 "Publish deploy") or revert the commit.
 
+## Foray pages
+`layout/forays.yml` lists every foray with its dates, place, report and species lists. The build makes
+`foray_<year>.html` for each year without a hand-written page, and fills the "Foray records" block on the hand-written
+ones. Add a report or species list there, not in the pages.
+
 ## Shared layout (header, nav, footer)
 
 The shared regions live in `layout/partials/` (`head`, `header`, `nav`, `footer`). A page opts in by wrapping a
