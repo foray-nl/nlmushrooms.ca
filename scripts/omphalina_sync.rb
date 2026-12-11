@@ -14,6 +14,7 @@ require 'open3'
 require 'yaml'
 require 'fileutils'
 require 'date'
+require_relative 'omphalina_contributors'
 
 module OmphalinaSync
   ROOT = File.expand_path('..', __dir__)
@@ -99,9 +100,17 @@ module OmphalinaSync
   def field(record, key) = record.fetch('fields', []).find { |f| f['key'] == key }&.fetch('value', nil).to_s
 
   # "Voitk, Andrus, 1940-" becomes "Andrus Voitk".
-  def editor_name(record)
-    names = %w[creato editor].flat_map { |k| field(record, k).split(';') }.map(&:strip).reject(&:empty?)
-    names.map { |n| n =~ /\A([^,.]+)[,.]\s*([^,]+)/ ? "#{$2.strip} #{$1.strip}" : n }.uniq.join(' and ')
+  def person(name) = name =~ /\A([^,.]+)[,.]\s*([^,]+)/ ? "#{$2.strip} #{$1.strip}" : name
+
+  def people(record, keys)
+    keys.flat_map { |k| field(record, k).split(';') }.map(&:strip).reject(&:empty?).map { |n| person(n) }.uniq
+  end
+
+  def editor_name(record) = people(record, %w[creato editor]).join(' and ')
+
+  # Everyone the archive names as contributing, whatever their part in the issue.
+  def contributor_names(record)
+    people(record, record.fetch('fields', []).map { |f| f['key'] }.grep(/\Acontr/))
   end
 
   # The archive writes contents as "Title / Author -- Title / Author".
@@ -116,6 +125,7 @@ module OmphalinaSync
   def detail(entry, record, pdf_path)
     entry['editor'] ||= editor_name(record) unless editor_name(record).empty?
     entry['contents'] ||= contents_list(record) unless contents_list(record).empty?
+    entry['contributors'] ||= contributor_names(record) unless contributor_names(record).empty?
     return entry unless pdf_path && File.binread(pdf_path, 4) == '%PDF'
 
     entry['pages'] ||= run!('pdfinfo', pdf_path)[/^Pages:\s+(\d+)/, 1].to_i
@@ -231,6 +241,7 @@ module OmphalinaSync
     fill_dates(catalogue, archive)
     File.write(path, catalogue_yaml(text[/\A(?:#[^\n]*\n|\n)*/], catalogue))
     write_details(todo, catalogue)
+    OmphalinaContributors.run if todo.any?
     0
   end
 end

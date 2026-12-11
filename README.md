@@ -103,6 +103,36 @@ Every PR that changes how a page looks shows the page before and after, desktop 
 to that commit, so the images survive branch deletion. A `--before` directory already under `docs/screenshots/`
 (for example the committed baseline) is referenced in place.
 
+## Omphalina contributors
+
+`scripts/omphalina_contributors.rb` reads each issue's contents list and PDF and records who wrote, photographed,
+drew or edited what, with the page where it can be found. It builds no web pages yet.
+
+* `layout/contributors.yml`: the people. Edit it freely; the script only adds people it has not seen.
+* `layout/contributor-credits.yml`: one row per contribution. Generated.
+* `manifests/contributors-review.md`: names that need a person to decide. Generated, not served by the site.
+
+Photo and art credits are read from captions, so some will be missed or misread. The monthly sync runs the script
+after it adds an issue.
+
+### Page addresses (proposed, to be agreed before any page is generated)
+
+| Address | Page |
+|---|---|
+| `/contributors/` | Everyone, A to Z |
+| `/contributors/<name>/` | One person: a summary and links to each kind of contribution |
+| `/contributors/<name>/articles/` | Articles they wrote, grouped by volume |
+| `/contributors/<name>/photographs/` | Photographs, including covers |
+| `/contributors/<name>/artwork/` | Drawings, paintings and cartoons |
+| `/contributors/<name>/editing/` | Issues they edited |
+
+* `<name>` is the person's `slug`: given and family name in plain letters, such as `/contributors/andrus-voitk/`.
+  Two people with the same name get `-2`. A published address does not change; if a name must be corrected, the old
+  address redirects to the new one.
+* A person has only the sub-pages that apply to them. People with `listed: false` have none.
+* Contributions link to the issue page, with the page of the PDF as an anchor:
+  `/omphalina/volume-14/issue-2.html#page-7` will open the reader there. No PDF or issue address changes.
+
 ## Omphalina issues
 
 `layout/omphalina.yml` lists every issue. Each issue's editor, contents list, page count and PDF size are in
