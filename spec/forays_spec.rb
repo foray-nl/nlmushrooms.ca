@@ -50,4 +50,24 @@ RSpec.describe 'Past Forays directory (layout/forays.yml)' do
       hrefs.each { |h| expect(File).to exist(File.join(ApplyLayout::ROOT, h.gsub('%20', ' '))) }
     end
   end
+
+  it 'gives every foray that was not skipped a page, linked from the directory' do
+    forays.reject { |f| f['status'] == 'not_held' }.each do |f|
+      file = ApplyLayout.foray_file(f)
+      expect(File).to exist(File.join(root, file))
+      expect(directory).to include(%(<a href="#{file}">#{f['name']}</a>))
+    end
+    expect(File).not_to exist(File.join(root, 'foray_2021.html'))
+  end
+
+  it 'shows each year its report and species lists, and the files exist' do
+    forays.each do |f|
+      (f['species_lists'] || []).each { |l| expect(File).to exist(File.join(root, l['file'])) }
+      next unless ApplyLayout.foray_file(f) && f['year'] < 2026
+
+      html = File.read(File.join(root, ApplyLayout.foray_file(f)), encoding: 'UTF-8')
+      expect(html).to include('<h2>Foray records</h2>')
+      ApplyLayout.record_links(f).each { |link| expect(html).to include(link) }
+    end
+  end
 end

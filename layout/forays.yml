@@ -4,7 +4,7 @@
 #
 # year, name, venue (optional), area (region shown on the card), start/end (ISO dates; end may be omitted when only the
 # start is confirmed), status (held, cancelled), page (the foray's own page), report (PDF path, omit when none online),
-# art (how scripts/foray_card_images.py builds images/forays/<year>.jpg: a PDF page or an image file), art_alt.
+# species_lists (area and PDF path per list), art (how scripts/foray_card_images.py builds images/forays/<year>.jpg: a PDF page or an image file), art_alt.
 - year: 2026
   name: Foray 2026
   venue: Camp Starrigan
@@ -23,6 +23,7 @@
   page: foray_2025.html
   art: { file: images/Foray-2025-Poster.png }
   art_alt: Foray 2025 poster
+  report: omphalina/volume-17/omphalina-volume-17-issue-1-september-2026.pdf
 - year: 2024
   name: Foray 2024
   venue: Salmonier Nature Park
@@ -32,6 +33,7 @@
   page: foray_2024.html
   art: { file: images/foray2024_poster.png }
   art_alt: Foray 2024 poster
+  report: omphalina/volume-16/omphalina-volume-16-issue-1-october-2025.pdf
 - year: 2023
   name: Foray 2023
   venue: Max Simms Lion's Camp, Bishop's Falls
@@ -41,6 +43,7 @@
   page: foray_2023.html
   art: { file: images/Foray-2023-Poster.jpg }
   art_alt: Foray 2023 poster
+  report: omphalina/volume-15/omphalina-volume-15-issue-1-may-2024.pdf
 - year: 2022
   name: Foray 2022
   area: Central Newfoundland
@@ -49,6 +52,7 @@
   note: "Venue not found in the repository (Omphalina XIII No 2 back cover says 'Return of the Foray, Central Newfoundland')."
   art: { pdf: "omphalina/volume-13/omphalina-volume-13-issue-2-september-2022.pdf", page: 42 }
   art_alt: "Return of the Foray poster, September 23-25, 2022, Central Newfoundland"
+  report: omphalina/volume-14/omphalina-volume-14-issue-2-september-2023.pdf
 - year: 2021
   name: Foray 2021
   status: not_held
@@ -102,6 +106,8 @@
   report: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf
   art: { pdf: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf, page: 1 }
   art_alt: "Cover of the 2016 foray report (Omphalina)"
+  species_lists:
+    - { area: "Happy Valley-Goose Bay", file: "species_lists/Goose Bay 2016.pdf" }
 - year: 2015
   name: Foray 2015
   area: Gros Morne National Park
@@ -110,6 +116,8 @@
   report: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf
   art: { pdf: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf, page: 1 }
   art_alt: "Cover of the 2015 foray report (Omphalina)"
+  species_lists:
+    - { area: "Gros Morne National Park", file: "species_lists/Gros Morne 2015.pdf" }
 - year: 2014
   name: Foray 2014
   area: Gros Morne National Park
@@ -119,6 +127,9 @@
   note: "Omphalina V-10's cover reads 'Foray 2015 Report' but it reports the 2014 foray. Omphalina IV-10 had announced Sept 19-21, 2014; the 2014 program gives Sept 12-14."
   art: { pdf: omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf, page: 1 }
   art_alt: "Cover of the 2014 foray report (Omphalina)"
+  species_lists:
+    - { area: "Gros Morne National Park", file: "species_lists/Gros Morne 2014.pdf" }
+    - { area: "Gros Morne, text version", file: "species_lists/G14.pdf" }
 - year: 2013
   name: Foray 2013
   area: Fogo Island
@@ -127,6 +138,8 @@
   report: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf
   art: { pdf: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf, page: 1 }
   art_alt: "Cover of the 2013 foray report (Omphalina)"
+  species_lists:
+    - { area: "Fogo Island", file: "species_lists/Fogo 2013.pdf" }
 - year: 2012
   name: Foray 2012
   venue: Terra Nova Hospitality Home
@@ -136,21 +149,31 @@
   report: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf
   art: { pdf: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf, page: 1 }
   art_alt: "Cover of the 2012 foray report (Omphalina)"
+  species_lists:
+    - { area: "Terra Nova National Park", file: "species_lists/Terra Nova Park 2012.pdf" }
+    - { area: "Great Northern Peninsula", file: "species_lists/Great Northern Peninsual 2012.pdf" }
 - year: 2011
   name: Foray 2011
   area: Terra Nova National Park
   start: 2011-09-09
   end: 2011-09-11
   note: No report PDF is listed for 2011 on the old reports page.
+  species_lists:
+    - { area: "Terra Nova National Park", file: "species_lists/Terra Nova Park 2011.pdf" }
+    - { area: "Main River", file: "species_lists/Main River 2011.pdf" }
 - year: 2010
   name: Foray 2010
   area: Great Northern Peninsula
   start: 2010-09-10
   note: Only the start date (the opening of the foray, from Omphalina Vol I) is confirmed.
+  species_lists:
+    - { area: "Great Northern Peninsula", file: "species_lists/Great Northern Peninsula 2010.pdf" }
 - year: 2009
   name: Foray 2009
   area: Central Newfoundland
   note: Dates and venue not found in the repository.
+  species_lists:
+    - { area: "Central Newfoundland", file: "species_lists/Central NF 2009.pdf" }
 - year: 2008
   name: Foray 2008
   venue: Max Simm's Camp
@@ -161,6 +184,11 @@
   art: { file: images/Foray-2008-Report-Cover.png }
   art_alt: Cover of the Foray 2008 report
   note: The report file is listed on the old page but was never in the repository (see manifests/missing-files.yml).
+  species_lists:
+    - { area: "Central Newfoundland", file: "species_lists/Central NF 2008.pdf" }
+    - { area: "Battle Harbour", file: "species_lists/Battle Harbour 2008.pdf" }
+    - { area: "Forteau Barrens", file: "species_lists/Forteau 2008.pdf" }
+    - { area: "Konrad Brook, Labrador", file: "species_lists/Konrad 2008.pdf" }
 - year: 2007
   name: Foray 2007
   venue: Burry Heights
@@ -171,6 +199,8 @@
   blurb: The Linnaeus Tercentenary Foray.
   art: { pdf: foray_reports/2007_foray_report.pdf, page: 1 }
   art_alt: "Cover of the 2007 foray report"
+  species_lists:
+    - { area: "Avalon Peninsula", file: "species_lists/Avalon_2007.pdf" }
 - year: 2006
   name: Foray 2006
   venue: Lavrock Centre
@@ -180,6 +210,8 @@
   report: foray_reports/2006_foray_report.pdf
   art: { pdf: foray_reports/2006_foray_report.pdf, page: 1 }
   art_alt: "Cover of the 2006 foray report"
+  species_lists:
+    - { area: "Avalon Peninsula", file: "species_lists/Avalon_2006.pdf" }
 - year: 2005
   name: Foray 2005
   venue: Killdevil Lodge
@@ -191,6 +223,9 @@
   note: Two forays in 2005 (Gros Morne, then Labrador Straits).
   art: { pdf: omphaline/2005_foray_report.pdf, page: 1 }
   art_alt: "Cover of the 2005 foray report"
+  species_lists:
+    - { area: "Gros Morne National Park", file: "species_lists/Gros Morne 2005.pdf" }
+    - { area: "Forteau Barrens", file: "species_lists/Forteau 2005.pdf" }
 - year: 2004
   name: Foray 2004
   venue: Killdevil Lodge

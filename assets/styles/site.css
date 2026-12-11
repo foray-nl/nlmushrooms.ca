@@ -310,6 +310,8 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 .foray-place { color: #243542; }
 .foray-dates { font-weight: 600; }
 .foray-status { font-style: italic; }
+.foray-records a { color: #b8480f; }
+.foray-record-image { display: block; width: 100%; max-width: 320px; height: auto; margin: 1rem 0; border: 1px solid #d9d9d9; border-radius: 6px; }
 /* Media card: text on the left, image on the right; the whole card is the link target */
 .report-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .media-card { position: relative; display: flex; align-items: stretch; justify-content: space-between; gap: 1rem; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; overflow: hidden; }
