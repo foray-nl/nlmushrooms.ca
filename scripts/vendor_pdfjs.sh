@@ -33,6 +33,8 @@ page = web / 'viewer.html'
     options.set('disableAutoFetch', true);
     options.set('disableStream', true);
     options.set('enableScripting', false);
+    options.set('annotationEditorMode', -1); // no highlight, draw or text tools: this is for reading
+    options.set('disablePageLabels', true); // plain page numbers, not labels such as "TitlePg1"
     options.set('defaultUrl', '');
   }
   // Netlify compresses PDFs, and PDF.js cannot fetch single pages of a compressed file: it would download the whole
