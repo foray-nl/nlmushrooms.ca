@@ -156,7 +156,7 @@ RSpec.describe ApplyLayout do
   describe 'page registry (layout/site-nav.yml)' do
     # 404.html shares the static regions but is not a registered page: no canonical, breadcrumb or sitemap entry.
     let(:converted) do
-      described_class.pages.select { |f| File.read(f, encoding: 'UTF-8').include?('<!-- layout:head -->') }.map { |f| File.basename(f) } - ['404.html']
+      described_class.pages.select { |f| File.read(f, encoding: 'UTF-8').include?('<!-- layout:head -->') }.map { |f| described_class.page_key(f) } - ['404.html']
     end
     let(:registered) { described_class.registry.map { |p| p['file'] } }
 
@@ -198,7 +198,7 @@ RSpec.describe ApplyLayout do
     it 'emits a canonical apex URL and a BreadcrumbList that matches the visible crumbs' do
       described_class.registry.drop(1).each do |p|
         out = described_class.render("<!-- layout:meta -->\n<!-- /layout:meta -->\n<!-- layout:breadcrumb -->\n<!-- /layout:breadcrumb -->\n", p['file'])
-        expect(out).to include(%(<link rel="canonical" href="https://nlmushrooms.ca/#{p['file']}">))
+        expect(out).to include(%(<link rel="canonical" href="https://nlmushrooms.ca/#{described_class.page_href(p['file'])}">))
         graph = JSON.parse(out[%r{<script type="application/ld\+json">\n(.*?)\n</script>}m, 1])['@graph']
         json = graph.find { |n| n['@type'] == 'BreadcrumbList' }
         names = json['itemListElement'].map { |i| i['name'] }
