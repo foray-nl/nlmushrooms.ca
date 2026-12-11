@@ -215,24 +215,9 @@ module ApplyLayout
     %(<ul class="report-list">\n#{cards.join}</ul>\n)
   end
 
-  # The newest issue, for current_issue.html.
-  def current_issue
+  def current_issue_href
     vol = omphalina.first
-    issue = vol['issues'].last
-    label = "Volume #{vol['volume']}, No. #{issue['issue']}"
-    [
-      %(<h1>Current Issue of Omphalina (#{label})</h1>\n),
-      %(<div class="issue-head">\n),
-      %(  <a class="issue-cover" href="#{pdf_href(issue['pdf'])}" target="_blank" rel="noopener noreferrer">#{cover_image(vol, issue, "Cover of Omphalina #{label}, the current issue")}<span class="visually-hidden">Download #{label} (PDF, opens in a new tab)</span></a>\n),
-      %(  <div>\n),
-      %(    <p>Omphalina is the newsletter of Foray Newfoundland and Labrador. It is available as a PDF that can be read on phones, tablets and computers, or printed in colour.</p>\n),
-      %(    #{issue_facts(vol, issue)}\n),
-      %(    <p>#{read_link(vol, issue)} #{pdf_link(vol, issue, 'issue-button')} <a href="#{page_href(issue_page(vol['volume'], issue['issue']))}">View the issue page</a></p>\n),
-      %(  </div>\n),
-      %(</div>\n),
-      contents_list(vol, issue),
-      reader_frame
-    ].join
+    page_href(issue_page(vol['volume'], vol['issues'].last['issue']))
   end
 
   # Menu links, one per volume, for the {{omphalina-volumes}} token in layout/partials/nav.html.

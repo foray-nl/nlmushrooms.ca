@@ -11,7 +11,7 @@
 #
 # Regions: head (shared <link>s), header, nav, footer, plus generated regions built from the page registry
 # layout/site-nav.yml: meta (<title>, description, canonical, Open Graph and Twitter tags, JSON-LD graph), breadcrumb and section-nav; and the social region (layout/socials.yml; the header partial gets the same
-# accounts through its {{social-links}} token); the omphalina-page (volume, issue and contributor pages), volumes and current regions (scripts/omphalina_pages.rb); and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
+# accounts through its {{social-links}} token); the omphalina-page (volume, issue and contributor pages), volumes regions (scripts/omphalina_pages.rb); and the forays and reports regions (layout/forays.yml: the Past Forays directory and the report list). Forays with their own page also get Event JSON-LD. Everything outside the markers is left alone.
 # In the nav region the link to the page being written gets class="... active" and aria-current="page" (and so does its dropdown toggle).
 #
 #   ruby scripts/apply_layout.rb            rewrite every page that has markers
@@ -27,8 +27,9 @@ module ApplyLayout
   ROOT = File.expand_path('..', __dir__)
   PARTIALS = File.join(ROOT, 'layout', 'partials')
   REGIONS = %w[head header nav].freeze
-  GENERATED = %w[meta breadcrumb section-nav social forays reports omphalina-page volumes current footer].freeze
+  GENERATED = %w[meta breadcrumb section-nav social forays reports omphalina-page volumes footer].freeze
   OMPHALINA = File.join(ROOT, 'layout', 'omphalina.yml')
+  REDIRECTS = File.join(ROOT, '_redirects')
   FORAYS = File.join(ROOT, 'layout', 'forays.yml')
   SOCIALS = File.join(ROOT, 'layout', 'socials.yml')
   FOOTER = File.join(ROOT, 'layout', 'footer.yml')
@@ -432,6 +433,21 @@ module ApplyLayout
     source = render_generated(source, basename)
     # Page-level scripts outside the head partial (e.g. the 404 page's) are versioned too; assets/scripts is immutable.
     source = source.gsub(%r{<script[^>]*src="assets/scripts/[^"]+"[^>]*>}) { |tag| version_assets(tag) }
+    point_to_current_issue(fill_regions(source, basename))
+  end
+
+  # Links marked data-current-issue always lead to the newest issue's page.
+  def point_to_current_issue(source)
+    source.gsub(/(<a [^>]*?href=")[^"]*("[^>]*? data-current-issue>)/) { "#{Regexp.last_match(1)}#{current_issue_href}#{Regexp.last_match(2)}" }
+  end
+
+  # Netlify's _redirects file: the old Current Issue address goes to the newest issue. 302, because the target moves.
+  def redirects
+    "# Written by scripts/apply_layout.rb; do not edit.\n" +
+      %w[/current_issue.html /current_issue].map { |from| "#{from} /#{current_issue_href} 302\n" }.join
+  end
+
+  def fill_regions(source, basename)
     REGIONS.reduce(source) do |text, name|
       text.gsub(region_pattern(name)) do
         indent = Regexp.last_match(1)
@@ -455,7 +471,7 @@ module ApplyLayout
     GENERATED.reduce(source) do |text, name|
       text.gsub(region_pattern(name)) do
         indent = Regexp.last_match(1)
-        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'omphalina-page' => omphalina_page(basename), 'volumes' => volume_list, 'current' => current_issue, 'footer' => footer(basename) }.fetch(name)
+        body = { 'meta' => meta(basename), 'breadcrumb' => breadcrumb(basename), 'section-nav' => section_nav(basename), 'social' => social_links(:list), 'forays' => foray_directory, 'reports' => report_list, 'omphalina-page' => omphalina_page(basename), 'volumes' => volume_list, 'footer' => footer(basename) }.fetch(name)
         lines = body.lines.map { |l| "#{indent}#{l}" }.join
         "#{indent}<!-- layout:#{name} -->\n#{lines}#{indent}<!-- /layout:#{name} -->\n"
       end
@@ -492,6 +508,10 @@ module ApplyLayout
 
       drifted << file.sub("#{ROOT}/", '')
       File.write(file, output) unless check
+    end
+    if argv.empty? && (!File.exist?(REDIRECTS) || File.read(REDIRECTS, encoding: 'UTF-8') != redirects)
+      drifted << '_redirects'
+      File.write(REDIRECTS, redirects) unless check
     end
     report(drifted.uniq, check)
   end
