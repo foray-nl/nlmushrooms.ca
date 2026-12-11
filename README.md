@@ -106,7 +106,7 @@ to that commit, so the images survive branch deletion. A `--before` directory al
 ## Omphalina issues
 
 `layout/omphalina.yml` lists every issue, and the Current Issue page follows the newest entry. The "Omphalina sync"
-workflow checks Memorial University's archive every Monday. For a new issue it opens a pull request: check the cover
+workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a pull request: check the cover
 in the Netlify preview, then merge to publish. A failed run opens a GitHub issue. Run it any time from the Actions tab,
 or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
 
