@@ -14,7 +14,7 @@ require 'rack/files'
 module PageCapture
   DEVICES = { desktop: [1440, 900], mobile: [430, 900] }.freeze
   REPO_ROOT = File.expand_path('../..', __dir__)
-  # Drop analytics and fonts so captures are deterministic and offline-safe; the page keeps its tag.
+  # Drop analytics and fonts so captures are deterministic and offline-safe.
   BLOCKED_HOSTS = %w[googletagmanager.com google-analytics.com fonts.googleapis.com fonts.gstatic.com].freeze
 
   module_function

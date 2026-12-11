@@ -7,6 +7,11 @@
   publish = "."
   command = "bundle exec bash scripts/build.sh"
 
+# Google Analytics is added to the live site only. Previews, branch deploys and local builds get no ID, so their
+# visits do not appear in the analytics data.
+[context.production.environment]
+  GA_MEASUREMENT_ID = "G-JSEZXHQW0T"
+
 # Archived files are kept in the repository but never served: any request under /archive/ gets the 404 page.
 [[redirects]]
   from = "/archive/*"
