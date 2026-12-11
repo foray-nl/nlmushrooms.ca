@@ -11,7 +11,7 @@ RSpec.describe OmphalinaSync do
   end
 
   it 'finds only the issues the catalogue does not list' do
-    expect(described_class.missing(archive, catalogue)).to eq([{ id: '1', volume: 14, issue: 2, year: 2023 }])
+    expect(described_class.missing(archive, catalogue)).to eq([{ id: '1', volume: 14, issue: 2, year: 2023, date: '2023-09' }])
   end
 
   it "prefers the publisher's PDF linked from the record" do
@@ -41,6 +41,14 @@ RSpec.describe OmphalinaSync do
 
     allow(described_class).to receive(:get).and_return(wrong)
     expect { described_class.archive_list(pause: 0) }.to raise_error(/did not return the Omphalina list/)
+  end
+
+  it 'dates issues from the archive titles, including day-precision ones' do
+    catalogue.first['issues'] = [{ 'issue' => 3 }]
+    described_class.fill_dates(catalogue, archive)
+    expect(catalogue.first['issues']).to eq([{ 'issue' => 3, 'date' => '2021-07' }])
+    older = described_class.archive_issues('items' => [{ 'itemId' => 3, 'title' => 'vol. 03, no. 07 (14 July 2012)' }])
+    expect(older.first[:date]).to eq('2012-07')
   end
 
   it 'adds a new volume newest first, with its page, registry entry and nav link' do

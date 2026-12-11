@@ -18,15 +18,18 @@ module OmphalinaSync
   ROOT = File.expand_path('..', __dir__)
   HOST = 'collections.mun.ca'
   API = "https://#{HOST}/digital/api"
-  TITLE = /vol\.\s*0*(\d+),\s*no\.\s*0*(\d+)\s*\(.*?((?:19|20)\d\d)\)/i
+  TITLE = /vol\.\s*0*(\d+),\s*no\.\s*0*(\d+)\s*\((?:\d{1,2}\s+)?([a-z]+)\.?\s+((?:19|20)\d\d)\)/i
+  MONTHS = %w[jan feb mar apr may jun jul aug sep oct nov dec].freeze
 
   module_function
 
-  # [{id:, volume:, issue:, year:}] from the archive's search response.
+  # [{id:, volume:, issue:, year:, date: "YYYY-MM"}] from the archive's search response.
   def archive_issues(json)
     json.fetch('items').map do |item|
       m = TITLE.match(item.fetch('title')) or raise "Unreadable archive title: #{item['title']}"
-      { id: item.fetch('itemId').to_s, volume: m[1].to_i, issue: m[2].to_i, year: m[3].to_i }
+      month = MONTHS.index(m[3][0, 3].downcase) or raise "Unreadable archive title: #{item['title']}"
+      { id: item.fetch('itemId').to_s, volume: m[1].to_i, issue: m[2].to_i, year: m[4].to_i,
+        date: format('%<y>s-%<m>02d', y: m[4], m: month + 1) }
     end
   end
 
@@ -76,13 +79,21 @@ module OmphalinaSync
       catalogue << volume
       catalogue.sort_by! { |v| -v['volume'] }
     end
-    volume['issues'] << { 'issue' => issue[:issue], 'pdf' => pdf, 'thumb' => thumb }
+    volume['issues'] << { 'issue' => issue[:issue], 'date' => issue[:date], 'pdf' => pdf, 'thumb' => thumb }.compact
     volume['issues'].sort_by! { |i| i['issue'] }
+  end
+
+  # Publication dates come from the archive's titles; entries without one get it here.
+  def fill_dates(catalogue, archive)
+    dates = archive.to_h { |a| [[a[:volume], a[:issue]], a[:date]] }
+    catalogue.each do |volume|
+      volume['issues'].each { |i| i['date'] ||= dates[[volume['volume'], i['issue']]] }
+    end
   end
 
   def catalogue_yaml(header, catalogue)
     body = catalogue.map do |v|
-      issues = v['issues'].map { |i| "    - { issue: #{i['issue']}, pdf: #{i['pdf'].to_json}, thumb: #{i['thumb']} }\n" }
+      issues = v['issues'].map { |i| "    - { issue: #{i['issue']}, #{%(date: "#{i['date']}", ) if i['date']}pdf: #{i['pdf'].to_json}, thumb: #{i['thumb']} }\n" }
       "- volume: #{v['volume']}\n  year: #{v['year']}\n  page: #{v['page']}\n  issues:\n#{issues.join}"
     end
     header + body.join
@@ -205,11 +216,13 @@ module OmphalinaSync
     path = File.join(ROOT, 'layout/omphalina.yml')
     text = File.read(path, encoding: 'UTF-8')
     catalogue = YAML.safe_load(text)
-    todo = missing(archive_issues(archive_list), catalogue)
+    archive = archive_issues(archive_list)
+    todo = missing(archive, catalogue)
     puts todo.empty? ? 'Catalogue is up to date.' : todo.map { |i| "missing: Volume #{i[:volume]}, No. #{i[:issue]} (#{i[:year]})" }
     return 0 unless argv.include?('--apply')
 
     todo.each { |issue| add_issue(catalogue, issue, *fetch(issue)) }
+    fill_dates(catalogue, archive)
     File.write(path, catalogue_yaml(text[/\A(?:#[^\n]*\n|\n)*/], catalogue))
     scaffold(catalogue)
     0
