@@ -96,6 +96,17 @@ document.addEventListener('DOMContentLoaded', function () {
   link.scrollIntoView({ block: 'center' });
 });
 
+// Says in words what the new-tab icon shows, for links that do not already say it.
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('a[target="_blank"]').forEach(function (a) {
+    var label = a.getAttribute('aria-label');
+    var alts = Array.prototype.map.call(a.querySelectorAll('img[alt]'), function (img) { return img.alt; }).join(' ');
+    if (/new (tab|window)/i.test([a.textContent, label, alts].join(' '))) return;
+    if (label) a.setAttribute('aria-label', label + ' (opens in a new tab)');
+    else a.insertAdjacentHTML('beforeend', '<span class="visually-hidden"> (opens in a new tab)</span>');
+  });
+});
+
 // Contributor pages: the contribution lists become Bootstrap tabs, and "#photographs" opens that tab. Without
 // JavaScript they stay as headed sections, one after another.
 document.addEventListener('DOMContentLoaded', function () {

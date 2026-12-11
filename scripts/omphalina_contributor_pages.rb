@@ -106,7 +106,11 @@ module ApplyLayout
     %(<li>#{picture_link(row['issue'], row['page'])}<div><a href="#{issue_href(row['issue'], row['page'])}">#{CGI.escapeHTML(row['title'])}</a>#{with}<br><span class="issue-meta">#{issue_name(row['issue'])}#{", page #{row['page']}" if row['page']}</span></div></li>)
   end
 
-  def person_link(person) = %(<a href="#{page_href(contributor_page(person))}">#{CGI.escapeHTML(person['name'])}</a>)
+  def person_link(person, new_tab: false)
+    attrs = ' target="_blank" rel="noopener"' if new_tab
+    said = '<span class="visually-hidden"> (opens in a new tab)</span>' if new_tab
+    %(<a href="#{page_href(contributor_page(person))}"#{attrs}>#{CGI.escapeHTML(person['name'])}#{said}</a>)
+  end
 
   # One tile for each page a person's pictures are on.
   def picture_items(key, rows)
@@ -162,21 +166,24 @@ module ApplyLayout
     @contributions_by_issue ||= contributors.values.flat_map { |person, rows| rows.map { |r| [person, r] } }.group_by { |_, r| r['issue'] }
   end
 
-  # What one person did on one page, such as "Title, photograph".
-  def deeds(rows)
-    words = { 'photograph' => 'photograph', 'cover' => 'cover photograph', 'art' => 'artwork', 'editor' => 'editor' }
-    rows.map { |r| r['role'] == 'author' ? CGI.escapeHTML(r['title']) : words.fetch(r['role']) }.uniq.join(', ')
+  # A link that turns the reader on the issue page to a page of the PDF; without JavaScript it opens the reader itself.
+  def reader_jump(issue, page, text)
+    %(<a href="#{PDF_READER}?file=/#{pdf_href(issue['pdf'])}#page=#{page}" data-reader-page="#{page}">#{text}</a>)
   end
 
-  def people_list(list)
+  # What one person did on one page, such as "Title, photograph", each opening the reader there.
+  def deeds(issue, page, rows)
+    words = { 'photograph' => 'photograph', 'cover' => 'cover photograph', 'art' => 'artwork', 'editor' => 'editor' }
+    texts = rows.map { |r| r['role'] == 'author' ? CGI.escapeHTML(r['title']) : words.fetch(r['role']) }.uniq
+    texts.map { |text| reader_jump(issue, page, %(#{text}<span class="visually-hidden">, read from page #{page}</span>)) }.join(', ')
+  end
+
+  # Names open in a new tab, so the reader keeps their place in the issue. Work with no known page opens at the start.
+  def people_list(issue, page, list)
     items = list.group_by(&:first).sort_by { |person, _| [surname_letter(person['name']), person['name']] }.map do |person, found|
-      %(<li>#{person_link(person)}: #{deeds(found.map(&:last))}</li>)
+      %(<li>#{person_link(person, new_tab: true)}: #{deeds(issue, page, found.map(&:last))}</li>)
     end
     %(<ul class="issue-toc">#{items.join}</ul>)
-  end
-
-  def page_jump(vol, issue, page)
-    %(<a href="#{PDF_READER}?file=/#{pdf_href(issue['pdf'])}#page=#{page}" data-reader-page="#{page}">Page #{page}<span class="visually-hidden">: read Volume #{vol['volume']}, Issue #{issue['issue']} from here</span></a>)
   end
 
   # The issue's contributors page by page: the whole issue first (editors), and what has no known page last.
@@ -185,10 +192,10 @@ module ApplyLayout
     groups = contributions_by_issue.fetch(key, []).group_by { |_, r| r['page'] || (r['role'] == 'editor' ? 0 : Float::INFINITY) }
     items = groups.sort_by(&:first).map do |page, list|
       known = page.is_a?(Integer) && page.positive?
-      title = if known then page_jump(vol, issue, page)
+      title = if known then reader_jump(issue, page, %(Page #{page}<span class="visually-hidden">: read Volume #{vol['volume']}, Issue #{issue['issue']} from here</span>))
               else page.zero? ? 'Whole issue' : 'Page not identified' end
       picture = known ? %(<div class="work-picture">#{page_picture(key, page)}</div>) : '<div class="work-picture"></div>'
-      %(  <li>#{picture}<div><h3>#{title}</h3>#{people_list(list)}</div></li>\n)
+      %(  <li>#{picture}<div><h3>#{title}</h3>#{people_list(issue, known ? page : 1, list)}</div></li>\n)
     end
     %(<ul class="work-list">\n#{items.join}</ul>\n)
   end

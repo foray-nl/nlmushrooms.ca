@@ -42,12 +42,20 @@ RSpec.describe 'Omphalina contributor pages' do
 
   it "gives each issue a contributors tab that counts people and turns the reader to their pages" do
     html = doc('omphalina/volume-14/issue-2.html')
-    names = html.css('#contributors .issue-toc a').map(&:text).uniq
+    people_links = html.css('#contributors .issue-toc a[target=_blank]')
+    names = people_links.map { |a| a['href'] }.uniq
+    expect(html.css('#contributors .issue-toc li').all? { |li| li.at_css('a[data-reader-page]') }).to be(true)
     expect(html.at_css('#contributors-tab .tab-count').text).to eq(names.size.to_s)
     expect(html.css('#overview .issue-toc li')).not_to be_empty
     jumps = html.css('#contributors a[data-reader-page]')
     expect(jumps).not_to be_empty
     expect(jumps.all? { |a| a['href'].end_with?(".pdf#page=#{a['data-reader-page']}") }).to be(true)
+  end
+
+  it 'marks new-tab, external and reader links with icons, and says "new tab" in words' do
+    css = File.read(File.join(ApplyLayout::ROOT, 'assets/styles/site.css'), encoding: 'UTF-8')
+    expect(css).to include('a[target="_blank"]', 'a[href^="http"]', 'a[data-reader-page]', 'Font Awesome Free')
+    expect(File.read(File.join(ApplyLayout::ROOT, 'assets/scripts/site.js'))).to include('(opens in a new tab)')
   end
 
   it 'is reachable from the Omphalina menu' do
