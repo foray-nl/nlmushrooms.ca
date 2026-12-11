@@ -349,7 +349,7 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 .issue-button { display: inline-block; margin-right: 1rem; padding: 0.5rem 1rem; border: 2px solid #243542; border-radius: 4px; font-weight: 600; text-decoration: none; }
 button.issue-button { background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: #243542; }
 .issue-button { margin-bottom: 0.5rem; }
-a.issue-button-primary, a.issue-button-primary:visited, a.issue-button-primary:hover, a.issue-button-primary:focus-visible { background: #243542; color: #fff; }
+main.page a.issue-button-primary, main.page a.issue-button-primary:hover, main.page a.issue-button-primary:focus-visible { background: #243542; color: #fff; }
 /* max-height is the frame (85vh) plus the button row: it animates in every browser, unlike grid row sizes. */
 .pdf-reader { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.45s ease, visibility 0.45s; }
 .pdf-reader.is-open { max-height: calc(85vh + 8rem); visibility: visible; }
