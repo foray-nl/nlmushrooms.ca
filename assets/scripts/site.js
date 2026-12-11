@@ -51,20 +51,39 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   link.setAttribute('aria-controls', box.id);
+  var address = link.getAttribute('href');
+  function load(src) {
+    frame = document.createElement('iframe');
+    frame.title = link.dataset.reader + ', PDF reader';
+    frame.allow = 'fullscreen';
+    frame.src = src;
+    box.appendChild(frame);
+    full.hidden = !document.fullscreenEnabled;
+  }
   link.addEventListener('click', function (event) {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     var open = box.classList.contains('is-open');
     if (!open && window.matchMedia('(max-width: 700px)').matches) return;
     event.preventDefault();
-    if (!frame) {
-      frame = document.createElement('iframe');
-      frame.title = link.dataset.reader + ', PDF reader';
-      frame.allow = 'fullscreen';
-      frame.src = link.href;
-      box.appendChild(frame);
-      full.hidden = !document.fullscreenEnabled;
-    }
+    if (!frame) load(link.href);
     setOpen(!open);
+  });
+
+  // "Page 7" in the contributors list turns the reader to that page. Narrow screens follow the link to the reader.
+  document.addEventListener('click', function (event) {
+    var jump = event.target.closest('a[data-reader-page]');
+    if (!jump || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (window.matchMedia('(max-width: 700px)').matches) return;
+    event.preventDefault();
+    var page = Number(jump.dataset.readerPage);
+    var viewer = frame && frame.contentWindow.PDFViewerApplication;
+    if (viewer && viewer.pdfDocument) viewer.page = page;
+    else {
+      if (frame) frame.remove();
+      load(address + '#page=' + page);
+    }
+    if (box.classList.contains('is-open')) reveal();
+    else setOpen(true);
   });
   full.addEventListener('click', function () { if (frame) frame.requestFullscreen(); });
 

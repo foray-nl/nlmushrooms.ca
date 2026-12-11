@@ -413,5 +413,15 @@ footer.site-footer { background: #243542; color: #fff; text-align: left; padding
 /* Omphalina contributors */
 .contributor-letters a { display: inline-block; margin-right: 0.5rem; font-weight: 600; }
 .contributions { margin: 1.5rem 0; }
+/* Tabs, page pictures and lists of work. */
 .contributions .nav-tabs .nav-link { color: #243542; font: inherit; font-weight: 600; }
+.tab-count { display: inline-block; min-width: 1.6em; padding: 0 0.4em; border-radius: 1em; background: #243542; color: #fff; font-size: 0.85em; text-align: center; }
+.work-list, .work-grid { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.work-list > li { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+.work-list > li > div:last-child { flex: 1; min-width: 0; }
+.work-list h3 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.work-picture { flex: 0 0 6rem; }
+.work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem; }
+.work-grid span { display: block; margin-top: 0.25rem; font-size: 0.85em; }
+.work-picture img, .work-grid img { display: block; width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; }
 .contributions.is-tabbed .tab-pane > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

@@ -12,6 +12,7 @@
 #   ruby scripts/omphalina_contributors.rb
 require 'yaml'
 require 'json'
+require 'fileutils'
 require 'open3'
 
 module OmphalinaContributors
@@ -20,6 +21,8 @@ module OmphalinaContributors
   CREDITS = 'layout/contributor-credits.yml'
   REVIEW = 'manifests/contributors-review.md'
   NAMES = 'layout/contributor-names.yml'
+  # Small pictures of the credited pages, committed so that building the site does not need the PDFs.
+  THUMBNAILS = 'images/omphalina/pages'
 
   # The longer alternative comes first, or "McCarthy" is cut to "Mc".
   WORD = /\p{Lu}(?:[\p{L}’'\-]*\p{Ll}|\p{Ll}+)/
@@ -133,6 +136,22 @@ module OmphalinaContributors
   end
 
   def downloaded?(pdf) = File.binread(File.join(ROOT, pdf), 4) == '%PDF'
+
+  def thumbnail(issue, page) = "#{THUMBNAILS}/#{issue}/page-#{page}.jpg"
+
+  # Draws the credited pages that have no picture yet and removes pictures nothing refers to.
+  def thumbnails(credits, pdfs)
+    wanted = credits.flat_map { |issue, list| list.filter_map { |r| [issue, r['page']] if r['name'] && r['page'] } }.uniq
+    paths = wanted.map { |issue, page| File.join(ROOT, thumbnail(issue, page)) }
+    (Dir.glob(File.join(ROOT, THUMBNAILS, '*', '*.jpg')) - paths).each { |old| File.delete(old) }
+    wanted.zip(paths).each do |(issue, page), out|
+      next if File.exist?(out) || !downloaded?(pdfs[issue])
+
+      FileUtils.mkdir_p(File.dirname(out))
+      system('pdftoppm', '-f', page.to_s, '-l', page.to_s, '-singlefile', '-jpeg', '-jpegopt', 'quality=70', '-scale-to-x', '300',
+             '-scale-to-y', '-1', File.join(ROOT, pdfs[issue]), out.delete_suffix('.jpg'), exception: true)
+    end
+  end
 
   def pages_of(pdf)
     out, status = Open3.capture2('pdftotext', File.join(ROOT, pdf), '-')
@@ -286,6 +305,7 @@ module OmphalinaContributors
     File.write(File.join(ROOT, PEOPLE), people_yaml(people))
     File.write(File.join(ROOT, CREDITS), credits_yaml(credits))
     File.write(File.join(ROOT, REVIEW), review(people, named, unread, archive))
+    thumbnails(named, pdfs)
     puts "#{people.size} people, #{named.values.sum(&:size)} contributions, #{unread.size} unread photo notes. See #{REVIEW}."
     0
   end

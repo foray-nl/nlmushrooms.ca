@@ -137,10 +137,10 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap-nav.css?v=176d171dd7">
-  <link rel="stylesheet" href="assets/styles/site.css?v=4fc0006cf6">
+  <link rel="stylesheet" href="assets/styles/site.css?v=826d80171d">
   <link rel="stylesheet" href="assets/vendor/fontawesome/fontawesome-social.css?v=2b50b7463a">
   <script defer src="assets/vendor/bootstrap/bootstrap.bundle.min.js?v=0833b2e9c3"></script>
-  <script defer src="assets/scripts/site.js?v=b19e0d12b6"></script>
+  <script defer src="assets/scripts/site.js?v=4756b56b1a"></script>
   <!-- /layout:head -->
 </head>
 <body>
@@ -273,6 +273,13 @@
           <p><a class="issue-button issue-button-primary" href="assets/vendor/pdfjs-6.5.438/web/viewer.html?file=/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf" data-reader="Omphalina Volume 12, Issue 1">Read online<span class="visually-hidden">: Volume 12, Issue 1</span></a> <a class="issue-button" href="omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf" target="_blank" rel="noopener noreferrer">Download PDF<span class="visually-hidden"> of Volume 12, Issue 1</span> (10 MB)<span class="visually-hidden"> (opens in a new tab)</span></a></p>
         </div>
       </div>
+      <div class="contributions" data-contributions>
+        <ul class="nav nav-tabs" role="tablist" hidden>
+          <li class="nav-item" role="presentation"><button type="button" class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" role="tab" aria-controls="overview" aria-selected="true">Overview</button></li>
+          <li class="nav-item" role="presentation"><button type="button" class="nav-link" id="contributors-tab" data-bs-toggle="tab" data-bs-target="#contributors" role="tab" aria-controls="contributors" aria-selected="false">Contributors <span class="tab-count">5</span></button></li>
+        </ul>
+        <div>
+      <div class="tab-pane active" id="overview" role="tabpanel" aria-labelledby="overview-tab" tabindex="0">
       <h2>In this issue</h2>
       <ul class="issue-toc">
         <li>Report of Foray 2019</li>
@@ -298,6 +305,18 @@
         <li>Foray 2020 digital events</li>
         <li>Identifiers over the years</li>
       </ul>
+      </div>
+      <div class="tab-pane" id="contributors" role="tabpanel" aria-labelledby="contributors-tab" tabindex="0">
+      <h2>Contributors</h2>
+      <ul class="work-list">
+        <li><div class="work-picture"></div><div><h3>Whole issue</h3><ul class="issue-toc"><li><a href="contributors/michael-burzynski/">Michael Burzynski</a>: editor</li></ul></div></li>
+        <li><div class="work-picture"><img src="images/omphalina/pages/12-1/page-2.jpg" alt="" width="300" height="389" loading="lazy" decoding="async"></div><div><h3><a href="assets/vendor/pdfjs-6.5.438/web/viewer.html?file=/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf#page=2" data-reader-page="2">Page 2<span class="visually-hidden">: read Volume 12, Issue 1 from here</span></a></h3><ul class="issue-toc"><li><a href="contributors/andre-arsenault/">André Arsenault</a>: photograph</li></ul></div></li>
+        <li><div class="work-picture"><img src="images/omphalina/pages/12-1/page-44.jpg" alt="" width="300" height="389" loading="lazy" decoding="async"></div><div><h3><a href="assets/vendor/pdfjs-6.5.438/web/viewer.html?file=/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf#page=44" data-reader-page="44">Page 44<span class="visually-hidden">: read Volume 12, Issue 1 from here</span></a></h3><ul class="issue-toc"><li><a href="contributors/paco-moreno-gamez/">Paco Moreno Gámez</a>: photograph</li><li><a href="contributors/roger-smith/">Roger Smith</a>: photograph</li></ul></div></li>
+        <li><div class="work-picture"><img src="images/omphalina/pages/12-1/page-45.jpg" alt="" width="300" height="389" loading="lazy" decoding="async"></div><div><h3><a href="assets/vendor/pdfjs-6.5.438/web/viewer.html?file=/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf#page=45" data-reader-page="45">Page 45<span class="visually-hidden">: read Volume 12, Issue 1 from here</span></a></h3><ul class="issue-toc"><li><a href="contributors/sava-krstic/">Sava Krstic</a>: photograph</li></ul></div></li>
+      </ul>
+      </div>
+        </div>
+      </div>
       <div class="pdf-reader" id="pdf-reader">
         <p><button type="button" class="issue-button" data-reader-fullscreen>Full screen</button></p>
       </div>

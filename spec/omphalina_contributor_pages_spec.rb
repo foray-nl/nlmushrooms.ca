@@ -33,6 +33,23 @@ RSpec.describe 'Omphalina contributor pages' do
     expect(bad).to eq([])
   end
 
+  it 'shows a picture for each piece of work, taken from the page it is on' do
+    missing = people.keys.flat_map { |page| doc(page).css('[data-contributions] img').map { |i| i['src'] } }.uniq
+                    .reject { |src| File.exist?(File.join(ApplyLayout::ROOT, src)) }
+    expect(missing).to eq([])
+    expect(OmphalinaContributors.thumbnail('3-6', 4)).to eq('images/omphalina/pages/3-6/page-4.jpg')
+  end
+
+  it "gives each issue a contributors tab that counts people and turns the reader to their pages" do
+    html = doc('omphalina/volume-14/issue-2.html')
+    names = html.css('#contributors .issue-toc a').map(&:text).uniq
+    expect(html.at_css('#contributors-tab .tab-count').text).to eq(names.size.to_s)
+    expect(html.css('#overview .issue-toc li')).not_to be_empty
+    jumps = html.css('#contributors a[data-reader-page]')
+    expect(jumps).not_to be_empty
+    expect(jumps.all? { |a| a['href'].end_with?(".pdf#page=#{a['data-reader-page']}") }).to be(true)
+  end
+
   it 'is reachable from the Omphalina menu' do
     expect(File.read(File.join(ApplyLayout::ROOT, 'omphalina.html'), encoding: 'UTF-8')).to include('href="contributors/"')
   end

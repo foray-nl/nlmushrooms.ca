@@ -113,6 +113,7 @@ pages (`scripts/omphalina_contributor_pages.rb`), so after editing the people fi
 * `layout/contributor-names.yml`: who a name such as "Voitk" means in particular issues. Edit it by hand, then run
   the script. A spelling that always means the same person goes in that person's `aliases` instead.
 * `layout/contributor-credits.yml`: one row per contribution. Generated.
+* `images/omphalina/pages/`: a small picture of each credited page. Generated and committed.
 * `manifests/contributors-review.md`: names that need a person to decide. Generated, not served by the site.
 
 Photo and art credits are read from captions, so some will be missed or misread. The monthly sync runs the script
@@ -128,6 +129,9 @@ after it adds an issue.
 The tabs are Articles, Photographs (including covers), Artwork and Editing, each grouped by volume. A person has only
 the tabs that apply to them. `#articles`, `#photographs`, `#artwork` and `#editing` open a given tab, so each can be
 linked to without a page of its own. Without JavaScript the four lists are shown one after another.
+
+Each issue page has the same kind of tabs: Overview, and Contributors (`#contributors`), which lists who did what page
+by page. A page number there turns the reader on that page to it.
 
 * `<name>` is the person's `slug`: given and family name in plain letters, such as `/contributors/andrus-voitk/`.
   Two people with the same name get `-2`. A published address does not change; if a name must be corrected, the old

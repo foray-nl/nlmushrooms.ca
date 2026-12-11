@@ -80,6 +80,17 @@ module ApplyLayout
     ["Volume #{vol['volume']}, Issue #{issue['issue']}", issue_month(issue)].compact.join(', ')
   end
 
+  # The picture of a page, or of the issue's cover where no page is known. The text beside it says what it is.
+  def page_picture(key, page)
+    path = page && OmphalinaContributors.thumbnail(key, page)
+    vol, issue = issues_by_key.fetch(key)
+    path = issue_cover(vol['volume'], issue['issue']) unless path && File.exist?(File.join(ROOT, path))
+    w, h = jpeg_size(path)
+    %(<img src="#{path}" alt="" width="#{w}" height="#{h}" loading="lazy" decoding="async">)
+  end
+
+  def picture_link(key, page) = %(<a class="work-picture" href="#{issue_href(key, page)}" tabindex="-1" aria-hidden="true">#{page_picture(key, page)}</a>)
+
   def article_item(person, row)
     others = omphalina_details.dig(row['issue'], 'contents').to_a.filter_map { |c| OmphalinaContributors.byline(c) }
                               .find { |title, _| title == row['title'] }.to_a.fetch(1, [])
@@ -89,18 +100,22 @@ module ApplyLayout
       other = contributor_for_name(name)
       next if other == person
 
-      other ? %(<a href="#{page_href(contributor_page(other))}">#{CGI.escapeHTML(other['name'])}</a>) : CGI.escapeHTML(name)
+      other ? person_link(other) : CGI.escapeHTML(name)
     end
     with = " (with #{links.join(', ')})" unless links.empty?
-    %(<li><a href="#{issue_href(row['issue'], row['page'])}">#{CGI.escapeHTML(row['title'])}</a>#{with}<br><span class="issue-meta">#{issue_name(row['issue'])}#{", page #{row['page']}" if row['page']}</span></li>)
+    %(<li>#{picture_link(row['issue'], row['page'])}<div><a href="#{issue_href(row['issue'], row['page'])}">#{CGI.escapeHTML(row['title'])}</a>#{with}<br><span class="issue-meta">#{issue_name(row['issue'])}#{", page #{row['page']}" if row['page']}</span></div></li>)
   end
 
-  def picture_item(key, rows)
-    pages = rows.sort_by { |r| r['page'] }.map do |r|
-      %(<a href="#{issue_href(key, r['page'])}">page #{r['page']}</a>#{' (cover)' if r['role'] == 'cover'})
+  def person_link(person) = %(<a href="#{page_href(contributor_page(person))}">#{CGI.escapeHTML(person['name'])}</a>)
+
+  # One tile for each page a person's pictures are on.
+  def picture_items(key, rows)
+    rows.sort_by { |r| r['page'] }.uniq { |r| r['page'] }.map do |r|
+      %(<li><a href="#{issue_href(key, r['page'])}">#{page_picture(key, r['page'])}<span>#{issue_name(key)}, page #{r['page']}#{' (cover)' if r['role'] == 'cover'}</span></a></li>)
     end
-    %(<li><a href="#{issue_href(key)}">#{issue_name(key)}</a>: #{pages.join(', ')}</li>)
   end
+
+  def editing_item(key) = %(<li><a href="#{issue_href(key)}">#{page_picture(key, nil)}<span>#{issue_name(key)}</span></a></li>)
 
   # One list per volume, newest first.
   def contribution_list(person, tab, rows)
@@ -108,10 +123,10 @@ module ApplyLayout
       list = list.sort_by { |r| [issues_by_key[r['issue']][1]['issue'], r['page'] || 0] }
       items = case tab
               when 'articles' then list.map { |r| article_item(person, r) }
-              when 'editing' then list.map { |r| %(<li><a href="#{issue_href(r['issue'])}">#{issue_name(r['issue'])}</a></li>) }
-              else list.group_by { |r| r['issue'] }.map { |key, same| picture_item(key, same) }
+              when 'editing' then list.map { |r| editing_item(r['issue']) }
+              else list.group_by { |r| r['issue'] }.flat_map { |key, same| picture_items(key, same) }
               end
-      %(<h3>#{volume_label(vol)}</h3>\n<ul class="issue-toc">\n#{items.map { |i| "  #{i}\n" }.join}</ul>\n)
+      %(<h3>#{volume_label(vol)}</h3>\n<ul class="#{tab == 'articles' ? 'work-list' : 'work-grid'}">\n#{items.map { |i| "  #{i}\n" }.join}</ul>\n)
     end.join
   end
 
@@ -125,16 +140,66 @@ module ApplyLayout
     %(#{bio}<dl class="issue-facts">#{items.join}</dl>\n)
   end
 
-  # Written as plain sections; assets/scripts/site.js turns them into Bootstrap tabs and shows the tab list.
-  def contribution_tabs(person, rows)
-    tabs = CONTRIBUTION_TABS.map { |tab, heading, roles, *| [tab, heading, tab_rows(rows, roles)] }.reject { |t| t[2].empty? }
-    buttons = tabs.map.with_index do |(tab, heading, list), i|
-      %(    <li class="nav-item" role="presentation"><button type="button" class="nav-link#{' active' if i.zero?}" id="#{tab}-tab" data-bs-toggle="tab" data-bs-target="##{tab}" role="tab" aria-controls="#{tab}" aria-selected="#{i.zero?}">#{heading} (#{list.size})</button></li>\n)
+  # Written as plain sections, [id, heading, tab text, html]; assets/scripts/site.js turns them into Bootstrap tabs and
+  # shows the tab list.
+  def tabbed(tabs)
+    buttons = tabs.map.with_index do |(id, _, text, _), i|
+      %(    <li class="nav-item" role="presentation"><button type="button" class="nav-link#{' active' if i.zero?}" id="#{id}-tab" data-bs-toggle="tab" data-bs-target="##{id}" role="tab" aria-controls="#{id}" aria-selected="#{i.zero?}">#{text}</button></li>\n)
     end
-    panes = tabs.map.with_index do |(tab, heading, list), i|
-      %(<div class="tab-pane#{' active' if i.zero?}" id="#{tab}" role="tabpanel" aria-labelledby="#{tab}-tab" tabindex="0">\n<h2>#{heading}</h2>\n#{contribution_list(person, tab, list)}</div>\n)
+    panes = tabs.map.with_index do |(id, heading, _, html), i|
+      %(<div class="tab-pane#{' active' if i.zero?}" id="#{id}" role="tabpanel" aria-labelledby="#{id}-tab" tabindex="0">\n#{"<h2>#{heading}</h2>\n" if heading}#{html}</div>\n)
     end
     %(<div class="contributions" data-contributions>\n  <ul class="nav nav-tabs" role="tablist" hidden>\n#{buttons.join}  </ul>\n  <div>\n#{panes.join}  </div>\n</div>\n)
+  end
+
+  def contribution_tabs(person, rows)
+    tabs = CONTRIBUTION_TABS.map { |tab, heading, roles, *| [tab, heading, tab_rows(rows, roles)] }.reject { |t| t[2].empty? }
+    tabbed(tabs.map { |tab, heading, list| [tab, heading, "#{heading} (#{list.size})", contribution_list(person, tab, list)] })
+  end
+
+  # { "14-2" => [[person, row], ...] } for everyone listed.
+  def contributions_by_issue
+    @contributions_by_issue ||= contributors.values.flat_map { |person, rows| rows.map { |r| [person, r] } }.group_by { |_, r| r['issue'] }
+  end
+
+  # What one person did on one page, such as "Title, photograph".
+  def deeds(rows)
+    words = { 'photograph' => 'photograph', 'cover' => 'cover photograph', 'art' => 'artwork', 'editor' => 'editor' }
+    rows.map { |r| r['role'] == 'author' ? CGI.escapeHTML(r['title']) : words.fetch(r['role']) }.uniq.join(', ')
+  end
+
+  def people_list(list)
+    items = list.group_by(&:first).sort_by { |person, _| [surname_letter(person['name']), person['name']] }.map do |person, found|
+      %(<li>#{person_link(person)}: #{deeds(found.map(&:last))}</li>)
+    end
+    %(<ul class="issue-toc">#{items.join}</ul>)
+  end
+
+  def page_jump(vol, issue, page)
+    %(<a href="#{PDF_READER}?file=/#{pdf_href(issue['pdf'])}#page=#{page}" data-reader-page="#{page}">Page #{page}<span class="visually-hidden">: read Volume #{vol['volume']}, Issue #{issue['issue']} from here</span></a>)
+  end
+
+  # The issue's contributors page by page: the whole issue first (editors), and what has no known page last.
+  def issue_contributor_list(vol, issue)
+    key = "#{vol['volume']}-#{issue['issue']}"
+    groups = contributions_by_issue.fetch(key, []).group_by { |_, r| r['page'] || (r['role'] == 'editor' ? 0 : Float::INFINITY) }
+    items = groups.sort_by(&:first).map do |page, list|
+      known = page.is_a?(Integer) && page.positive?
+      title = if known then page_jump(vol, issue, page)
+              else page.zero? ? 'Whole issue' : 'Page not identified' end
+      picture = known ? %(<div class="work-picture">#{page_picture(key, page)}</div>) : '<div class="work-picture"></div>'
+      %(  <li>#{picture}<div><h3>#{title}</h3>#{people_list(list)}</div></li>\n)
+    end
+    %(<ul class="work-list">\n#{items.join}</ul>\n)
+  end
+
+  # The issue page's overview, with a second tab for its contributors where any are known.
+  def issue_tabs(vol, issue, overview)
+    count = contributions_by_issue.fetch("#{vol['volume']}-#{issue['issue']}", []).map(&:first).uniq.size
+    return overview if count.zero?
+
+    tabbed([['overview', nil, 'Overview', overview],
+            ['contributors', 'Contributors', %(Contributors <span class="tab-count">#{count}</span>), issue_contributor_list(vol, issue)]])
   end
 
   def contributor_body(person, rows)
