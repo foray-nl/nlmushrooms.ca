@@ -150,7 +150,7 @@ by page. A page number there turns the reader on that page to it.
 `layout/omphalina.yml` lists every issue. Each issue's editor, contents list, page count and PDF size are in
 `layout/omphalina-details.yml`; edit that file to correct them. The build makes everything else from those two files
 (`scripts/omphalina_pages.rb`): a page per volume (`/omphalina/volume-17/`) and per issue
-(`/omphalina/volume-17/issue-1.html`), the Current Issue page, the menu, and the sitemap. Do not edit generated pages.
+(`/omphalina/volume-17/issue-1.html`), the Current Issue links and redirect, the menu, and the sitemap. Do not edit generated pages.
 
 Issue PDFs live beside their volume as `omphalina/volume-N/omphalina-volume-N-issue-M-month-year.pdf`, with covers in
 `images/omphalina/covers/`. The old `/omphalina_YEAR.html` and `/omphaline/` addresses redirect from `netlify.toml`;

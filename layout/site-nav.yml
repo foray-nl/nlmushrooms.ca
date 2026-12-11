@@ -145,10 +145,6 @@ pages:
     parent: index.html
     schema_type: CollectionPage
     description: Omphalina is the free newsletter and journal of Foray Newfoundland and Labrador, with short articles on the mushrooms and fungi of the province.
-  - file: current_issue.html
-    name: Current Issue
-    parent: omphalina.html
-    description: "Download the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador."
   - file: search.html
     name: Back Issues
     parent: omphalina.html
