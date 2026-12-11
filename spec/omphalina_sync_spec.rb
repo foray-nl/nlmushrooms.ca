@@ -33,6 +33,16 @@ RSpec.describe OmphalinaSync do
     expect(site.index('omphalina_2021_v13.html')).to be < site.index("omphalina_2021.html")
   end
 
+  it 'asks again when the archive answers with another collection, and gives up rather than guessing' do
+    wrong = { 'items' => [{ 'collectionAlias' => 'newspapers' }] }.to_json
+    right = { 'items' => [{ 'collectionAlias' => 'omphalina' }] }.to_json
+    allow(described_class).to receive(:get).and_return(wrong, right)
+    expect(described_class.archive_list(pause: 0)['items'].size).to eq(1)
+
+    allow(described_class).to receive(:get).and_return(wrong)
+    expect { described_class.archive_list(pause: 0) }.to raise_error(/did not return the Omphalina list/)
+  end
+
   it 'adds a new volume newest first, with its page, registry entry and nav link' do
     described_class.add_issue(catalogue, archive.first, 'omphaline/O-14-2.pdf', 'images/omphalina/O-14-2.png')
     volume = catalogue.first
