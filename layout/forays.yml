@@ -47,7 +47,7 @@
   start: 2022-09-23
   end: 2022-09-25
   note: "Venue not found in the repository (Omphalina XIII No 2 back cover says 'Return of the Foray, Central Newfoundland')."
-  art: { pdf: "omphaline/Omphalina_XIII_No2_2022-Sept (2).pdf", page: 42 }
+  art: { pdf: "omphalina/volume-13/omphalina-volume-13-issue-2-september-2022.pdf", page: 42 }
   art_alt: "Return of the Foray poster, September 23-25, 2022, Central Newfoundland"
 - year: 2021
   name: Foray 2021
@@ -63,9 +63,9 @@
   status: cancelled
   report_image_year: 2019
   blurb: The online eForay took the place of the in-person foray.
-  report: "omphaline/Foray Report 2019 and eForay 2020.pdf"
+  report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
   note: In-person foray cancelled; replaced by the online eForay (digital events), reported in the same PDF as 2019.
-  art: { pdf: omphaline/Omphalina-XI-1.pdf, page: 28 }
+  art: { pdf: omphalina/volume-11/omphalina-volume-11-issue-1-february-2020.pdf, page: 28 }
   art_alt: Foray 2020 announcement poster
 - year: 2019
   name: Foray 2019
@@ -73,9 +73,9 @@
   area: Avalon Peninsula
   start: 2019-09-13
   end: 2019-09-15
-  report: "omphaline/Foray Report 2019 and eForay 2020.pdf"
+  report: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
   note: "foray_reports_all.html labelled this '2019 & Central NL'; the report covers the Avalon foray (Mycoblitz at Bowring Park) and the 2020 eForay."
-  art: { pdf: "omphaline/Foray Report 2019 and eForay 2020.pdf", page: 1 }
+  art: { pdf: "omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf", page: 1 }
   art_alt: "Cover of the report on the 2019 and 2020 forays"
 - year: 2018
   name: Foray 2018
@@ -83,49 +83,49 @@
   area: Avalon Peninsula
   start: 2018-09-28
   end: 2018-09-30
-  report: omphaline/Omphalina IX 9.pdf
-  art: { pdf: omphaline/Omphalina IX 9.pdf, page: 1 }
+  report: omphalina/volume-9/omphalina-volume-9-issue-9-december-2018.pdf
+  art: { pdf: omphalina/volume-9/omphalina-volume-9-issue-9-december-2018.pdf, page: 1 }
   art_alt: "Cover of the 2018 foray report (Omphalina)"
 - year: 2017
   name: Foray 2017
   area: Corner Brook and the Humber Valley
   start: 2017-08-25
   end: 2017-08-27
-  report: omphaline/O-VIII-7.pdf
-  art: { pdf: omphaline/O-VIII-7.pdf, page: 1 }
+  report: omphalina/volume-8/omphalina-volume-8-issue-7-december-2017.pdf
+  art: { pdf: omphalina/volume-8/omphalina-volume-8-issue-7-december-2017.pdf, page: 1 }
   art_alt: "Cover of the 2017 foray report (Omphalina)"
 - year: 2016
   name: Foray 2016
   area: Happy Valley-Goose Bay, Labrador
   start: 2016-09-09
   end: 2016-09-11
-  report: omphaline/O-VlI-8.pdf
-  art: { pdf: omphaline/O-VlI-8.pdf, page: 1 }
+  report: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf
+  art: { pdf: omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf, page: 1 }
   art_alt: "Cover of the 2016 foray report (Omphalina)"
 - year: 2015
   name: Foray 2015
   area: Gros Morne National Park
   start: 2015-09-25
   end: 2015-09-27
-  report: omphaline/O-Vl-7.pdf
-  art: { pdf: omphaline/O-Vl-7.pdf, page: 1 }
+  report: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf
+  art: { pdf: omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf, page: 1 }
   art_alt: "Cover of the 2015 foray report (Omphalina)"
 - year: 2014
   name: Foray 2014
   area: Gros Morne National Park
   start: 2014-09-12
   end: 2014-09-14
-  report: omphaline/O-V-10.pdf
+  report: omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf
   note: "Omphalina V-10's cover reads 'Foray 2015 Report' but it reports the 2014 foray. Omphalina IV-10 had announced Sept 19-21, 2014; the 2014 program gives Sept 12-14."
-  art: { pdf: omphaline/O-V-10.pdf, page: 1 }
+  art: { pdf: omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf, page: 1 }
   art_alt: "Cover of the 2014 foray report (Omphalina)"
 - year: 2013
   name: Foray 2013
   area: Fogo Island
   start: 2013-09-06
   end: 2013-09-08
-  report: omphaline/O-IV-10.pdf
-  art: { pdf: omphaline/O-IV-10.pdf, page: 1 }
+  report: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf
+  art: { pdf: omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf, page: 1 }
   art_alt: "Cover of the 2013 foray report (Omphalina)"
 - year: 2012
   name: Foray 2012
@@ -133,8 +133,8 @@
   area: Terra Nova National Park
   start: 2012-09-28
   end: 2012-09-30
-  report: omphaline/O-III-12.pdf
-  art: { pdf: omphaline/O-III-12.pdf, page: 1 }
+  report: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf
+  art: { pdf: omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf, page: 1 }
   art_alt: "Cover of the 2012 foray report (Omphalina)"
 - year: 2011
   name: Foray 2011

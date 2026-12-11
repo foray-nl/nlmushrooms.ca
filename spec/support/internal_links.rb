@@ -6,13 +6,13 @@ require 'cgi'
 
 # Read-only scan of every internal reference (a, area, img, link, script, iframe, source, form) in the site's
 # HTML pages. Resolves each against the page's own directory, decodes %20, drops query and fragment, and reports
-# targets that do not exist on disk. Used by the missing-files manifest spec; never edits any file.
+# targets that do not exist on disk. A page with <base href="/"> resolves from the site root. Used by the missing-files manifest spec; never edits any file.
 module InternalLinks
   ROOT = File.expand_path('../..', __dir__)
   ATTRS = { 'a' => 'href', 'area' => 'href', 'img' => 'src', 'link' => 'href', 'script' => 'src',
             'iframe' => 'src', 'source' => 'src', 'form' => 'action' }.freeze
   EXTERNAL = %r{\A(?:[a-z][a-z0-9+.-]*:|//)}i
-  SKIP_DIRS = %w[tmp/ vendor/ docs/ layout/ node_modules/].freeze
+  SKIP_DIRS = %w[tmp/ vendor/ assets/vendor/ docs/ layout/ node_modules/].freeze
 
   module_function
 
@@ -25,9 +25,10 @@ module InternalLinks
     found = Hash.new { |h, k| h[k] = [] }
     (pages - ignore_sources).each do |page|
       doc = Nokogiri::HTML(File.read(File.join(ROOT, page), encoding: 'UTF-8'))
+      from_root = doc.at_css('base[href="/"]') ? '' : page
       ATTRS.each do |tag, attr|
         doc.css("#{tag}[#{attr}]").each do |node|
-          target = resolve(page, node[attr])
+          target = resolve(from_root.empty? ? 'index.html' : from_root, node[attr])
           found[target] << page if target && !File.exist?(File.join(ROOT, target))
         end
       end

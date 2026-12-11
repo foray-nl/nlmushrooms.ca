@@ -332,11 +332,33 @@ body > .page-breadcrumb + main { margin-top: 0.5rem; }
 .resource-logo { width: 56px; height: auto; }
 
 /* Omphalina: issue cover grid, current issue, submission guidelines */
-.issue-grid { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.issue-card a { display: block; text-decoration: none; text-align: center; }
-.issue-card img { display: block; width: 100%; height: auto; margin-bottom: 0.4rem; border: 1px solid #d9d9d9; border-radius: 4px; background: #f5f5f5; }
-.issue-card a:hover img, .issue-card a:focus-visible img { border-color: #ee722a; box-shadow: 0 2px 8px rgba(36, 53, 66, 0.2); }
-.issue-label { font-weight: 600; color: #243542; }
+.issue-rows { list-style: none; margin: 1rem 0; padding: 0; }
+.issue-row, .issue-head { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+.issue-row { padding: 1.5rem 0; border-top: 1px solid #d9d9d9; }
+.issue-row > div, .issue-head > div { flex: 1 1 16rem; }
+.issue-row h2 { margin-top: 0; font-size: 1.25rem; }
+.issue-cover { display: block; flex: 0 1 11rem; }
+.issue-head .issue-cover { flex-basis: 18rem; }
+.issue-cover img { display: block; width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; background: #f5f5f5; }
+.issue-cover:hover img, .issue-cover:focus-visible img { border-color: #ee722a; box-shadow: 0 2px 8px rgba(36, 53, 66, 0.2); }
+.issue-meta { color: #4a5a66; }
+.issue-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.issue-facts dt { font-weight: 600; color: #243542; }
+.issue-facts dd { margin: 0; }
+.issue-actions a { margin-right: 1.25rem; }
+.issue-button { display: inline-block; margin-right: 1rem; padding: 0.5rem 1rem; border: 2px solid #243542; border-radius: 4px; font-weight: 600; text-decoration: none; }
+button.issue-button { background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: #243542; }
+.issue-button { margin-bottom: 0.5rem; }
+.issue-button-primary, .issue-button-primary:hover, .issue-button-primary:focus-visible { background: #243542; color: #fff; }
+/* max-height is the frame (85vh) plus the button row: it animates in every browser, unlike grid row sizes. */
+.pdf-reader { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.45s ease, visibility 0.45s; }
+.pdf-reader.is-open { max-height: calc(85vh + 8rem); visibility: visible; }
+.pdf-reader p { margin-top: 1.5rem; }
+.pdf-reader iframe { box-sizing: border-box; display: block; width: 100%; height: 85vh; border: 1px solid #d9d9d9; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .pdf-reader { transition: none; } }
+.issue-toc li { margin-bottom: 0.3rem; }
+.issue-pager { display: flex; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
+.issue-pager .pager-next { margin-left: auto; }
 .current-issue { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .current-issue > div { flex: 1 1 320px; min-width: 0; }
 .current-issue img { display: block; width: 240px; max-width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; }

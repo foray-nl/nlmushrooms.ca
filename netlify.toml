@@ -2,6 +2,11 @@
 # The files are still uploaded with each deploy; a forced 404 only hides their URLs. Dotfiles and .github/ are
 # already not served. Add new tooling paths here (and keep website content out of these directories).
 
+# Netlify runs this on every deploy and deploy preview. The Ruby version comes from .ruby-version.
+[build]
+  publish = "."
+  command = "bundle exec bash scripts/build.sh"
+
 # Archived files are kept in the repository but never served: any request under /archive/ gets the 404 page.
 [[redirects]]
   from = "/archive/*"
@@ -11,112 +16,112 @@
 
 [[redirects]]
   from = "/page40.html"
-  to = "/omphalina_2021.html"
+  to = "/omphalina/volume-12/"
   status = 301
 
 [[redirects]]
   from = "/page40"
-  to = "/omphalina_2021.html"
+  to = "/omphalina/volume-12/"
   status = 301
 
 [[redirects]]
   from = "/page38.html"
-  to = "/omphalina_2020.html"
+  to = "/omphalina/volume-11/"
   status = 301
 
 [[redirects]]
   from = "/page38"
-  to = "/omphalina_2020.html"
+  to = "/omphalina/volume-11/"
   status = 301
 
 [[redirects]]
   from = "/page39.html"
-  to = "/omphalina_2019.html"
+  to = "/omphalina/volume-10/"
   status = 301
 
 [[redirects]]
   from = "/page39"
-  to = "/omphalina_2019.html"
+  to = "/omphalina/volume-10/"
   status = 301
 
 [[redirects]]
   from = "/page37.html"
-  to = "/omphalina_2018.html"
+  to = "/omphalina/volume-9/"
   status = 301
 
 [[redirects]]
   from = "/page37"
-  to = "/omphalina_2018.html"
+  to = "/omphalina/volume-9/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2017_1.html"
-  to = "/omphalina_2017.html"
+  to = "/omphalina/volume-8/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2017_1"
-  to = "/omphalina_2017.html"
+  to = "/omphalina/volume-8/"
   status = 301
 
 [[redirects]]
   from = "/page36.html"
-  to = "/omphalina_2016.html"
+  to = "/omphalina/volume-7/"
   status = 301
 
 [[redirects]]
   from = "/page36"
-  to = "/omphalina_2016.html"
+  to = "/omphalina/volume-7/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2015_1.html"
-  to = "/omphalina_2015.html"
+  to = "/omphalina/volume-6/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2015_1"
-  to = "/omphalina_2015.html"
+  to = "/omphalina/volume-6/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2013_1.html"
-  to = "/omphalina_2013.html"
+  to = "/omphalina/volume-4/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2013_1"
-  to = "/omphalina_2013.html"
+  to = "/omphalina/volume-4/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2012_1.html"
-  to = "/omphalina_2012.html"
+  to = "/omphalina/volume-3/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2012_1"
-  to = "/omphalina_2012.html"
+  to = "/omphalina/volume-3/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2011_1.html"
-  to = "/omphalina_2011.html"
+  to = "/omphalina/volume-2/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2011_1"
-  to = "/omphalina_2011.html"
+  to = "/omphalina/volume-2/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2010_1.html"
-  to = "/omphalina_2010.html"
+  to = "/omphalina/volume-1/"
   status = 301
 
 [[redirects]]
   from = "/omphalina_2010_1"
-  to = "/omphalina_2010.html"
+  to = "/omphalina/volume-1/"
   status = 301
 
 [[redirects]]
@@ -245,6 +250,49 @@
   status = 404
   force = true
 
+[[redirects]]
+  from = "/vendor"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/vendor/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# The retired Omphalina Indices page and spreadsheet, and the old address that library catalogues still link to.
+[[redirects]]
+  from = "/species_lists.html"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists/Omphalina%20contents.xlsx"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/species_lists/Omphalina contents.xlsx"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/page24.html"
+  to = "/search.html"
+  status = 301
+
+[[redirects]]
+  from = "/page24"
+  to = "/search.html"
+  status = 301
+
 # Cache policy. Cloudflare sits in front of Netlify and stretches any short origin max-age on static files to its Browser
 # Cache TTL (4 hours), which left visitors with old CSS next to new HTML. So:
 #  - HTML is always revalidated (ETag, 304 when unchanged).
@@ -287,3 +335,691 @@
   for = "/images/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Volume pages moved from /omphalina_YEAR.html to /omphalina/volume-N/.
+[[redirects]]
+  from = "/omphalina_2010.html"
+  to = "/omphalina/volume-1/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2010"
+  to = "/omphalina/volume-1/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2011.html"
+  to = "/omphalina/volume-2/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2011"
+  to = "/omphalina/volume-2/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2012.html"
+  to = "/omphalina/volume-3/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2012"
+  to = "/omphalina/volume-3/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2013.html"
+  to = "/omphalina/volume-4/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2013"
+  to = "/omphalina/volume-4/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2014.html"
+  to = "/omphalina/volume-5/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2014"
+  to = "/omphalina/volume-5/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2015.html"
+  to = "/omphalina/volume-6/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2015"
+  to = "/omphalina/volume-6/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2016.html"
+  to = "/omphalina/volume-7/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2016"
+  to = "/omphalina/volume-7/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2017.html"
+  to = "/omphalina/volume-8/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2017"
+  to = "/omphalina/volume-8/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2018.html"
+  to = "/omphalina/volume-9/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2018"
+  to = "/omphalina/volume-9/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2019.html"
+  to = "/omphalina/volume-10/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2019"
+  to = "/omphalina/volume-10/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2020.html"
+  to = "/omphalina/volume-11/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2020"
+  to = "/omphalina/volume-11/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2021.html"
+  to = "/omphalina/volume-12/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2021"
+  to = "/omphalina/volume-12/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2022.html"
+  to = "/omphalina/volume-13/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2022"
+  to = "/omphalina/volume-13/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2023.html"
+  to = "/omphalina/volume-14/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2023"
+  to = "/omphalina/volume-14/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2024.html"
+  to = "/omphalina/volume-15/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2024"
+  to = "/omphalina/volume-15/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2025.html"
+  to = "/omphalina/volume-16/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2025"
+  to = "/omphalina/volume-16/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2026.html"
+  to = "/omphalina/volume-17/"
+  status = 301
+
+[[redirects]]
+  from = "/omphalina_2026"
+  to = "/omphalina/volume-17/"
+  status = 301
+
+# Issue PDFs moved from /omphaline/ to descriptive names under their volume.
+[[redirects]]
+  from = "/omphaline/O-17-1.pdf"
+  to = "/omphalina/volume-17/omphalina-volume-17-issue-1-september-2026.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-17-2.pdf"
+  to = "/omphalina/volume-17/omphalina-volume-17-issue-2-november-2026.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-16-1.pdf"
+  to = "/omphalina/volume-16/omphalina-volume-16-issue-1-october-2025.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-15-1.pdf"
+  to = "/omphalina/volume-15/omphalina-volume-15-issue-1-may-2024.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-15-2.pdf"
+  to = "/omphalina/volume-15/omphalina-volume-15-issue-2-september-2024.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-14-1.pdf"
+  to = "/omphalina/volume-14/omphalina-volume-14-issue-1-january-2023.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-14-2.pdf"
+  to = "/omphalina/volume-14/omphalina-volume-14-issue-2-september-2023.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-14-3.pdf"
+  to = "/omphalina/volume-14/omphalina-volume-14-issue-3-october-2023.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-13-1.pdf"
+  to = "/omphalina/volume-13/omphalina-volume-13-issue-1-april-2022.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina_XIII_No2_2022-Sept%20(2).pdf"
+  to = "/omphalina/volume-13/omphalina-volume-13-issue-2-september-2022.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina%20XII-1.pdf"
+  to = "/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina%20XII-2.pdf"
+  to = "/omphalina/volume-12/omphalina-volume-12-issue-2-march-2021.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina_XII-3.pdf"
+  to = "/omphalina/volume-12/omphalina-volume-12-issue-3-july-2021.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina-XI-1.pdf"
+  to = "/omphalina/volume-11/omphalina-volume-11-issue-1-february-2020.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina_XI-2.pdf"
+  to = "/omphalina/volume-11/omphalina-volume-11-issue-2-may-2020.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina_XI-3.pdf"
+  to = "/omphalina/volume-11/omphalina-volume-11-issue-3-july-2020.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina_XI-4.pdf"
+  to = "/omphalina/volume-11/omphalina-volume-11-issue-4-october-2020.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina-X-1.pdf"
+  to = "/omphalina/volume-10/omphalina-volume-10-issue-1-may-2019.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina-X-2.pdf"
+  to = "/omphalina/volume-10/omphalina-volume-10-issue-2-august-2019.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina-X-3.pdf"
+  to = "/omphalina/volume-10/omphalina-volume-10-issue-3-september-2019.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina-X-4.pdf"
+  to = "/omphalina/volume-10/omphalina-volume-10-issue-4-november-2019.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-1.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-1-january-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-2.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-2-march-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-3.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-3-april-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-4.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-4-april-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-5.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-5-june-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-6.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-6-july-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-7.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-7-september-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IX-8.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-8-november-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/Omphalina%20IX%209.pdf"
+  to = "/omphalina/volume-9/omphalina-volume-9-issue-9-december-2018.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-1.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-1-february-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-2.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-2-march-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-3.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-3-may-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-4.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-4-june-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-5.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-5-august-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-6.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-6-september-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VIII-7.pdf"
+  to = "/omphalina/volume-8/omphalina-volume-8-issue-7-december-2017.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-1.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-1-january-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-2.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-2-february-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-3.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-3-april-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-4.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-4-june-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-5.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-5-july-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-6.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-6-august-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VII-7.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-7-october-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VlI-8.pdf"
+  to = "/omphalina/volume-7/omphalina-volume-7-issue-8-december-2016.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-1.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-1-february-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-2.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-2-march-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-3.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-3-april-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-4.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-4-june-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-5.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-5-august-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-VI-6.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-6-october-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-Vl-7.pdf"
+  to = "/omphalina/volume-6/omphalina-volume-6-issue-7-december-2015.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-1.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-1-january-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-2.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-2-february-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-3.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-3-march-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-4.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-4-april-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-5.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-5-may-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-6.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-6-june-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-7.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-7-july-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-8.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-8-august-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-9.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-9-october-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-10.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-10-november-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-V-11.pdf"
+  to = "/omphalina/volume-5/omphalina-volume-5-issue-11-december-2014.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-1.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-1-january-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-2.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-2-march-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-3.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-3-april-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-4.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-4-may-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-5.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-5-june-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-6.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-6-july-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-7.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-7-august-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-8.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-8-september-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-9.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-9-october-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-10.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-10-november-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-IV-11.pdf"
+  to = "/omphalina/volume-4/omphalina-volume-4-issue-11-december-2013.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-1.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-1-january-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-2.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-2-february-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-3.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-3-march-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-4.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-4-april-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-5.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-5-may-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-6.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-6-june-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-7.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-7-july-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-8.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-8-august-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-9.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-9-september-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-10.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-10-october-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-11.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-11-november-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-III-12.pdf"
+  to = "/omphalina/volume-3/omphalina-volume-3-issue-12-december-2012.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-1.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-1-january-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-2.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-2-february-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-3.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-3-april-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-4.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-4-may-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-5.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-5-june-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-6.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-6-july-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-7.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-7-august-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-8.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-8-october-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-II-9.pdf"
+  to = "/omphalina/volume-2/omphalina-volume-2-issue-9-december-2011.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-1.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-1-july-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-2.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-2-august-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-3.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-3-september-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-4.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-4-september-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-5.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-5-october-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-6.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-6-november-2010.pdf"
+  status = 301
+
+[[redirects]]
+  from = "/omphaline/O-I-7.pdf"
+  to = "/omphalina/volume-1/omphalina-volume-1-issue-7-december-2010.pdf"
+  status = 301
+
+# The uncorrected copy of 12.1 is gone; its address serves the corrected issue.
+[[redirects]]
+  from = "/omphaline/Foray%20Report%202019%20and%20eForay%202020.pdf"
+  to = "/omphalina/volume-12/omphalina-volume-12-issue-1-february-2021.pdf"
+  status = 301

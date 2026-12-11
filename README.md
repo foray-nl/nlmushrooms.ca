@@ -17,18 +17,21 @@ ruby -run -e httpd . -p 8000
 
 Then open <http://localhost:8000/> in a browser.
 
-## Sitemap Generation
-Regenerate `sitemap.xml` after making changes to the site:
-
-```bash
-ruby sitemap.rb
-```
-
-## Running Tests
-Install dependencies and run the RSpec suite:
+## Building
+Netlify runs `scripts/build.sh` on every push and deploy preview. It fills the shared layout regions and writes
+`sitemap.xml`, so there is no need to build before committing. Copies of the generated output in the repository may
+be out of date. To preview or test locally:
 
 ```bash
 bundle install
+bundle exec bash scripts/build.sh
+```
+
+## Running Tests
+Build first, then run the RSpec suite (CI does the same):
+
+```bash
+bundle exec bash scripts/build.sh
 bundle exec rspec
 ```
 
@@ -47,15 +50,15 @@ Output lives in `tmp/` (gitignored). Google Analytics and web fonts are blocked 
 `manifests/missing-files.yml` lists files that pages reference but the repository does not contain (to be located and uploaded, or decided on link by link). `spec/missing_files_spec.rb` fails when a page references a missing path that is not listed, or when an entry's status is out of date. `ruby scripts/missing_files_report.rb` prints what still needs to be located. PDFs go in through Git LFS.
 
 ## Contributing
-1. Fork the repository and create a feature branch.
-2. Make your changes and update `sitemap.xml` using `ruby sitemap.rb`.
-3. Run `bundle exec rspec` to ensure tests pass.
-4. Submit a pull request describing your changes.
+1. Create a feature branch.
+2. Make your changes. Edit `layout/` sources, never the inside of a marked region.
+3. Build and run the tests (see above).
+4. Open a pull request and check its Netlify deploy preview.
 
 ## Deployment
-1. Regenerate the sitemap and run the tests.
-2. Commit and push to the `main` branch.
-3. Copy the repository contents to the production web server (e.g., with `rsync` or `scp`).
+Netlify builds and publishes every push to `main`. CI does not block publishing, so merge only when it is green.
+A failed build leaves the previous deploy live. To roll back, publish an earlier deploy in Netlify (Deploys,
+"Publish deploy") or revert the commit.
 
 ## Shared layout (header, nav, footer)
 
@@ -68,9 +71,8 @@ region in marker comments:
 ```
 
 `ruby scripts/apply_layout.rb` fills every marked region from the partial (the nav link for the page itself gets
-`class="active"`). `ruby scripts/apply_layout.rb --check` exits 1 if any page is out of date; `bundle exec rspec`
-runs the same check, so CI fails on drift. Edit the partial, never the marked region in a page. Pages stay plain
-static HTML, so Netlify serves them unchanged. Currently `foray_2025.html` and `foray_2026.html` use it; the legacy
+`class="active"`). Netlify runs it at build time (see Building). Edit the partial, never the marked region in a
+page. The output is plain static HTML. Currently `foray_2025.html` and `foray_2026.html` use it; the legacy
 pages adopt it as they are converted.
 
 ### Nav and Bootstrap
@@ -90,7 +92,7 @@ scrolls sideways at 430, 992, 1200 and 1440 px.
 Accounts live in `layout/socials.yml`; `apply_layout.rb` renders them as tooltipped icon links in the header (`{{social-links}}` in the header partial) and as an icon-plus-text list wherever a page has a `<!-- layout:social -->` region (Contacts). Icons are the Font Awesome Free brand glyphs, subset to the three in use (`assets/vendor/fontawesome/`, same `fa-brands fa-<name>` classes as Community Engine). To add a platform: add the glyph to the subset (`pyftsubset fa-brands-400.woff2 --unicodes=U+f09a,U+f16d,U+f16e,<new> --flavor=woff2 --output-file=assets/vendor/fontawesome/fa-brands-subset.woff2`), add its class to `fontawesome-social.css`, then add the account. Tooltips are Bootstrap's, started by `assets/scripts/site.js`; each link also has an `aria-label` ("Platform: handle (opens in a new tab)").
 
 ### Cache busting
-`apply_layout.rb` appends `?v=<first 10 hex of the file's SHA-256>` to the local stylesheet and script URLs in the shared head, so a changed file is a new URL. `netlify.toml` caches those paths for a year (`immutable`), revalidates HTML on every load, and sets `no-cache` on unversioned static files. Run `ruby scripts/apply_layout.rb` after editing any CSS or JS; the layout spec fails if a reference is stale. Netlify also sends an ETag on every response.
+`apply_layout.rb` appends `?v=<first 10 hex of the file's SHA-256>` to the local stylesheet and script URLs in the shared head, so a changed file is a new URL. `netlify.toml` caches those paths for a year (`immutable`), revalidates HTML on every load, and sets `no-cache` on unversioned static files. The build refreshes these digests after any CSS or JS edit. Netlify also sends an ETag on every response.
 
 ### Before/after tables in PR bodies
 
@@ -100,6 +102,27 @@ Every PR that changes how a page looks shows the page before and after, desktop 
 `ruby scripts/pr_screenshots.rb table --name <pr-name> --sha <commit>` prints the markdown table with URLs pinned
 to that commit, so the images survive branch deletion. A `--before` directory already under `docs/screenshots/`
 (for example the committed baseline) is referenced in place.
+
+## Omphalina issues
+
+`layout/omphalina.yml` lists every issue. Each issue's editor, contents list, page count and PDF size are in
+`layout/omphalina-details.yml`; edit that file to correct them. The build makes everything else from those two files
+(`scripts/omphalina_pages.rb`): a page per volume (`/omphalina/volume-17/`) and per issue
+(`/omphalina/volume-17/issue-1.html`), the Current Issue page, the menu, and the sitemap. Do not edit generated pages.
+
+Issue PDFs live beside their volume as `omphalina/volume-N/omphalina-volume-N-issue-M-month-year.pdf`, with covers in
+`images/omphalina/covers/`. The old `/omphalina_YEAR.html` and `/omphaline/` addresses redirect from `netlify.toml`;
+keep those rules. If you rename a PDF, add a redirect from its old address.
+
+"Read online" on an issue page opens Mozilla's PDF.js viewer, vendored in `assets/vendor/pdfjs-*/` by
+`scripts/vendor_pdfjs.sh` (see the script to upgrade it). It loads only the pages being read.
+
+The "Omphalina sync" workflow checks Memorial University's archive on the 1st of each month. For a new issue it opens a
+pull request: check the issue page and cover in the Netlify preview, then merge to publish. A failed run opens a GitHub
+issue. Run it any time from the Actions tab, or locally with `ruby scripts/omphalina_sync.rb` (add `--apply` to download).
+
+GitHub switches off schedules in public repositories after 60 days without activity; if that happens, re-enable the
+workflow in the Actions tab.
 
 ## Past Forays directory
 
