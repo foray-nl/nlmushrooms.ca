@@ -296,12 +296,20 @@ module ApplyLayout
     cards = vol['issues'].map do |i|
       w, h = png_size(i['thumb'])
       label = "Volume #{vol['volume']}, Issue #{i['issue']}"
-      %(  <li class="issue-card"><a href="#{pdf_href(i['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{i['thumb']}" alt="Cover of Omphalina #{label}" width="#{w}" height="#{h}" decoding="async"><span class="issue-label">#{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></span></a></li>\n)
+      %(  <li class="issue-card"><a href="#{pdf_href(i['pdf'])}" target="_blank" rel="noopener noreferrer"><img src="#{i['thumb']}" alt="Cover of Omphalina #{label}" width="#{w}" height="#{h}" decoding="async"><span class="issue-label">#{label}<span class="visually-hidden"> (PDF, opens in a new tab)</span></span>#{issue_date(i, '<span class="issue-date">', '</span>')}</a></li>\n)
     end
     %(<ul class="issue-grid">\n#{cards.join}</ul>\n)
   end
 
   # Volume list for the Omphalina overview: one media card per volume, newest first, first cover on the right.
+  # "April 2022" for an issue dated "2022-04"; nothing when the catalogue has no date.
+  def issue_date(issue, before, after)
+    return '' unless issue['date']
+
+    year, month = issue['date'].split('-').map(&:to_i)
+    "#{before}#{Date::MONTHNAMES[month]} #{year}#{after}"
+  end
+
   def volume_list
     cards = omphalina.map do |v|
       first = v['issues'].first
@@ -323,6 +331,7 @@ module ApplyLayout
     label = "Volume #{vol['volume']}, No. #{issue['issue']}"
     [
       %(<h1>Current Issue of Omphalina (#{label})</h1>\n),
+      issue_date(issue, '<p class="issue-date">Published ', "</p>\n"),
       %(<div class="current-issue">\n  <div>\n),
       %(    <p>The image to the right shows the cover of the current issue of Omphalina, the newsletter of Foray Newfoundland and Labrador. Click on the image to download a PDF file in a separate window.</p>\n),
       %(    <p>Omphalina is available in Adobe PDF format and can be downloaded, displayed on all Apple, Windows and Android smartphones, tablets, laptops and on desktop computers with Mac and Windows operating systems. Each issue can also be printed in full colour via wireless or direct device to printer connections, although that might be a little taxing on multiple ink cartridges.</p>\n),
