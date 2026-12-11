@@ -83,6 +83,8 @@ module ApplyLayout
   def article_item(person, row)
     others = omphalina_details.dig(row['issue'], 'contents').to_a.filter_map { |c| OmphalinaContributors.byline(c) }
                               .find { |title, _| title == row['title'] }.to_a.fetch(1, [])
+    @assignments ||= OmphalinaContributors.assignments
+    others = others.map { |name| @assignments.fetch([name, row['issue']], name) }
     links = others.filter_map do |name|
       other = contributor_for_name(name)
       next if other == person

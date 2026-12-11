@@ -110,6 +110,8 @@ drew or edited what, with the page where it can be found. `scripts/build.sh` tur
 pages (`scripts/omphalina_contributor_pages.rb`), so after editing the people file you only need to build.
 
 * `layout/contributors.yml`: the people. Edit it freely; the script only adds people it has not seen.
+* `layout/contributor-names.yml`: who a name such as "Voitk" means in particular issues. Edit it by hand, then run
+  the script. A spelling that always means the same person goes in that person's `aliases` instead.
 * `layout/contributor-credits.yml`: one row per contribution. Generated.
 * `manifests/contributors-review.md`: names that need a person to decide. Generated, not served by the site.
 

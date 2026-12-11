@@ -121,7 +121,7 @@
   - { name: "Roger Smith", role: "photograph", page: 7 }
   - { name: "Roger Smith", role: "photograph", page: 8 }
   - { name: "Roger Smith", role: "photograph", page: 10 }
-  - { name: "A. Voitk", role: "photograph", page: 14 }
+  - { name: "Andrus Voitk", role: "photograph", page: 14 }
   - { name: "M. Burzynski", role: "photograph", page: 14 }
   - { role: "unread", page: 22, note: "Photo: DarrenJacobs" }
 "2-9":
@@ -154,7 +154,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Evolution : survival of the fittest" }
   - { name: "Andrus Voitk", role: "author", title: "Nicholas Evans", page: 18 }
   - { name: "Andrus Voitk", role: "author", title: "Cortinarius rubellus, orellanine syndrome", page: 19 }
-  - { name: "Andrus", role: "author", title: "Phyllotopsis nidulans", page: 21 }
+  - { name: "Andrus Voitk", role: "author", title: "Phyllotopsis nidulans", page: 21 }
   - { name: "Maria Voitk", role: "author", title: "Phyllotopsis nidulans", page: 21 }
   - { name: "Jim Cornish", role: "author", title: "Collybia tuberose" }
   - { name: "Vello Liiv", role: "photograph", page: 20 }
@@ -177,9 +177,9 @@
   - { name: "Walt Sturgeon", role: "author", title: "Cerrena unicolor", page: 4 }
   - { name: "Henry Mann", role: "author", title: "Unbroken chain II" }
   - { name: "Leif Ryvarden", role: "author", title: "Fomitopsis ochracea", page: 4 }
-  - { name: "Andrus", role: "author", title: "Guttation revisited" }
+  - { name: "Andrus Voitk", role: "author", title: "Guttation revisited" }
   - { name: "Maria Voitk", role: "author", title: "Guttation revisited" }
-  - { name: "Ryvarden", role: "author", title: "Addendum to 2011 species list" }
+  - { name: "Leif Ryvarden", role: "author", title: "Addendum to 2011 species list" }
   - { name: "Viotk", role: "author", title: "Addendum to 2011 species list" }
   - { name: "David Boyle", role: "author", title: "Boyle's pearls : sex and oysters" }
   - { name: "Jim Cornish", role: "author", title: "Mushroom photography : autofocus" }
@@ -224,7 +224,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Connopus acervatus", page: 18 }
   - { name: "Michele Piercy-Normore", role: "author", title: "Interpreting a phylogenetic tree", page: 20 }
   - { name: "Maria Voitk", role: "author", title: "Morels 2012" }
-  - { name: "Andrus", role: "author", title: "Ramalina dilacerate" }
+  - { name: "Andrus Voitk", role: "author", title: "Ramalina dilacerate" }
   - { name: "Maria Voitk", role: "author", title: "Ramalina dilacerate" }
   - { name: "Vello Liiv", role: "photograph", page: 12 }
 "3-6":
@@ -234,8 +234,8 @@
   - { name: "Henry Mann", role: "author", title: "Taphrina robinsoniana and alders" }
   - { name: "Andrus Voitk", role: "author", title: "Megacollybia rodmanii", page: 14 }
   - { name: "Jim Cornish", role: "author", title: "Mushroom photography : composition", page: 16 }
-  - { name: "Manuel", role: "author", title: "The empty skillet : morue aux morilles" }
-  - { name: "Voitk", role: "author", title: "The empty skillet : morue aux morilles" }
+  - { name: "Urve Manuel", role: "author", title: "The empty skillet : morue aux morilles" }
+  - { name: "Andrus Voitk", role: "author", title: "The empty skillet : morue aux morilles" }
   - { name: "Roger Smith", role: "photograph", page: 15 }
   - { name: "Maria Voitk", role: "photograph", page: 20 }
   - { name: "Maria Voitk", role: "photograph", page: 21 }
@@ -374,7 +374,7 @@
   - { name: "Dave Malloch", role: "author", title: "Rhizomarasmius epidryas II" }
   - { name: "Jim Ginns", role: "author", title: "Rotter rotters II" }
   - { name: "Andrus Voitk", role: "author", title: "Rotter rotters III" }
-  - { name: "Muirhead", role: "author", title: "Mushroom site model" }
+  - { name: "April Muirhead", role: "author", title: "Mushroom site model" }
   - { name: "Brooks", role: "author", title: "Mushroom site model" }
   - { name: "Andrus Voitk", role: "author", title: "Morchella update" }
   - { name: "Österreichische Zeitschrift", role: "photograph", page: 8 }
@@ -434,14 +434,14 @@
   - { name: "Bob MacDonald", role: "photograph", page: 22 }
 "4-5":
   - { name: "Andrus Voitk", role: "editor" }
-  - { name: "Voitk", role: "author", title: "Peniophora in NL" }
-  - { name: "Hallenberg", role: "author", title: "Peniophora in NL" }
+  - { name: "Andrus Voitk", role: "author", title: "Peniophora in NL" }
+  - { name: "Nils Hallenberg", role: "author", title: "Peniophora in NL" }
   - { name: "Nils Hallenberg", role: "author", title: "NL Peniophora species" }
   - { name: "Nils Hallenberg", role: "author", title: "Peniophora cinerea and allies" }
   - { name: "Andrus Voitk", role: "author", title: "Update on Lactarius lignyotus", page: 14 }
   - { name: "Andrus Voitk", role: "author", title: "NL earth tongues" }
   - { name: "Andrus Voitk", role: "author", title: "Clavate Hypocrea", page: 22 }
-  - { name: "Andrus", role: "author", title: "Puccinia caricina", page: 24 }
+  - { name: "Andrus Voitk", role: "author", title: "Puccinia caricina", page: 24 }
   - { name: "Maria Voitk", role: "author", title: "Puccinia caricina", page: 24 }
   - { name: "Joe Brazil", role: "photograph", page: 4 }
   - { name: "Andrus Voitk", role: "photograph", page: 8 }
@@ -502,7 +502,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Collecting chaga in NL" }
   - { name: "Andrus Voitk", role: "author", title: "Makings of a good mushroom year" }
   - { name: "Darin Brooks", role: "author", title: "Where to find edibles" }
-  - { name: "Andrus", role: "author", title: "Testing the GIS", page: 24 }
+  - { name: "Andrus Voitk", role: "author", title: "Testing the GIS", page: 24 }
   - { name: "Maria Voitk", role: "author", title: "Testing the GIS", page: 24 }
   - { name: "Joe Brazil", role: "photograph", page: 13 }
   - { name: "Maria Voitk", role: "photograph", page: 14 }
@@ -548,8 +548,8 @@
   - { name: "Roger Smith", role: "photograph", page: 45 }
 "4-11":
   - { name: "Andrus Voitk", role: "editor" }
-  - { name: "Ahti", role: "author", title: "Reindeer lichens of NL" }
-  - { name: "McCarthy", role: "author", title: "Reindeer lichens of NL" }
+  - { name: "Teuvo Ahti", role: "author", title: "Reindeer lichens of NL" }
+  - { name: "John McCarthy", role: "author", title: "Reindeer lichens of NL" }
   - { name: "Andrus Voitk", role: "author", title: "Mitrula elegans" }
   - { name: "Andrus Voitk", role: "author", title: "3 orange cups" }
   - { name: "Robin McGrath", role: "author", title: "Empty skillet : chanterelle soup" }
@@ -574,8 +574,8 @@
 "5-1":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "D. Jean Lodge", role: "author", title: "The split of Hygrocybe" }
-  - { name: "Lodge", role: "author", title: "The birth and fate of names" }
-  - { name: "Voitk", role: "author", title: "The birth and fate of names" }
+  - { name: "Deborah J. Lodge", role: "author", title: "The birth and fate of names" }
+  - { name: "Andrus Voitk", role: "author", title: "The birth and fate of names" }
   - { name: "Andrus Voitk", role: "author", title: "Return of the Vikings", page: 15 }
   - { name: "Leif Ryvarden", role: "author", title: "Phellinus abietis", page: 17 }
   - { name: "Robin McGrath", role: "author", title: "Book review : Giant polypores and stoned reindeer" }
@@ -594,7 +594,7 @@
   - { name: "Andrus Voitk", role: "author", title: "Morchella new species Mel-36" }
   - { name: "Henry Mann", role: "author", title: "Morchells importuna" }
   - { name: "Phyllis Mann", role: "author", title: "Morchells importuna" }
-  - { name: "Beug", role: "author", title: "Morchella species Mel-19" }
+  - { name: "Michael Beug", role: "author", title: "Morchella species Mel-19" }
   - { name: "Andrus Voitk", role: "author", title: "Morchella species Mel-19" }
   - { name: "Maria Voitk", role: "author", title: "Morchella species Mel-19" }
   - { name: "Andrus Voitk", role: "author", title: "Weather and morel colour" }
@@ -606,8 +606,8 @@
   - { name: "Maria Voitk", role: "photograph", page: 11 }
 "5-3":
   - { name: "Andrus Voitk", role: "editor" }
-  - { name: "Aime", role: "author", title: "Gomphidius in NL" }
-  - { name: "Voitk", role: "author", title: "Gomphidius in NL" }
+  - { name: "Cathie Aime", role: "author", title: "Gomphidius in NL" }
+  - { name: "Andrus Voitk", role: "author", title: "Gomphidius in NL" }
   - { name: "Andrus Voitk", role: "author", title: "3-way life of Gomphidius" }
   - { name: "Walt Endicott", role: "author", title: "Stack for free" }
   - { name: "Andrus Voitk", role: "author", title: "Rhytisma andromedae", page: 19 }
@@ -641,16 +641,16 @@
   - { name: "Michael Burzynski", role: "author", title: "Basic barrens of Gros Morne", page: 5 }
   - { name: "Petersen", role: "author", title: "Gymnopus eneficola spec. nov." }
   - { name: "Hughes", role: "author", title: "Gymnopus eneficola spec. nov." }
-  - { name: "Voitk", role: "author", title: "Gymnopus eneficola spec. nov." }
+  - { name: "Andrus Voitk", role: "author", title: "Gymnopus eneficola spec. nov." }
   - { name: "Hughes", role: "author", title: "Gymnopus dryophilus clades" }
   - { name: "Aldrovandi", role: "author", title: "Gymnopus dryophilus clades" }
   - { name: "Petersen", role: "author", title: "Gymnopus dryophilus clades" }
-  - { name: "Voitk", role: "author", title: "Gymnopus dryophilus clades" }
-  - { name: "Voitk", role: "author", title: "Dryophiles and dryophobes" }
+  - { name: "Andrus Voitk", role: "author", title: "Gymnopus dryophilus clades" }
+  - { name: "Andrus Voitk", role: "author", title: "Dryophiles and dryophobes" }
   - { name: "Hughes", role: "author", title: "Dryophiles and dryophobes" }
   - { name: "Aldrovandi", role: "author", title: "Dryophiles and dryophobes" }
   - { name: "Petersen", role: "author", title: "Gymnopus species in NL" }
-  - { name: "Voitk", role: "author", title: "Gymnopus species in NL" }
+  - { name: "Andrus Voitk", role: "author", title: "Gymnopus species in NL" }
   - { name: "Roger Smith", role: "photograph", page: 9 }
   - { name: "Maria Voitk", role: "photograph", page: 21 }
   - { name: "Roger Smith", role: "photograph", page: 26 }
@@ -658,19 +658,17 @@
 "5-6":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Michael Burzynski", role: "author", title: "The forests of Gros Morne", page: 5 }
-  - { name: "Gulden", role: "author", title: "Species of sect. Caligatum in NL" }
-  - { name: "Trudell", role: "author", title: "Species of sect. Caligatum in NL" }
+  - { name: "Gro Gulden", role: "author", title: "Species of sect. Caligatum in NL" }
+  - { name: "Steve Trudell", role: "author", title: "Species of sect. Caligatum in NL" }
   - { name: "Frøslev", role: "author", title: "Species of sect. Caligatum in NL" }
-  - { name: "Voitk", role: "author", title: "Species of sect. Caligatum in NL" }
+  - { name: "Andrus Voitk", role: "author", title: "Species of sect. Caligatum in NL" }
   - { name: "Andrus Voitk", role: "author", title: "Majority-rule taxonomy" }
-  - { name: "Trudell", role: "author", title: "New trichs for NL" }
-  - { name: "Gulden", role: "author", title: "New trichs for NL" }
   - { name: "Steve Trudell", role: "author", title: "New trichs for NL" }
   - { name: "Gro Gulden", role: "author", title: "New trichs for NL" }
   - { name: "M. Burzynski", role: "photograph", page: 11 }
   - { name: "Marsha Mello", role: "art", page: 18 }
   - { name: "Roger Smith", role: "photograph", page: 19 }
-  - { name: "A. Voitk", role: "photograph", page: 20 }
+  - { name: "Andrus Voitk", role: "photograph", page: 20 }
   - { name: "Roger Smith", role: "photograph", page: 21 }
   - { name: "Roger Smith", role: "photograph", page: 25 }
   - { role: "unread", page: 11, note: "from Japan (photo: Tomomatsu), B:" }
@@ -686,9 +684,9 @@
 "5-7":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Michael Burzynski", role: "author", title: "The granite highlands of Gros Morne" }
-  - { name: "Voitk", role: "author", title: "Arrhenia obscurata", page: 4 }
-  - { name: "Mann", role: "author", title: "Arrhenia obscurata", page: 4 }
-  - { name: "Lebeuf", role: "author", title: "Arrhenia obscurata", page: 4 }
+  - { name: "Andrus Voitk", role: "author", title: "Arrhenia obscurata", page: 4 }
+  - { name: "Henry Mann", role: "author", title: "Arrhenia obscurata", page: 4 }
+  - { name: "Renée Lebeuf", role: "author", title: "Arrhenia obscurata", page: 4 }
   - { name: "Andrus Voitk", role: "author", title: "Arrhenia griseopallida", page: 24 }
   - { name: "Maria Voitk", role: "author", title: "Arrhenia griseopallida", page: 24 }
   - { name: "Andrus Voitk", role: "author", title: "Arrhenia peltigerina", page: 25 }
@@ -705,8 +703,8 @@
   - { name: "Andrus Voitk", role: "author", title: "Cortinarius sanguineus", page: 16 }
   - { name: "Hayward", role: "author", title: "Alpova cinnamomea" }
   - { name: "Horton", role: "author", title: "Alpova cinnamomea" }
-  - { name: "Lebeuf", role: "author", title: "Alpova cinnamomea" }
-  - { name: "Voitk", role: "author", title: "Alpova cinnamomea" }
+  - { name: "Renée Lebeuf", role: "author", title: "Alpova cinnamomea" }
+  - { name: "Andrus Voitk", role: "author", title: "Alpova cinnamomea" }
   - { name: "Robin McGrath", role: "author", title: "Wild mushroom soup", page: 23 }
   - { name: "Robin McGrath", role: "author", title: "Patridges and chanterelles" }
   - { name: "Robin McGrath", role: "author", title: "Moroccan chicken with mushrooms" }
@@ -720,7 +718,7 @@
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Fredo Justo", role: "author", title: "Pluteus cervinus complex in NL" }
   - { name: "Andrus Voitk", role: "author", title: "Peziza ammophila", page: 14 }
-  - { name: "Wiersma", role: "author", title: "Collema furfuraceum", page: 15 }
+  - { name: "Yolanda Wiersma", role: "author", title: "Collema furfuraceum", page: 15 }
   - { name: "Piercey-Normore", role: "author", title: "Collema furfuraceum", page: 15 }
   - { name: "Andrus Voitk", role: "author", title: "Lepista nuda", page: 18 }
   - { name: "Maria Voitk", role: "author", title: "Lepista pizza" }
@@ -785,11 +783,11 @@
 "5-11":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Pleurocybella porrigens", page: 4 }
-  - { name: "Voitk", role: "author", title: "Cheimonophyllum candidissimum", page: 7 }
-  - { name: "Thorn", role: "author", title: "Cheimonophyllum candidissimum", page: 7 }
+  - { name: "Andrus Voitk", role: "author", title: "Cheimonophyllum candidissimum", page: 7 }
+  - { name: "Greg Thorn", role: "author", title: "Cheimonophyllum candidissimum", page: 7 }
   - { name: "Henry Mann", role: "author", title: "Plicatura", page: 9 }
-  - { name: "Voitk", role: "author", title: "Crepidotus", page: 8 }
-  - { name: "Thorn", role: "author", title: "Crepidotus", page: 8 }
+  - { name: "Andrus Voitk", role: "author", title: "Crepidotus", page: 8 }
+  - { name: "Greg Thorn", role: "author", title: "Crepidotus", page: 8 }
   - { name: "Daniel Abraham", role: "author", title: "Bishop's sketchbook - guest artist : Mushroom stamps from France" }
   - { name: "Sarah Graham", role: "author", title: "Schizophyllum commune", page: 17 }
   - { name: "Jim Cornish", role: "author", title: "Panellus stipticus", page: 4 }
@@ -804,10 +802,10 @@
 "6-1":
   - { name: "Andrus Voitk", role: "editor" }
   - { name: "Leho Tedersoo", role: "author", title: "Global distribution of fungi" }
-  - { name: "Sveshnikov", role: "author", title: "Sarcoma globosum in NL" }
-  - { name: "Mann", role: "author", title: "Sarcoma globosum in NL" }
-  - { name: "Tedersoo", role: "author", title: "Sarcoma globosum in NL" }
-  - { name: "Voitk", role: "author", title: "Sarcoma globosum in NL" }
+  - { name: "Dmitry Sveshnikov", role: "author", title: "Sarcoma globosum in NL" }
+  - { name: "Henry Mann", role: "author", title: "Sarcoma globosum in NL" }
+  - { name: "Leho Tedersoo", role: "author", title: "Sarcoma globosum in NL" }
+  - { name: "Andrus Voitk", role: "author", title: "Sarcoma globosum in NL" }
   - { name: "Joe Ammirati", role: "author", title: "Cortinarius boulderensis", page: 11 }
   - { name: "Kuulo Kalamees", role: "author", title: "Lactarius aurivolla" }
   - { name: "Andrus Voitk", role: "author", title: "Clavaria acuta", page: 10 }
@@ -824,9 +822,9 @@
   - { name: "Maria Voitk", role: "photograph", page: 19 }
 "6-2":
   - { name: "Andrus Voitk", role: "editor" }
-  - { name: "Voitk", role: "author", title: "Inonotus obliquus", page: 4 }
-  - { name: "Lebeuf", role: "author", title: "Inonotus obliquus", page: 4 }
-  - { name: "Ryvarden", role: "author", title: "Inonotus obliquus", page: 4 }
+  - { name: "Andrus Voitk", role: "author", title: "Inonotus obliquus", page: 4 }
+  - { name: "Renée Lebeuf", role: "author", title: "Inonotus obliquus", page: 4 }
+  - { name: "Leif Ryvarden", role: "author", title: "Inonotus obliquus", page: 4 }
   - { name: "Christiane Corbeil", role: "author", title: "Suillus sibiricus", page: 10 }
   - { name: "Robin McGrath", role: "author", title: "Char and chanterelles" }
   - { name: "Kare Liimatainen", role: "author", title: "Cortinarius caesioarmeniacus", page: 13 }
@@ -1175,7 +1173,6 @@
   - { name: "Andrus Voitk", role: "author", title: "Lichenomphalia oreades", page: 5 }
   - { name: "Maria Voitk", role: "author", title: "Lichenomphalia oreades", page: 5 }
   - { name: "Yolanda Wiersma", role: "author", title: "Lichens of Salmonier Nature Park", page: 20 }
-  - { name: "McMullin", role: "author", title: "Lichens of Salmonier Nature Park", page: 20 }
   - { name: "R. Troy McMullin", role: "author", title: "Lichens of Salmonier Nature Park", page: 20 }
   - { name: "Roger Smith", role: "photograph", page: 5 }
   - { name: "Renée Lebeuf", role: "photograph", page: 5 }
@@ -1188,7 +1185,7 @@
   - { name: "André Arsenault", role: "photograph", page: 14 }
   - { name: "André Arsenault", role: "photograph", page: 15 }
   - { name: "Carole Tipton", role: "photograph", page: 19 }
-  - { name: "A. Voitk", role: "photograph", page: 20 }
+  - { name: "Andrus Voitk", role: "photograph", page: 20 }
   - { name: "Helen Spencer", role: "photograph", page: 20 }
   - { name: "Helen Spencer", role: "photograph", page: 21 }
   - { name: "Jane Sasanow-White", role: "photograph", page: 22 }
@@ -1601,18 +1598,18 @@
   - { name: "Roger Smith", role: "photograph", page: 5 }
   - { name: "Roger Smith", role: "photograph", page: 7 }
   - { name: "Roger Smith", role: "photograph", page: 9 }
-  - { name: "R. Smith", role: "photograph", page: 14 }
-  - { name: "R. Smith", role: "photograph", page: 15 }
-  - { name: "R. Smith", role: "photograph", page: 16 }
+  - { name: "Roger Smith", role: "photograph", page: 14 }
+  - { name: "Roger Smith", role: "photograph", page: 15 }
+  - { name: "Roger Smith", role: "photograph", page: 16 }
   - { name: "H. Spencer", role: "photograph", page: 16 }
   - { name: "M. Burzynski", role: "photograph", page: 16 }
-  - { name: "R. Smith", role: "photograph", page: 17 }
+  - { name: "Roger Smith", role: "photograph", page: 17 }
   - { name: "H. Spencer", role: "photograph", page: 17 }
-  - { name: "R. Smith", role: "photograph", page: 18 }
+  - { name: "Roger Smith", role: "photograph", page: 18 }
   - { name: "H. Spencer", role: "photograph", page: 18 }
   - { name: "M. Burzynski", role: "photograph", page: 18 }
   - { name: "Roger Smith", role: "photograph", page: 21 }
-  - { name: "R. Smith", role: "photograph", page: 29 }
+  - { name: "Roger Smith", role: "photograph", page: 29 }
   - { name: "Megan Dicks", role: "photograph", page: 34 }
   - { name: "Roger Smith", role: "photograph", page: 34 }
   - { name: "Roger Smith", role: "photograph", page: 36 }
@@ -1623,7 +1620,7 @@
   - { name: "Jan Thornhill", role: "author", title: "Creepy, eerie, macabre fungi for Halloween", page: 6 }
   - { name: "Barry Hicks", role: "author", title: "Observations of zombie fungi in NL" }
   - { name: "Sara Jenkins", role: "author", title: "Observations of zombie fungi in NL" }
-  - { name: "Andrus", role: "author", title: "Siphonaptera in Humber Village" }
+  - { name: "Andrus Voitk", role: "author", title: "Siphonaptera in Humber Village" }
   - { name: "Maria Voitk", role: "author", title: "Siphonaptera in Humber Village" }
   - { name: "Jan Thornhill", role: "author", title: "A moss-loving slime mould: Lignydium muscorum", page: 20 }
   - { name: "Jan Thornhill", role: "author", title: "The Empty Skillet: button mushroom skulls" }
@@ -1636,12 +1633,12 @@
   - { name: "Andrus Voitk", role: "author", title: "In memoriam: Lorelei Norvell" }
   - { name: "Jan Thornhill", role: "photograph", page: 6, blanket: true }
   - { name: "B. Hicks", role: "photograph", page: 13 }
-  - { name: "A. Voitk", role: "photograph", page: 16 }
+  - { name: "Andrus Voitk", role: "photograph", page: 16 }
   - { name: "J. Brazil", role: "photograph", page: 18 }
-  - { name: "A. Voitk", role: "photograph", page: 19 }
+  - { name: "Andrus Voitk", role: "photograph", page: 19 }
   - { name: "Tim Pottle", role: "art", page: 26 }
   - { name: "E. Andrews", role: "photograph", page: 36 }
-  - { name: "R. Smith", role: "photograph", page: 36 }
+  - { name: "Roger Smith", role: "photograph", page: 36 }
   - { name: "M. Burzynski", role: "photograph", page: 36 }
   - { name: "U. Voitk", role: "photograph", page: 36 }
   - { role: "unread", page: 8, note: "Images: (top) Xylaria polymorpha aka Dead Man’s Fingers (Photo: https://commons.wikimedia.org/wiki/File:Xilaria_polymorpha,mrtvacki_" }
@@ -1675,14 +1672,14 @@
   - { name: "Joan Dohey", role: "photograph", page: 3 }
   - { name: "Roger Smith", role: "photograph", page: 4 }
   - { name: "Roger Smith", role: "photograph", page: 9 }
-  - { name: "R. Smith", role: "photograph", page: 15 }
-  - { name: "R. Smith", role: "photograph", page: 16 }
+  - { name: "Roger Smith", role: "photograph", page: 15 }
+  - { name: "Roger Smith", role: "photograph", page: 16 }
   - { name: "M. Burzyski", role: "photograph", page: 16 }
   - { name: "S. Jenkins", role: "photograph", page: 17 }
-  - { name: "R. Smith", role: "photograph", page: 17 }
+  - { name: "Roger Smith", role: "photograph", page: 17 }
   - { name: "M. Burzynski", role: "photograph", page: 17 }
   - { name: "S. Jenkins", role: "photograph", page: 18 }
-  - { name: "R. Smith", role: "photograph", page: 18 }
+  - { name: "Roger Smith", role: "photograph", page: 18 }
   - { name: "R. Henniffent", role: "photograph", page: 24 }
   - { name: "J. Montevecchi", role: "photograph", page: 24 }
   - { name: "S. Jenkins", role: "photograph", page: 24 }
@@ -1707,7 +1704,7 @@
   - { name: "Sara E. Jenkins", role: "editor" }
   - { name: "Andrus Voitk", role: "author", title: "Red-pored boletes with a blueing reaction: TOXIC", page: 5 }
   - { name: "Jim Cornish", role: "author", title: "My favourite mushroom: bird's nest fungi", page: 8 }
-  - { name: "Andrus", role: "author", title: "A walk in an aspen copse", page: 18 }
+  - { name: "Andrus Voitk", role: "author", title: "A walk in an aspen copse", page: 18 }
   - { name: "Maria Voitk", role: "author", title: "A walk in an aspen copse", page: 18 }
   - { name: "Yolanda Wiersma", role: "author", title: "The Professor's Bookshelf: review of Entangled Life" }
   - { name: "Helen Spencer", role: "author", title: "The Empty Skillet: mushroom loaf" }
@@ -1778,12 +1775,12 @@
   - { name: "Kendra Driscoll", role: "author", title: "Foray 2025 lichens and allied fungi" }
   - { name: "John McCarthy", role: "author", title: "Foray 2025 lichens and allied fungi" }
   - { name: "M. Burzynski", role: "photograph", page: 6 }
-  - { name: "R. Smith", role: "photograph", page: 6 }
+  - { name: "Roger Smith", role: "photograph", page: 6 }
   - { name: "Michael Burzynski", role: "photograph", page: 8 }
   - { name: "J. Thornhill", role: "photograph", page: 11 }
   - { name: "M. Burzynski", role: "photograph", page: 17 }
-  - { name: "R. Smith", role: "photograph", page: 17 }
-  - { name: "J. McCarthy", role: "photograph", page: 17 }
+  - { name: "Roger Smith", role: "photograph", page: 17 }
+  - { name: "John McCarthy", role: "photograph", page: 17 }
   - { name: "M. Burzynski", role: "photograph", page: 18 }
   - { name: "J. Thornhill", role: "photograph", page: 18 }
   - { name: "Meghan McCarthy", role: "photograph", page: 23 }
@@ -1793,16 +1790,16 @@
   - { name: "B. Evans", role: "photograph", page: 31 }
   - { name: "A. Arsenault", role: "photograph", page: 32 }
   - { name: "K. Driscoll", role: "photograph", page: 32 }
-  - { name: "J. McCarthy", role: "photograph", page: 32 }
+  - { name: "John McCarthy", role: "photograph", page: 32 }
   - { name: "M. Burzynski", role: "photograph", page: 32 }
   - { name: "H. Spencer", role: "photograph", page: 33 }
   - { name: "M. Burzynski", role: "photograph", page: 33 }
   - { name: "Roger Smith", role: "photograph", page: 33 }
   - { name: "M. Burzynski", role: "photograph", page: 35 }
   - { name: "G. Thorn", role: "photograph", page: 35 }
-  - { name: "R. Smith", role: "photograph", page: 35 }
+  - { name: "Roger Smith", role: "photograph", page: 35 }
   - { name: "M. Burzynski", role: "photograph", page: 44 }
-  - { name: "R. Smith", role: "photograph", page: 46 }
+  - { name: "Roger Smith", role: "photograph", page: 46 }
   - { name: "Kendra Driscoll", role: "photograph", page: 48 }
   - { name: "André Arsenault", role: "photograph", page: 48 }
   - { name: "John McCarthy", role: "photograph", page: 49 }

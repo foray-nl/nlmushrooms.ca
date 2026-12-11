@@ -24,6 +24,13 @@ RSpec.describe OmphalinaContributors do
     expect(described_class.captions("Photo: DarrenJacobs\nGreg Thorn")).to eq([])
   end
 
+  it 'settles a partial name only for the issues listed for it' do
+    rows = [{ 'name' => 'Voitk', 'role' => 'author', 'title' => 'A' }, { 'name' => 'Andrus Voitk', 'role' => 'author', 'title' => 'A' }]
+    table = { ['Voitk', '1-1'] => 'Andrus Voitk' }
+    expect(described_class.assign(rows, '1-1', table).map { |r| r['name'] }).to eq(['Andrus Voitk'])
+    expect(described_class.assign(rows, '1-2', table)).to eq(rows)
+  end
+
   it 'does not take organisations for people' do
     expect(described_class.captions('Photo: Parks and Natural Areas Division')).to eq([])
   end

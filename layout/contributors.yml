@@ -6,12 +6,12 @@
   slug: daniel-abraham
   aliases: []
   listed: true
-- name: "Ted Ahti"
-  slug: ted-ahti
-  aliases: []
-  listed: true
 - name: "Teuvo Ahti"
   slug: teuvo-ahti
+  aliases: ["Ted Ahti"]
+  listed: true
+- name: "Cathie Aime"
+  slug: cathie-aime
   aliases: []
   listed: true
 - name: "Yuri Amatnieks"
@@ -26,13 +26,9 @@
   slug: e-andrews
   aliases: []
   listed: true
-- name: "A. Arsenault"
-  slug: a-arsenault
-  aliases: []
-  listed: true
 - name: "André Arsenault"
   slug: andre-arsenault
-  aliases: []
+  aliases: ["A. Arsenault"]
   listed: true
 - name: "Kaari Autry"
   slug: kaari-autry
@@ -46,13 +42,9 @@
   slug: alicia-banwell
   aliases: []
   listed: true
-- name: "Tim Baroni"
-  slug: tim-baroni
-  aliases: []
-  listed: true
 - name: "Timothy J. Baroni"
   slug: timothy-baroni
-  aliases: []
+  aliases: ["Tim Baroni"]
   listed: true
 - name: "George Barron"
   slug: george-barron
@@ -110,13 +102,9 @@
   slug: becky-bravi
   aliases: []
   listed: true
-- name: "J. Brazil"
-  slug: j-brazil
-  aliases: []
-  listed: true
 - name: "Joe Brazil"
   slug: joe-brazil
-  aliases: []
+  aliases: ["J. Brazil"]
   listed: true
 - name: "Darin Brooks"
   slug: darin-brooks
@@ -142,29 +130,17 @@
   slug: janet-burkhart
   aliases: []
   listed: true
-- name: "Michael Burzyki"
-  slug: michael-burzyki
-  aliases: []
-  listed: true
-- name: "M. Burzynski"
-  slug: m-burzynski
-  aliases: []
-  listed: true
 - name: "Michael Burzynski"
   slug: michael-burzynski
-  aliases: []
+  aliases: ["M. Burzynski","M. Burzyski","Michael Burzyki"]
   listed: true
 - name: "Susan Burzynski"
   slug: susan-burzynski
   aliases: []
   listed: true
-- name: "M. Burzyski"
-  slug: m-burzyski
-  aliases: []
-  listed: true
-- name: "Leanne Butters"
-  slug: leanne-butters
-  aliases: []
+- name: "Leanna Butters"
+  slug: leanna-butters
+  aliases: ["Leanne Butters"]
   listed: true
 - name: "Renato Cainelli"
   slug: renato-cainelli
@@ -174,13 +150,9 @@
   slug: brenda-callan
   aliases: []
   listed: true
-- name: "A. Češka"
-  slug: a-ceska
-  aliases: []
-  listed: true
 - name: "Adolf Ceska"
   slug: adolf-ceska
-  aliases: ["Adolf Češka"]
+  aliases: ["A. Češka","Adolf Češka"]
   listed: true
 - name: "Christiane Corbeil"
   slug: christiane-corbeil
@@ -198,9 +170,9 @@
   slug: gilles-corriol
   aliases: []
   listed: true
-- name: "H. Van T. Cotter"
-  slug: h-van-cotter
-  aliases: []
+- name: "Henry Van Tuyl Cotter"
+  slug: henry-van-tuyl-cotter
+  aliases: ["H. Van T. Cotter"]
   listed: true
 - name: "Eric Danell"
   slug: eric-danell
@@ -210,21 +182,17 @@
   slug: shawn-dawson
   aliases: []
   listed: true
-- name: "C. Deduke"
-  slug: c-deduke
-  aliases: []
-  listed: true
 - name: "Chris Deduke"
   slug: chris-deduke
-  aliases: []
+  aliases: ["C. Deduke"]
   listed: true
 - name: "Amelia Dicks"
   slug: amelia-dicks
   aliases: []
   listed: true
-- name: "Megan Dicks"
-  slug: megan-dicks
-  aliases: []
+- name: "Meaghan Dicks"
+  slug: meaghan-dicks
+  aliases: ["Megan Dicks"]
   listed: true
 - name: "Jennifer Doering"
   slug: jennifer-doering
@@ -242,13 +210,9 @@
   slug: rachelle-dove
   aliases: []
   listed: true
-- name: "K. Driscoll"
-  slug: k-driscoll
-  aliases: []
-  listed: true
 - name: "Kendra Driscoll"
   slug: kendra-driscoll
-  aliases: []
+  aliases: ["K. Driscoll"]
   listed: true
 - name: "Ursula Eberhardt"
   slug: ursula-eberhardt
@@ -266,13 +230,9 @@
   slug: john-eriksson
   aliases: []
   listed: true
-- name: "B. Evans"
-  slug: b-evans
-  aliases: []
-  listed: true
 - name: "Brandon Evans"
   slug: brandon-evans
-  aliases: []
+  aliases: ["B. Evans"]
   listed: true
 - name: "Muskrat Falls"
   slug: muskrat-falls
@@ -358,13 +318,9 @@
   slug: bob-halfyard
   aliases: []
   listed: true
-- name: "N. Hallenberg"
-  slug: n-hallenberg
-  aliases: []
-  listed: true
 - name: "Nils Hallenberg"
   slug: nils-hallenberg
-  aliases: []
+  aliases: ["N. Hallenberg"]
   listed: true
 - name: "Roy Halling"
   slug: roy-halling
@@ -394,41 +350,25 @@
   slug: travis-heckford
   aliases: []
   listed: true
-- name: "Peter Van Heerden"
-  slug: peter-van-heerden
-  aliases: []
-  listed: true
 - name: "Pieter van Heerden"
   slug: pieter-van-heerden
-  aliases: []
-  listed: true
-- name: "Pieter van Heerdon"
-  slug: pieter-van-heerdon
-  aliases: []
+  aliases: ["Peter Van Heerden","Pieter van Heerdon"]
   listed: true
 - name: "Terry Henkel"
   slug: terry-henkel
   aliases: []
   listed: true
-- name: "R. Henniffent"
-  slug: r-henniffent
-  aliases: []
-  listed: true
 - name: "Riley Henniffent"
   slug: riley-henniffent
-  aliases: []
+  aliases: ["R. Henniffent"]
   listed: true
 - name: "Gene Herzberg"
   slug: gene-herzberg
   aliases: []
   listed: true
-- name: "B. Hicks"
-  slug: b-hicks
-  aliases: []
-  listed: true
 - name: "Barry Hicks"
   slug: barry-hicks
-  aliases: []
+  aliases: ["B. Hicks"]
   listed: true
 - name: "Sandra Genge Hodder"
   slug: sandra-genge-hodder
@@ -462,13 +402,9 @@
   slug: ole-jemsen
   aliases: []
   listed: true
-- name: "S. Jenkins"
-  slug: s-jenkins
-  aliases: []
-  listed: true
 - name: "Sara E. Jenkins"
   slug: sara-jenkins
-  aliases: ["Sara Jenkins"]
+  aliases: ["S. Jenkins","Sara Jenkins"]
   listed: true
 - name: "Isabella St. John"
   slug: isabella-st-john
@@ -574,13 +510,9 @@
   slug: carlos-pasiche-lisboa
   aliases: []
   listed: true
-- name: "D. Jean Lodge"
-  slug: d-jean-lodge
-  aliases: []
-  listed: true
 - name: "Deborah J. Lodge"
   slug: deborah-lodge
-  aliases: []
+  aliases: ["D. Jean Lodge"]
   listed: true
 - name: "TA Loeffler"
   slug: ta-loeffler
@@ -608,11 +540,7 @@
   listed: true
 - name: "Dave Malloch"
   slug: dave-malloch
-  aliases: []
-  listed: true
-- name: "David Malloch"
-  slug: david-malloch
-  aliases: []
+  aliases: ["David Malloch"]
   listed: true
 - name: "Henry Mann"
   slug: henry-mann
@@ -650,21 +578,13 @@
   slug: lem-mayo
   aliases: []
   listed: true
-- name: "J. McCarthy"
-  slug: j-mccarthy
-  aliases: []
-  listed: true
 - name: "John McCarthy"
   slug: john-mccarthy
   aliases: []
   listed: true
-- name: "Megan McCarthy"
-  slug: megan-mccarthy
-  aliases: []
-  listed: true
 - name: "Meghan McCarthy"
   slug: meghan-mccarthy
-  aliases: []
+  aliases: ["Megan McCarthy"]
   listed: true
 - name: "David McConkey"
   slug: david-mcconkey
@@ -684,11 +604,7 @@
   listed: true
 - name: "R. Troy McMullin"
   slug: r-troy-mcmullin
-  aliases: []
-  listed: true
-- name: "Troy McMullin"
-  slug: troy-mcmullin
-  aliases: []
+  aliases: ["Troy Mc Mullin","Troy McMullin"]
   listed: true
 - name: "Tim Melling"
   slug: tim-melling
@@ -718,13 +634,9 @@
   slug: bibiana-moncada
   aliases: []
   listed: true
-- name: "J. Montevecchi"
-  slug: j-montevecchi
-  aliases: []
-  listed: true
 - name: "Janet Montevecchi"
   slug: janet-montevecchi
-  aliases: []
+  aliases: ["J. Montevecchi"]
   listed: true
 - name: "Pierre-Arthur Moreau"
   slug: pierre-arthur-moreau
@@ -734,8 +646,8 @@
   slug: caroline-morgan
   aliases: []
   listed: true
-- name: "Troy Mc Mullin"
-  slug: troy-mc-mullin
+- name: "April Muirhead"
+  slug: april-muirhead
   aliases: []
   listed: true
 - name: "Faye Murrin"
@@ -760,27 +672,15 @@
   listed: true
 - name: "Machiel Noordeloos"
   slug: machiel-noordeloos
-  aliases: []
-  listed: true
-- name: "Machiel Noorldeloos"
-  slug: machiel-noorldeloos
-  aliases: []
+  aliases: ["Machiel Noorldeloos"]
   listed: true
 - name: "Michele D. Piercey-Normore"
   slug: michele-piercey-normore
-  aliases: ["Michele Piercey-Normore"]
-  listed: true
-- name: "Michele Piercy-Normore"
-  slug: michele-piercy-normore
-  aliases: []
-  listed: true
-- name: "Jarinde Nuytinck"
-  slug: jarinde-nuytinck
-  aliases: []
+  aliases: ["Michele Piercey-Normore","Michele Piercy-Normore"]
   listed: true
 - name: "Jorinde Nuytinck"
   slug: jorinde-nuytinck
-  aliases: []
+  aliases: ["Jarinde Nuytinck"]
   listed: true
 - name: "Esteri Ohenoja"
   slug: esteri-ohenoja
@@ -818,13 +718,9 @@
   slug: jens-petersen
   aliases: []
   listed: true
-- name: "Don Pfister"
-  slug: don-pfister
-  aliases: []
-  listed: true
 - name: "Donald Pfister"
   slug: donald-pfister
-  aliases: []
+  aliases: ["Don Pfister"]
   listed: true
 - name: "Doug Phelan"
   slug: doug-phelan
@@ -866,17 +762,9 @@
   slug: felicity-roberts
   aliases: []
   listed: true
-- name: "A. Ronikier"
-  slug: a-ronikier
-  aliases: []
-  listed: true
-- name: "Ania Ronikier"
-  slug: ania-ronikier
-  aliases: []
-  listed: true
 - name: "Anna Ronikier"
   slug: anna-ronikier
-  aliases: []
+  aliases: ["A. Ronikier","Ania Ronikier"]
   listed: true
 - name: "Marisa Rowsell"
   slug: marisa-rowsell
@@ -900,7 +788,7 @@
   listed: true
 - name: "Irja Saar"
   slug: irja-saar
-  aliases: []
+  aliases: ["Irja Soar"]
   listed: true
 - name: "Michael Samson"
   slug: michael-samson
@@ -912,11 +800,7 @@
   listed: true
 - name: "Trine Schioldan"
   slug: trine-schioldan
-  aliases: []
-  listed: true
-- name: "Trine Schiolden"
-  slug: trine-schiolden
-  aliases: []
+  aliases: ["Trine Schiolden"]
   listed: true
 - name: "Dominique Schott"
   slug: dominique-schott
@@ -950,16 +834,8 @@
   slug: mary-louise-smith
   aliases: []
   listed: true
-- name: "R. Smith"
-  slug: r-smith
-  aliases: []
-  listed: true
 - name: "Roger Smith"
   slug: roger-smith
-  aliases: []
-  listed: true
-- name: "Irja Soar"
-  slug: irja-soar
   aliases: []
   listed: true
 - name: "Vello Soots"
@@ -970,13 +846,9 @@
   slug: don-spencer
   aliases: []
   listed: true
-- name: "H. Spencer"
-  slug: h-spencer
-  aliases: []
-  listed: true
 - name: "Helen Spencer"
   slug: helen-spencer
-  aliases: []
+  aliases: ["H. Spencer"]
   listed: true
 - name: "Viachislav Spirin"
   slug: viachislav-spirin
@@ -1010,9 +882,9 @@
   slug: walt-sturgeon
   aliases: []
   listed: true
-- name: "D. Sveshnikov"
-  slug: d-sveshnikov
-  aliases: []
+- name: "Dmitry Sveshnikov"
+  slug: dmitry-sveshnikov
+  aliases: ["D. Sveshnikov"]
   listed: true
 - name: "Adrian Sweetapple"
   slug: adrian-sweetapple
@@ -1042,21 +914,13 @@
   slug: peter-thompson
   aliases: []
   listed: true
-- name: "G. Thorn"
-  slug: g-thorn
-  aliases: []
-  listed: true
 - name: "Greg Thorn"
   slug: greg-thorn
-  aliases: []
-  listed: true
-- name: "J. Thornhill"
-  slug: j-thornhill
-  aliases: []
+  aliases: ["G. Thorn"]
   listed: true
 - name: "Jan Thornhill"
   slug: jan-thornhill
-  aliases: []
+  aliases: ["J. Thornhill"]
   listed: true
 - name: "Geoff Thurlow"
   slug: geoff-thurlow
@@ -1094,10 +958,6 @@
   slug: cassia-vilneff
   aliases: []
   listed: true
-- name: "A. Voitk"
-  slug: a-voitk
-  aliases: []
-  listed: true
 - name: "Aare Voitk"
   slug: aare-voitk
   aliases: []
@@ -1112,11 +972,7 @@
   listed: true
 - name: "Tiina Voitk"
   slug: tiina-voitk
-  aliases: []
-  listed: true
-- name: "Triina Voitk"
-  slug: triina-voitk
-  aliases: []
+  aliases: ["Triina Voitk"]
   listed: true
 - name: "U. Voitk"
   slug: u-voitk

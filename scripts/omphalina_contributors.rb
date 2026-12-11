@@ -2,7 +2,8 @@
 # frozen_string_literal: true
 
 # Finds who contributed what to each Omphalina issue and keeps the list of people. Needs pdftotext (poppler-utils)
-# and the real PDFs (git lfs checkout), no network. It writes three files; scripts/build.sh builds the pages from the first two:
+# and the real PDFs (git lfs checkout), no network. It writes three files; scripts/build.sh builds the pages from the first two.
+# It reads layout/contributor-names.yml for names that mean different people in different issues.
 #
 #   layout/contributor-credits.yml   one row per contribution (regenerated; do not edit)
 #   layout/contributors.yml          the people (yours to edit: names, other spellings, listed: false)
@@ -18,6 +19,7 @@ module OmphalinaContributors
   PEOPLE = 'layout/contributors.yml'
   CREDITS = 'layout/contributor-credits.yml'
   REVIEW = 'manifests/contributors-review.md'
+  NAMES = 'layout/contributor-names.yml'
 
   # The longer alternative comes first, or "McCarthy" is cut to "Mc".
   WORD = /\p{Lu}(?:[\p{L}’'\-]*\p{Ll}|\p{Ll}+)/
@@ -139,6 +141,18 @@ module OmphalinaContributors
     out.scrub.split("\f")
   end
 
+  # { [printed name, issue] => full name }
+  def assignments
+    return {} unless File.exist?(File.join(ROOT, NAMES))
+
+    read(NAMES).flat_map { |a| a['issues'].map { |i| [[a['printed'], i], a['name']] } }.to_h
+  end
+
+  def assign(rows, issue, table)
+    rows.map { |r| r['name'] && table[[r['name'], issue]] ? r.merge('name' => table[[r['name'], issue]]) : r }
+        .uniq { |r| r['name'] ? [key(r['name']), r['role'], r['page'], r['title']] : r }
+  end
+
   # The most used spelling of each person, preferring full names with accents.
   def preferred(spellings)
     spellings.tally.max_by { |name, n| [full_name?(name) ? 1 : 0, n, name.count('^a-zA-Z '), -name.length] }.first
@@ -253,11 +267,13 @@ module OmphalinaContributors
     details = read('layout/omphalina-details.yml')
     pdfs = read('layout/omphalina.yml').flat_map { |v| v['issues'].map { |i| ["#{v['volume']}-#{i['issue']}", i['pdf']] } }.to_h
     earlier = File.exist?(File.join(ROOT, CREDITS)) ? read(CREDITS) : {}
+    table = assignments
     credits = pdfs.keys.sort_by { |k| k.split('-').map(&:to_i) }.to_h do |issue|
       here = downloaded?(pdfs[issue])
       raise "#{pdfs[issue]} is not downloaded: run git lfs checkout" unless here || earlier[issue]
 
-      [issue, issue_credits(details.fetch(issue, {}), (pages_of(pdfs[issue]) if here), earlier.fetch(issue, []))]
+      rows = issue_credits(details.fetch(issue, {}), (pages_of(pdfs[issue]) if here), earlier.fetch(issue, []))
+      [issue, assign(rows, issue, table)]
     end
     unread = credits.flat_map { |issue, list| list.filter_map { |r| [issue, r['page'], r['note']] if r['role'] == 'unread' } }
     named = credits.transform_values { |list| list.select { |r| r['name'] } }
