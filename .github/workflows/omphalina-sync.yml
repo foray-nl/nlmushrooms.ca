@@ -26,7 +26,7 @@ jobs:
       run:
         shell: bash # fails a step when any command in a pipe fails
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
       - name: Stop if the last update is still waiting for review
         id: waiting
