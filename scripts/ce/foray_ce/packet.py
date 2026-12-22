@@ -13,7 +13,9 @@ import subprocess
 import yaml
 
 from . import blocks as blocklib
+from . import generated as generatedlib
 from . import links as linklib
+from . import people as peoplelib
 from . import redirects as redirectlib
 from . import site as sitelib
 
@@ -122,7 +124,7 @@ def register_blob(blobs, item, owner):
 
 
 def build_uploads(site, uploads, gaps, blobs):
-    """Upload records for documents and spreadsheets. Images are never Uploads: they ride on Image blocks."""
+    """Upload records for documents, spreadsheets and list thumbnails. Other images ride on Image blocks."""
     recs = []
     owner = site.meta["organization"]["legal_name"]
     for item in uploads:
@@ -134,7 +136,7 @@ def build_uploads(site, uploads, gaps, blobs):
         recs.append(record(item["slug"], {"privacy": "public"}, {"en": {"name": item["title"]}},
                            files=[file_entry(item, "file")]))
         register_blob(blobs, item, owner)
-    big = [u for u in uploads if u["size"] > 10 * 1024 * 1024 and u["kind"] != "image"]
+    big = [u for u in uploads if u["size"] > 10 * 1024 * 1024 and u["kind"] not in ("image", "thumbnail")]
     gaps.add(3, "blob-licence-unknown", "Manifest has owner and license per file; the licence of the foray images "
              "and documents is not recorded in the repository (owner set to the organization)",
              sum(1 for u in uploads if u["status"] == "ok"))
@@ -223,7 +225,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
     published_at = source_commit(site.root)[1]
     owner = site.meta["organization"]["legal_name"]
     resolve = blocklib.resolver(uploads)
-    uploads_by_slug = {u["slug"]: u for u in uploads if u["status"] == "ok" and u["kind"] != "image"}
+    uploads_by_slug = {u["slug"]: u for u in uploads if u["status"] == "ok" and u["kind"] not in ("image", "thumbnail")}
     shared = {}
     for file, page in site.pages.items():
         parent = page.get("parent")
@@ -237,21 +239,29 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             gaps.add(2, "page-subnav-flags", "Horizontal section sub-nav and subnav_hidden have no model")
         gaps.add(2, "page-seo-title", "Page has no separate SEO title; the page title is used")
         # Nested pages carry their path as the slug (about/mission); the Page type has no parent reference.
-        attrs = {"slug": key, "privacy": "public", "published_at": published_at, "show_title": True,
+        attrs = {"slug": key, "privacy": "public", "published_at": published_at,
                  "meta_description": page["description"]}
-        pages.append(record(key, attrs, {"en": {"title": page.get("title") or page["name"]}},
-                            {"community": ref("community", COMMUNITY_KEY)}))
         with open(os.path.join(site.root, file), encoding="utf-8") as handle:
             body = extract_body(handle.read())
+        # A body with its own heading must not get a second one from the page title.
+        attrs["show_title"] = "<h1" not in (body or "")
+        pages.append(record(key, attrs, {"en": {"title": page.get("title") or page["name"]}},
+                            {"community": ref("community", COMMUNITY_KEY)}))
         if body is None:
             gaps.add(2, "page-without-main", f"{file} has no <main>")
             continue
+        if page.get("generated"):
+            if 'class="nav nav-tabs"' in body:
+                gaps.add(2, "page-tabs", "No tabs block; tab panels are stacked sections")
+            body = generatedlib.clean_body(body)
         if rewrite:
             body = rewrite(body, file)
         audit_body(body, file, gaps)
         position = 0
-        for index, part in enumerate(page_parts(body, file, resolve, uploads_by_slug, gaps)):
-            bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve)
+        parts = page_parts(body, file, resolve, uploads_by_slug, gaps)
+        for index, part in enumerate(parts):
+            bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve,
+                              keep_markup=page.get("generated", False))
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
@@ -259,11 +269,12 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
     return pages, blocks, page_blocks
 
 
-def emit_block(part, bkey, blocks, shared, blobs, owner, resolve):
+def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=False):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
     if kind == "html":
-        if RICH_TEXT_OK(part[1]):
+        # Generated lists depend on their classes and ids, which the rich text editor would drop.
+        if not keep_markup and RICH_TEXT_OK(part[1]):
             blocks.append(record(bkey, {"type": "BetterTogether::Content::RichText", "privacy": "public",
                                         "visible": True}, {"en": {"content": part[1]}}))
             return bkey
@@ -310,7 +321,7 @@ def build_navigation(site, gaps):
              record("platform-footer", {"visible": True}, {"en": {"name": "Footer"}})]
     items, position = [], {}
     for file, page in site.pages.items():
-        if file == site.home:
+        if file == site.home or page.get("generated"):
             continue
         parent = page.get("parent")
         if len(site.chain(file)) > 2:
@@ -361,6 +372,8 @@ def build_events(site, uploads_by_path, gaps, blobs):
             tr["description"] = where
         files = []
         art = (foray.get("art") or {}).get("file")
+        card = f"images/forays/{foray['year']}.jpg"
+        art = card if card in uploads_by_path else art
         up = uploads_by_path.get(art) if art else None
         if up:
             files.append(file_entry(up, "cover_image"))
@@ -430,6 +443,7 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
                  len(link_report.unresolved))
     areas, items = build_navigation(site, gaps)
     events = build_events(site, by_path, gaps, blobs)
+    persons, authorships = peoplelib.build(site, record, ref, gaps)
     community, contact, socials = build_misc(site, by_path, gaps, blobs)
     reds = redirectlib.records(redirectlib.build(site, uploads, prefix, upload_template))
     prefix_rules = [e for e in redirectlib.build(site, uploads, prefix, upload_template) if e["from"].endswith("/*")]
@@ -456,6 +470,9 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
              "records/navigation_areas.yml": ("navigation_area", areas),
              "records/navigation_items.yml": ("navigation_item", items), "records/events.yml": ("event", events),
              "records/redirects.yml": ("redirect", reds)}
+    if persons:
+        files["records/people.yml"] = ("person", persons)
+        files["records/authorships.yml"] = ("authorship", authorships)
     gaps.add(4, "cross-record-refs", "References use the type:key string form resolved packet-local; counted here",
              sum(len(r.get("refs", {})) for _t, recs in files.values() for r in recs))
     return files, blobs, gaps

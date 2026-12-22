@@ -39,7 +39,10 @@ def legacy_path(url):
 def make_rewriter(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD_TEMPLATE, report=None):
     pages = {"/" + f: redirectlib.target(prefix, site.path(f)) for f in site.pages}
     pages.update({"/" + f[: -len(".html")]: redirectlib.target(prefix, site.path(f)) for f in site.pages})
+    pages.update({"/" + f[: -len("/index.html")]: redirectlib.target(prefix, site.path(f))
+                  for f in site.pages if f.endswith("/index.html")})
     files = {"/" + u["path"]: upload_template.format(slug=u["slug"]) for u in uploads if u["status"] == "ok"}
+    thumbs = {"/" + u["path"] for u in uploads if u.get("kind") == "thumbnail" and u["status"] == "ok"}
     report = report if report is not None else Report()
 
     def rewrite(html, page):
@@ -48,15 +51,19 @@ def make_rewriter(site, uploads, prefix="en", upload_template=redirectlib.DEFAUL
             legacy = legacy_path(url)
             if legacy is None:
                 return match.group(0)
-            if attr == "src":
+            if attr == "src" and legacy not in thumbs:
                 report.images.append((page, url))
                 return match.group(0)
+            parts = urlsplit(url)
+            query = parts.query
+            if legacy.startswith("/assets/vendor/pdfjs") and query.startswith("file="):
+                # The static reader viewer: link the file itself, keeping #page=N.
+                legacy, query = unquote(query[len("file="):]), ""
             dest = pages.get(legacy) or files.get(legacy)
             if dest is None:
                 report.unresolved.append((page, url))
                 return match.group(0)
-            parts = urlsplit(url)
-            dest += ("?" + parts.query if parts.query else "") + ("#" + parts.fragment if parts.fragment else "")
+            dest += ("?" + query if query else "") + ("#" + parts.fragment if parts.fragment else "")
             report.rewritten.append((page, url, dest))
             return f"{match.group('pre')}{match.group('q')}{dest}{match.group('q')}"
 

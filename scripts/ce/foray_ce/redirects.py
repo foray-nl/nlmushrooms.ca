@@ -21,6 +21,8 @@ def target(prefix, path):
 def netlify_rules(root):
     """The [[redirects]] tables of netlify.toml (flat string and integer keys; no TOML library needed)."""
     rules, current = [], None
+    if not os.path.exists(os.path.join(root, "netlify.toml")):
+        return rules
     with open(os.path.join(root, "netlify.toml"), encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
@@ -36,9 +38,25 @@ def netlify_rules(root):
     return rules
 
 
+def static_rules(root):
+    """{from: (to, status)} from the build-generated `_redirects` file."""
+    path = os.path.join(root, "_redirects")
+    rules = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            for line in handle:
+                fields = line.split()
+                if len(fields) >= 2 and not line.startswith("#"):
+                    rules[fields[0]] = (fields[1], int(fields[2]) if len(fields) > 2 else 301)
+    return rules
+
+
 def _page_for_old(site, to_path):
     name = unquote(to_path).lstrip("/")
-    return name if name in site.pages else None
+    for candidate in (name, name + "index.html" if name.endswith("/") else name + "/index.html"):
+        if candidate in site.pages:
+            return candidate
+    return None
 
 
 def build(site, uploads, prefix="en", upload_template=DEFAULT_UPLOAD_TEMPLATE, include_images=False):
@@ -55,18 +73,36 @@ def build(site, uploads, prefix="en", upload_template=DEFAULT_UPLOAD_TEMPLATE, i
         for old in site.old_paths(file):
             if old != "/":
                 add(old, dest, 301, "page", file)
+    files = {}
+    for item in uploads:
+        dest = upload_template.format(slug=item["slug"])
+        files.update({form: dest for form in sitelib.url_forms("/" + item["path"])})
+
+    def resolve(old):
+        file = _page_for_old(site, old)
+        return target(prefix, site.path(file)) if file else files.get(old)
+
+    static = static_rules(site.root)
+    for src, (to, status) in static.items():
+        dest = resolve(to)
+        if dest is None:
+            raise RedirectError(f"_redirects rule {src} points at {to}, which is no page or file")
+        add(src, dest, status, "static", "_redirects")
     for rule in netlify_rules(site.root):
         src, dest, status = rule["from"], rule.get("to"), rule.get("status", 301)
         if status == 404:
             kind = "archive" if src.startswith("/archive") else "tooling"
             add(src, None, 404, kind, "netlify.toml")
             continue
-        file = _page_for_old(site, dest)
-        if file is None:
-            raise RedirectError(f"netlify rule {src} points at {dest}, which is not a registered page")
-        add(src, target(prefix, site.path(file)), status, "netlify", "netlify.toml")
+        # A rule may point at an address that itself redirects (the "current issue" link): go there in one hop.
+        if dest in static:
+            dest, status = static[dest]
+        new = resolve(dest)
+        if new is None:
+            raise RedirectError(f"netlify rule {src} points at {dest}, which is not a registered page or file")
+        add(src, new, status, "netlify", "netlify.toml")
     for item in uploads:
-        if item["kind"] == "image" and not include_images:
+        if item["kind"] in ("image", "thumbnail") and not include_images:
             continue
         dest = upload_template.format(slug=item["slug"])
         for form in sitelib.url_forms("/" + item["path"]):
