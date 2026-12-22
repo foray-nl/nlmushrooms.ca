@@ -33,7 +33,13 @@ Rails.application.configure do
                                   timeout: ENV.fetch('REDIS_CACHE_POOL_TIMEOUT', 5).to_f) do
     Redis.new(url: ENV.fetch('REDIS_URL', 'redis://localhost:6379/1'))
   end
-  config.cache_store = :redis_cache_store, { redis: cache_pool, pool: false, namespace: 'cache_nlmushrooms_ce' }
+  # Entries with no expiry of their own age out, so Redis memory stays bounded.
+  config.cache_store = :redis_cache_store, {
+    redis: cache_pool,
+    pool: false,
+    namespace: 'cache_nlmushrooms_ce',
+    expires_in: ENV.fetch('REDIS_CACHE_EXPIRES_IN_DAYS', 14).to_i.days
+  }
 
   # No queue prefix: Redis is dedicated to this app, and the engine's scheduled jobs name bare queues.
   config.active_job.queue_adapter = :sidekiq
