@@ -17,7 +17,11 @@ require "capybara/rspec"
 require "rack/files"
 
 # Serve the static HTML pages from the repository root
-Capybara.app = Rack::Files.new(File.expand_path("..", __dir__))
+static = Rack::Files.new(File.expand_path("..", __dir__))
+# Like the host, answer a folder address with its index.html.
+Capybara.app = lambda do |env|
+  env["PATH_INFO"].end_with?("/") ? static.call(env.merge("PATH_INFO" => "#{env["PATH_INFO"]}index.html")) : static.call(env)
+end
 RSpec.configure do |config|
   # rspec-expectations config goes here. You can use an alternate
   # assertion/expectation library such as wrong or the stdlib/minitest
