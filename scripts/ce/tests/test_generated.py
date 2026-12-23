@@ -56,6 +56,22 @@ def test_issue_page_links_files_and_thumbnails_through_uploads(site_root):
     assert any(r["key"] == "omphalina-pages-2-1-page-3" for r in files["records/uploads.yml"][1])
 
 
+def test_issue_page_reader_button_becomes_a_reader_block(site_root):
+    build_tree(site_root)
+    button = ('<a class="issue-button issue-button-primary" href="assets/vendor/pdfjs-1/web/viewer.html?file='
+              '/omphalina/volume-2/i.pdf" data-reader="Omphalina Volume 2, Issue 1">Read online</a>')
+    write(site_root, "omphalina/volume-2/issue-1.html",
+          PAGE.format(desc="I1", name="Issue 1", extra=f"<p>{button}</p>",
+                      crumbs=crumbs("/", "omphalina.html", "omphalina/volume-2/")))
+    s = sitelib.Site(site_root)
+    files, _blobs, _gaps = packet.build(s, inventory.build(s))
+    blocks = files["records/content_blocks.yml"][1]
+    reader = next(r for r in blocks if r["attributes"]["type"].endswith("PdfReaderBlock"))
+    assert reader["refs"] == {"upload": "upload:i"}
+    assert reader["translations"]["en"]["label"] == "Omphalina Volume 2, Issue 1"
+    assert not any("Read online" in str(r.get("translations")) for r in blocks)
+
+
 def test_unlisted_people_get_no_record_and_credits_are_deduplicated(site_root):
     build_tree(site_root)
     s = sitelib.Site(site_root)

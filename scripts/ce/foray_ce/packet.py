@@ -4,6 +4,7 @@ packet.yml, MANIFEST.json, one records/<type>.yml per record type and blobs/<sha
 protocol or the CE models cannot carry the data is recorded in the gap log against the numbered deficiency list.
 """
 import hashlib
+import html
 import json
 import os
 import re
@@ -188,6 +189,26 @@ def card_parts(card, uploads_by_slug, gaps):
     return [("image", card.image)]
 
 
+# The static "Read online" button opens a viewer that CE does not serve; the reader block takes its place.
+READER_LINK = re.compile(r'<a class="issue-button[^"]*" href="[^"]*?viewer\.html\?file=(/[^"#]+)[^"]*" '
+                         r'data-reader="([^"]*)">.*?</a>\s*', re.S)
+
+
+def take_readers(body, page, resolve, gaps):
+    """Remove each reader button whose PDF is in the packet; return the body and the reader parts."""
+    parts = []
+
+    def take(match):
+        item = resolve(match.group(1).lstrip("/"))
+        if not item:
+            gaps.add(4, "reader-without-file", f"{page}: {match.group(1)} is not an available upload")
+            return match.group(0)
+        parts.append(("reader", item["slug"], html.unescape(match.group(2))))
+        return ""
+
+    return READER_LINK.sub(take, body), parts
+
+
 def page_parts(body, page, resolve, uploads_by_slug, gaps):
     """Body -> ordered block descriptors: ('html', str), ('image', Image), ('download', slug, label), ('gallery', [Image])."""
     parts = []
@@ -250,7 +271,9 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         if body is None:
             gaps.add(2, "page-without-main", f"{file} has no <main>")
             continue
+        readers = []
         if page.get("generated"):
+            body, readers = take_readers(body, file, resolve, gaps)
             if 'class="nav nav-tabs"' in body:
                 gaps.add(2, "page-tabs", "No tabs block; tab panels are stacked sections")
             body = generatedlib.clean_body(body)
@@ -258,7 +281,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             body = rewrite(body, file)
         audit_body(body, file, gaps)
         position = 0
-        parts = page_parts(body, file, resolve, uploads_by_slug, gaps)
+        parts = readers + page_parts(body, file, resolve, uploads_by_slug, gaps)
         for index, part in enumerate(parts):
             bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve,
                               keep_markup=page.get("generated", False))
@@ -272,6 +295,11 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
 def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=False):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
+    if kind == "reader":
+        blocks.append(record(bkey, {"type": "BetterTogether::Content::PdfReaderBlock", "privacy": "public",
+                                    "visible": True}, {"en": {"label": part[2]}},
+                             refs={"upload": ref("upload", part[1])}))
+        return bkey
     if kind == "html":
         # Generated lists depend on their classes and ids, which the rich text editor would drop.
         if not keep_markup and RICH_TEXT_OK(part[1]):
