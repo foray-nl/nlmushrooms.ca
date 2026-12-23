@@ -5,7 +5,7 @@ import pytest
 import yaml
 
 import seed_packet
-from foray_ce import inventory, packet, site
+from foray_ce import editor, inventory, packet, site
 from conftest import write
 
 
@@ -210,14 +210,14 @@ def test_card_linking_to_an_upload_is_one_download_with_a_preview_image():
     assert rec["files"][0]["attachment"] == "preview_image" and item["sha256"] in blobs
 
 
-def test_header_menu_follows_the_site_navigation_and_home_stays_one_block(site_root):
+def test_header_menu_follows_the_site_navigation_and_home_panels_are_editable(site_root):
     write(site_root, "index.html", """<html><body><header><img src="images/poster.png" alt="Banner">
       <a class="social-link" href="https://www.facebook.com/ForayNL" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
       </header><nav><ul class="navbar-nav">
       <li><a class="nav-link" href="/">Home</a></li>
       <li><button class="nav-link dropdown-toggle">About Us</button><ul>
         <li><a class="dropdown-item" href="omphalina.html">Omph</a></li></ul></li></ul></nav>
-      <main class="home"><section class="panel"><img src="images/share/f25.jpg" alt=""><p>Hi</p></section></main></body></html>""")
+      <main class="home"><section class="panel about"><img src="images/share/f25.jpg" alt=""><p>Hi</p></section></main></body></html>""")
     s = site.Site(site_root)
     files, _blobs, _gaps = packet.build(s, inventory.build(s))
     menu = [r for r in files["records/navigation_items.yml"][1] if r["key"].startswith("menu/")]
@@ -225,10 +225,11 @@ def test_header_menu_follows_the_site_navigation_and_home_stays_one_block(site_r
     assert [r["attributes"].get("url") for r in menu] == ["/en", None, "/en/omphalina"]
     assert menu[2]["refs"]["parent"] == "navigation_item:menu/1"
     home = [r for r in files["records/page_blocks.yml"][1] if r["refs"]["page"] == "page:home"]
-    assert len(home) == 1
-    block = next(r for r in files["records/content_blocks.yml"][1] if f"content_block:{r['key']}" == home[0]["refs"]["block"])
-    assert block["attributes"]["content_data"]["html_content"].startswith('<div class="home">')
-    assert 'src="/f/f25"' in block["attributes"]["content_data"]["html_content"]
+    blocks = {f"content_block:{r['key']}": r for r in files["records/content_blocks.yml"][1]}
+    shown = [blocks[r["refs"]["block"]] for r in home]
+    assert [b["attributes"]["type"].rsplit("::", 1)[-1] for b in shown] == ["RichText"]
+    assert shown[0]["attributes"]["css_settings"]["css_classes"] == "my-2 home-about"
+    assert 'src="/f/f25"' in shown[0]["translations"]["en"]["content"]
     assert {"poster", "f25"} <= {r["key"] for r in files["records/uploads.yml"][1]}
 
 
@@ -247,3 +248,29 @@ def test_image_block_with_a_class_is_its_own_block():
     assert plain != classed
     assert rec["attributes"]["css_settings"] == {"css_classes": "foray-poster"}
 
+
+
+def test_editor_keeps_text_and_turns_what_it_would_drop_into_paragraphs():
+    segments = editor.convert(
+        '<section class="content"><dl class="issue-facts"><dt>Editor</dt><dd>Sara</dd></dl>'
+        '<address>16 Lane<br>Torbay</address><p>By <time datetime="2003">2003</time> '
+        '<span class="visually-hidden">hidden</span></p>'
+        '<img src="/f/cover" alt="Cover"><ul class="work-list"><li><span><img src="/f/t" alt="" width="300" height="390">'
+        '</span><div><a href="/en/x#page-6">Slugs</a><br><span>June</span></div></li></ul></section>')
+    assert segments[0] == ("text", "<p><strong>Editor:</strong> Sara</p><p>16 Lane<br>Torbay</p><p>By 2003</p>", [])
+    assert segments[1] == ("image", "/f/cover", "Cover", [])
+    assert '<img src="/f/t" alt="" width="150" height="195">' in segments[2][1]
+    assert '<a href="/en/x">Slugs</a>' in segments[2][1]
+
+
+def test_editor_leaves_tables_as_html():
+    assert editor.convert("<table><tr><td>a</td></tr></table>") is None
+
+
+def test_section_pages_share_a_side_menu(site_root):
+    s = site.Site(site_root)
+    files, _blobs, _gaps = packet.build(s, inventory.build(s))
+    areas = [r["key"] for r in files["records/navigation_areas.yml"][1] if r["key"].startswith("section-")]
+    for page in files["records/pages.yml"][1]:
+        if "sidebar_nav" in page["refs"]:
+            assert page["refs"]["sidebar_nav"].split(":", 1)[1] in areas

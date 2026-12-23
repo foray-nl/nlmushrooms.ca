@@ -52,7 +52,7 @@ def test_issue_page_links_files_and_thumbnails_through_uploads(site_root):
                 if r["key"].startswith("omphalina/volume-2/issue-1."))["translations"]["en"]["content"]
     assert 'src="/f/omphalina-pages-2-1-page-3"' in html
     assert 'href="/f/i#page=3"' in html
-    assert "tabindex" not in html and '<span class="work-picture">' in html
+    assert "tabindex" not in html and "<span" not in html
     assert any(r["key"] == "omphalina-pages-2-1-page-3" for r in files["records/uploads.yml"][1])
 
 

@@ -35,11 +35,37 @@ h1, h2, h3, h4 { font-weight: 700; line-height: normal; }
 :where(#page-container) h3 { font-size: 1.17rem; }
 :where(#page-container) p { line-height: normal; }
 :where(#page-container) :is(p, li) { color: #222; }
-/* Menu: the site marks the current item with an orange pill, not an underline */
+/* Menu: the site marks the current page, and the menu holding it, with an orange pill */
 header .navbar .navbar-nav .nav-link { font-weight: 600; border-radius: 4px; padding: 0.4em 0.8em; }
-header .navbar .navbar-nav .nav-link:hover, header .navbar .navbar-nav .nav-link:focus-visible, header .navbar .navbar-nav .nav-link.active { background: #ee722a; color: #fff; text-decoration: none; border-bottom-color: transparent; }
-header .navbar .navbar-nav .nav-link.active::after:not(.dropdown-toggle::after), header .navbar .navbar-nav .nav-link.active::before { content: none; }
-header .navbar .dropdown-item.active { background: #ee722a; color: #fff; }
+header .navbar .navbar-nav .nav-link.active { border-bottom-color: transparent; }
+header .navbar .navbar-nav .nav-link::before, header .navbar .navbar-nav .nav-link:not(.dropdown-toggle)::after { content: none; }
+header .navbar .navbar-nav .nav-link:hover, header .navbar .navbar-nav .nav-link:focus-visible, header .navbar .navbar-nav .nav-link[aria-current="page"], header .navbar .nav-item.dropdown:has([aria-current="page"]) > .nav-link { background: #b8480f; color: #fff; text-decoration: none; border-bottom-color: transparent; }
+header .navbar .dropdown-item[aria-current="page"] { background: #b8480f; color: #fff; }
+/* Text saved in the editor becomes plain divs: keep paragraph spacing */
+#page-container .trix-content > div { margin-bottom: 1rem; }
+/* Home page panels: one block each, placed as the site places them */
+#page-container > [class*="home-"] { background: #ffa64c; color: #000; border: 1px solid #222; border-radius: 8px; padding: 1rem; margin: 0 !important; }
+#page-container > [class*="home-"] a { color: #1b2a6b; }
+#page-container > [class*="home-"] img { max-width: 100%; height: auto; }
+#page-container > .home-foray, #page-container > .home-photo { background: none; border: 0; padding: 0; }
+#page-container > :is(.home-about, .home-foray) { text-align: center; }
+#page-container:has(> .home-about) { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
+#page-container:has(> .home-about) > * { grid-column: 1 / -1; min-width: 0; width: 100%; }
+@media (min-width: 900px) {
+  #page-container:has(> .home-about) { grid-template-columns: repeat(3, 1fr); grid-template-areas: "about foray poster" "book book poster" "book book photo"; }
+  #page-container > .home-about { grid-area: about; }
+  #page-container > .home-foray { grid-area: foray; }
+  #page-container > .home-poster-sale { grid-area: poster; }
+  #page-container > .home-book { grid-area: book; }
+  #page-container > .home-photo { grid-area: photo; }
+}
+/* Past forays cards show the whole poster */
+.events-block-collection img { object-fit: contain !important; height: auto !important; }
+/* Section menu: a row above the page, not a side column */
+.row:has(> #sidebar_nav) > div { width: 100%; }
+.row > #sidebar_nav { order: -1; }
+#sidebar_nav .accordion { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin-bottom: 1rem; }
+#sidebar_nav .accordion > * { border: 0; background: none; }
 /* Foray year pages: poster beside the text */
 .content-block.foray-poster img { width: 100%; max-width: 25rem; height: auto; border-radius: 10px; }
 @media (min-width: 768px) {

@@ -10,11 +10,13 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.parse
 
 import yaml
 
 from . import blocks as blocklib
 from . import chrome as chromelib
+from . import editor as editorlib
 from . import generated as generatedlib
 from . import links as linklib
 from . import people as peoplelib
@@ -171,12 +173,35 @@ def image_block(item, alt, blobs, owner, seen, css_class=None):
                        {"en": {"alt_text": alt}} if alt else None, files=[file_entry(item, "media")])
 
 
-# Prose a steward can edit in the rich text editor. Markup it would flatten (address, tables, forms) stays Html.
-RICH_TEXT_BLOCKERS = re.compile(r"<(address|table|form|iframe|details|time|dl)\b", re.I)
+def editable_parts(fragment, resolve, uploads_by_slug, gaps, css_class=None, keep_pictures=False):
+    """One Html fragment -> editor-safe text parts and picture parts; unchanged when the editor cannot express it."""
+    fragment = inline_images(fragment, resolve)
+    converted = editorlib.convert(fragment, keep_pictures)
+    if converted is None:
+        gaps.add(2, "html-block-kept", "Fragment holds a table, form or embed the editor cannot express")
+        return [("html", fragment)]
+    parts = []
+    for segment in converted:
+        names = " ".join(([css_class] if css_class else []) + segment[-1])
+        if segment[0] == "text":
+            parts.append(("text", segment[1], names))
+            continue
+        src = segment[1]
+        item = uploads_by_slug.get(src[3:]) if src.startswith("/f/") else resolve(src)
+        if item:
+            parts.append(("image", blocklib.Image(urllib.parse.quote(item["path"]), segment[2], None), names))
+        else:
+            gaps.add(4, "editor-picture-unresolved", f"{src} is not an available upload")
+    return parts
 
 
-def RICH_TEXT_OK(html):
-    return not RICH_TEXT_BLOCKERS.search(html)
+def home_parts(body, resolve, uploads_by_slug, gaps):
+    """Each home panel is its own group of blocks, classed with the panel's name so the grid can place them."""
+    parts = []
+    for chunk in re.findall(r'<section class="panel [^"]+".*?</section>|<img class="photo"[^>]*>', body, re.S):
+        name = "photo" if chunk.startswith("<img") else re.match(r'<section class="panel ([^" ]+)', chunk).group(1)
+        parts.extend(editable_parts(chunk, resolve, uploads_by_slug, gaps, f"home-{name}", keep_pictures=True))
+    return parts
 
 
 # Lists replaced whole by a block: the foray directory is the platform's events, listed by an Events block.
@@ -275,12 +300,24 @@ def chrome_images(site, resolve):
     return {item["path"] for item in map(resolve, sources) if item}
 
 
+def section_of(site, file):
+    """The page whose section menu this page shows, or None."""
+    page = site.pages[file]
+    if page.get("subnav"):
+        return file
+    parent = page.get("parent")
+    if parent and site.pages[parent].get("subnav") and not page.get("subnav_hidden"):
+        return parent
+    return None
+
+
 def build_pages(site, uploads, gaps, blobs, rewrite=None):
     pages, blocks, page_blocks, order = [], [], [], {}
     published_at = source_commit(site.root)[1]
     owner = site.meta["organization"]["legal_name"]
     resolve = blocklib.resolver(uploads)
     uploads_by_slug = {u["slug"]: u for u in uploads if u["status"] == "ok" and u["kind"] not in ("image", "thumbnail")}
+    all_slugs = {u["slug"]: u for u in uploads if u["status"] == "ok"}
     shared = {}
     for file, page in site.pages.items():
         parent = page.get("parent")
@@ -290,8 +327,6 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             gaps.add(2, "page-share-image", "Page share image is not carried yet (feature_image is in the registry)")
         if page.get("schema_type"):
             gaps.add(2, "page-schema-type", "Page has no per-page schema_type field (needs yield :structured_data)")
-        if page.get("subnav") or page.get("subnav_hidden"):
-            gaps.add(2, "page-subnav-flags", "Horizontal section sub-nav and subnav_hidden have no model")
         # Nested pages carry their path as the slug (about/mission); the Page type has no parent reference.
         attrs = {"slug": key, "privacy": "public", "published_at": published_at,
                  "meta_description": page["description"]}
@@ -304,8 +339,11 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         section_title = seo_title(site, file).removesuffix(f" | {site.meta['name']}")
         if file != site.home and section_title != texts["title"]:
             texts["seo_title"] = section_title
-        pages.append(record(key, attrs, {"en": texts},
-                            {"community": ref("community", COMMUNITY_KEY)}))
+        refs = {"community": ref("community", COMMUNITY_KEY)}
+        section = section_of(site, file)
+        if section:
+            refs["sidebar_nav"] = ref("navigation_area", f"section-{page_key(site, section)}")
+        pages.append(record(key, attrs, {"en": texts}, refs))
         if body is None:
             gaps.add(2, "page-without-main", f"{file} has no <main>")
             continue
@@ -320,17 +358,21 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         audit_body(body, file, gaps)
         position = 0
         if file == site.home:
-            # One block, so the home page keeps its grid of panels; its pictures are uploads served inline.
-            parts = [("html", f'<div class="home">{inline_images(body, resolve)}</div>')]
+            parts = home_parts(body, resolve, all_slugs, gaps)
         else:
-            parts = page_parts(body, file, resolve, uploads_by_slug, gaps, readers)
+            parts = []
+            for part in page_parts(body, file, resolve, uploads_by_slug, gaps, readers):
+                if part[0] == "html":
+                    parts.extend(editable_parts(part[1], resolve, all_slugs, gaps))
+                else:
+                    parts.append(part)
         # A foray year page shows its poster beside the text; the class lets the stylesheet place it there.
         poster = '<section class="poster"' in body
         for index, part in enumerate(parts):
             css_class = "foray-poster" if poster and index == 0 and part[0] == "image" else None
-            bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve,
-                              keep_markup=page.get("generated", False) or file == site.home,
-                              css_class=css_class)
+            if not css_class and part[0] in ("text", "image") and len(part) > 2:
+                css_class = part[2] or None
+            bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve, css_class=css_class)
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
@@ -338,7 +380,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
     return pages, blocks, page_blocks
 
 
-def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=False, css_class=None):
+def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, css_class=None):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
     if kind == "reader":
@@ -346,12 +388,12 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=Fa
                                     "visible": True}, {"en": {"label": part[2]}},
                              refs={"upload": ref("upload", part[1])}))
         return bkey
+    if kind == "text":
+        attrs = {"type": "BetterTogether::Content::RichText", "privacy": "public", "visible": True,
+                 "css_settings": {"css_classes": f"my-2 {css_class}" if css_class else "my-2"}}
+        blocks.append(record(bkey, attrs, {"en": {"content": part[1]}}))
+        return bkey
     if kind == "html":
-        # Generated lists depend on their classes and ids, which the rich text editor would drop.
-        if not keep_markup and RICH_TEXT_OK(part[1]):
-            blocks.append(record(bkey, {"type": "BetterTogether::Content::RichText", "privacy": "public",
-                                        "visible": True}, {"en": {"content": part[1]}}))
-            return bkey
         blocks.append(record(bkey, {"type": "BetterTogether::Content::Html", "privacy": "public", "visible": True,
                                     "content_data": {"html_content": part[1]}}, {"en": {"content": part[1]}}))
         return bkey
@@ -426,6 +468,17 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
             items.append(record(f"footer/{page_key(site, file)}", {"item_type": "link", "visible": True,
                                                                  "privacy": "public"},
                                 None, refs, position=pos))
+    for file, page in site.pages.items():
+        if not page.get("subnav"):
+            continue
+        area = f"section-{page_key(site, file)}"
+        areas.append(record(area, {"visible": True}, {"en": {"name": page["name"]}}))
+        members = [file] + [f for f, p in site.pages.items() if p.get("parent") == file and not p.get("subnav_hidden")]
+        for pos, member in enumerate(members):
+            items.append(record(f"{area}/{page_key(site, member)}",
+                                {"item_type": "link", "visible": True, "privacy": "public"}, None,
+                                {"navigation_area": ref("navigation_area", area),
+                                 "linkable": ref("page", page_key(site, member))}, position=pos))
     if site.footer.get("tagline"):
         gaps.add(2, "footer-tagline", "Footer tagline has no host model or slot; not carried (host app footer partial)")
     return areas, items
