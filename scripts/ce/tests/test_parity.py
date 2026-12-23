@@ -112,3 +112,17 @@ def test_real_fetcher_against_local_server_does_not_follow_redirects():
         assert fetch("http://127.0.0.1:1/")["status"] == 0
     finally:
         server.shutdown()
+
+
+def test_addresses_with_accents_or_dashes_are_encoded():
+    seen = []
+
+    class Opener:
+        def open(self, request, timeout):
+            seen.append(request.full_url)
+            raise OSError("stop here")
+
+    fetch = parity.Fetcher()
+    fetch.opener = Opener()
+    fetch("http://x.invalid/a\u2014b%20c?d=\u00e9#page=2")
+    assert seen == ["http://x.invalid/a%E2%80%94b%20c?d=%C3%A9#page=2"]

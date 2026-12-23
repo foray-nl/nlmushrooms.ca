@@ -23,6 +23,7 @@ class Fetcher:
         self.opener = urllib.request.build_opener(_NoRedirect)
 
     def __call__(self, url):
+        url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")  # redirects may carry accents and dashes
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
         try:
             response = self.opener.open(request, timeout=self.timeout)
