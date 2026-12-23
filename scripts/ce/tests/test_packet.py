@@ -44,6 +44,13 @@ def test_pages_nest_by_slug_with_blocks_and_page_blocks(built):
     assert "home" in pages and files["records/pages.yml"][0] == "page"
 
 
+def test_nested_pages_carry_a_search_title_without_the_site_name(built):
+    pages = {r["key"]: r["translations"]["en"] for r in records(built[2], "page")}
+    nested = [texts for texts in pages.values() if "seo_title" in texts]
+    assert nested
+    assert all(not t["seo_title"].endswith("| Foray Test") for t in nested)
+
+
 def test_seo_title_nests_nearest_first(built):
     s = built[0]
     assert packet.seo_title(s, "foray_2025.html") == "Foray 2025 | Past Forays | Foray Test"

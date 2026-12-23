@@ -284,7 +284,6 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             gaps.add(2, "page-schema-type", "Page has no per-page schema_type field (needs yield :structured_data)")
         if page.get("subnav") or page.get("subnav_hidden"):
             gaps.add(2, "page-subnav-flags", "Horizontal section sub-nav and subnav_hidden have no model")
-        gaps.add(2, "page-seo-title", "Page has no separate SEO title; the page title is used")
         # Nested pages carry their path as the slug (about/mission); the Page type has no parent reference.
         attrs = {"slug": key, "privacy": "public", "published_at": published_at,
                  "meta_description": page["description"]}
@@ -292,7 +291,12 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             body = extract_body(handle.read())
         # A body with its own heading must not get a second one from the page title.
         attrs["show_title"] = "<h1" not in (body or "")
-        pages.append(record(key, attrs, {"en": {"title": page.get("title") or page["name"]}},
+        texts = {"title": page.get("title") or page["name"]}
+        # CE appends the platform name, so the search title carries only the page and its sections.
+        section_title = seo_title(site, file).removesuffix(f" | {site.meta['name']}")
+        if file != site.home and section_title != texts["title"]:
+            texts["seo_title"] = section_title
+        pages.append(record(key, attrs, {"en": texts},
                             {"community": ref("community", COMMUNITY_KEY)}))
         if body is None:
             gaps.add(2, "page-without-main", f"{file} has no <main>")
