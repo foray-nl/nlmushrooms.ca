@@ -201,3 +201,25 @@ def test_card_linking_to_an_upload_is_one_download_with_a_preview_image():
     rec = blocks_out[0]
     assert key == rec["key"] and rec["attributes"]["type"].endswith("FileDownloadBlock")
     assert rec["files"][0]["attachment"] == "preview_image" and item["sha256"] in blobs
+
+
+def test_header_menu_follows_the_site_navigation_and_home_stays_one_block(site_root):
+    write(site_root, "index.html", """<html><body><header><img src="images/poster.png" alt="Banner">
+      <a class="social-link" href="https://www.facebook.com/ForayNL" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+      </header><nav><ul class="navbar-nav">
+      <li><a class="nav-link" href="/">Home</a></li>
+      <li><button class="nav-link dropdown-toggle">About Us</button><ul>
+        <li><a class="dropdown-item" href="omphalina.html">Omph</a></li></ul></li></ul></nav>
+      <main class="home"><section class="panel"><img src="images/share/f25.jpg" alt=""><p>Hi</p></section></main></body></html>""")
+    s = site.Site(site_root)
+    files, _blobs, _gaps = packet.build(s, inventory.build(s))
+    menu = [r for r in files["records/navigation_items.yml"][1] if r["key"].startswith("menu/")]
+    assert [r["translations"]["en"]["title"] for r in menu] == ["Home", "About Us", "Omph"]
+    assert [r["attributes"].get("url") for r in menu] == ["/en", None, "/en/omphalina"]
+    assert menu[2]["refs"]["parent"] == "navigation_item:menu/1"
+    home = [r for r in files["records/page_blocks.yml"][1] if r["refs"]["page"] == "page:home"]
+    assert len(home) == 1
+    block = next(r for r in files["records/content_blocks.yml"][1] if f"content_block:{r['key']}" == home[0]["refs"]["block"])
+    assert block["attributes"]["content_data"]["html_content"].startswith('<div class="home">')
+    assert 'src="/f/f25"' in block["attributes"]["content_data"]["html_content"]
+    assert {"poster", "f25"} <= {r["key"] for r in files["records/uploads.yml"][1]}

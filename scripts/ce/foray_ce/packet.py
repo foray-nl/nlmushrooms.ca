@@ -14,6 +14,7 @@ import subprocess
 import yaml
 
 from . import blocks as blocklib
+from . import chrome as chromelib
 from . import generated as generatedlib
 from . import links as linklib
 from . import people as peoplelib
@@ -128,11 +129,12 @@ def build_uploads(site, uploads, gaps, blobs):
     """Upload records for documents, spreadsheets and list thumbnails. Other images ride on Image blocks."""
     recs = []
     owner = site.meta["organization"]["legal_name"]
+    served = chrome_images(site, blocklib.resolver(uploads))
     for item in uploads:
         if item["status"] != "ok":
             gaps.add(3, "blob-" + item["status"], "File has no real bytes (git lfs pull or locate it)")
             continue
-        if item["kind"] == "image":
+        if item["kind"] == "image" and item["path"] not in served:
             continue
         recs.append(record(item["slug"], {"privacy": "public"}, {"en": {"name": item["title"]}},
                            files=[file_entry(item, "file")]))
@@ -195,7 +197,7 @@ READER_LINK = re.compile(r'<a class="issue-button[^"]*" href="[^"]*?viewer\.html
 
 
 def take_readers(body, page, resolve, gaps):
-    """Remove each reader button whose PDF is in the packet; return the body and the reader parts."""
+    """Swap each reader button whose PDF is in the packet for a marker the splitter turns into a reader block."""
     parts = []
 
     def take(match):
@@ -204,20 +206,21 @@ def take_readers(body, page, resolve, gaps):
             gaps.add(4, "reader-without-file", f"{page}: {match.group(1)} is not an available upload")
             return match.group(0)
         parts.append(("reader", item["slug"], html.unescape(match.group(2))))
-        return ""
+        return f"<!--BLOCK:{len(parts) - 1}-->"
 
     return READER_LINK.sub(take, body), parts
 
 
-def page_parts(body, page, resolve, uploads_by_slug, gaps):
+def page_parts(body, page, resolve, uploads_by_slug, gaps, lifted=None):
     """Body -> ordered block descriptors: ('html', str), ('image', Image), ('download', slug, label), ('gallery', [Image])."""
     parts = []
-    for kind, value in blocklib.split(body, resolve, CONTAINERS):
+    for part in blocklib.split(body, resolve, CONTAINERS, lifted):
+        kind, value = part[0], part[1]
         if kind == "card":
             parts.extend(card_parts(value, uploads_by_slug, gaps))
             continue
         if kind != "image":
-            parts.append((kind, value))
+            parts.append(part)
             continue
         slug = value.href[len("/f/"):].split("/")[0].split("?")[0] if value.href and value.href.startswith("/f/") else None
         if value.href and not slug:
@@ -239,6 +242,29 @@ def page_parts(body, page, resolve, uploads_by_slug, gaps):
         if part[0] != "end":
             grouped.append(part)
     return grouped
+
+
+IMG_SRC = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)(")')
+
+
+def inline_images(body, resolve):
+    """Point each picture that is in the packet at its upload."""
+    def swap(match):
+        item = resolve(match.group(2))
+        return f"{match.group(1)}/f/{item['slug']}{match.group(3)}" if item else match.group(0)
+
+    return IMG_SRC.sub(swap, body)
+
+
+def chrome_images(site, resolve):
+    """Paths of the pictures the home page and the banner load by URL, so they must be uploads."""
+    with open(os.path.join(site.root, site.home), encoding="utf-8") as handle:
+        html_text = handle.read()
+    header = chromelib.read(html_text)
+    sources = [m.group(2) for m in IMG_SRC.finditer(extract_body(html_text) or "")]
+    if header.banner:
+        sources.append(header.banner[0])
+    return {item["path"] for item in map(resolve, sources) if item}
 
 
 def build_pages(site, uploads, gaps, blobs, rewrite=None):
@@ -281,10 +307,14 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             body = rewrite(body, file)
         audit_body(body, file, gaps)
         position = 0
-        parts = readers + page_parts(body, file, resolve, uploads_by_slug, gaps)
+        if file == site.home:
+            # One block, so the home page keeps its grid of panels; its pictures are uploads served inline.
+            parts = [("html", f'<div class="home">{inline_images(body, resolve)}</div>')]
+        else:
+            parts = page_parts(body, file, resolve, uploads_by_slug, gaps, readers)
         for index, part in enumerate(parts):
             bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve,
-                              keep_markup=page.get("generated", False))
+                              keep_markup=page.get("generated", False) or file == site.home)
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
@@ -344,26 +374,31 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=Fa
     return bkey
 
 
-def build_navigation(site, gaps):
+def build_navigation(site, gaps, rewrite=None, prefix="en"):
     areas = [record("platform-header", {"visible": True}, {"en": {"name": "Header"}}),
              record("platform-footer", {"visible": True}, {"en": {"name": "Footer"}})]
-    items, position = [], {}
-    for file, page in site.pages.items():
-        if file == site.home or page.get("generated"):
-            continue
-        parent = page.get("parent")
-        if len(site.chain(file)) > 2:
-            gaps.add(2, "nav-depth-3", "Third nav level; NavigationItem nesting depth is unverified")
-        position[parent] = position.get(parent, 0) + 1
-        refs = {"navigation_area": ref("navigation_area", "platform-header"), "linkable": ref("page", page_key(site, file))}
-        if parent and parent != site.home:
-            refs["parent"] = ref("navigation_item", f"header/{site.path(parent)}")
-        items.append(record(f"header/{site.path(file)}", {"item_type": "link", "visible": True, "privacy": "public"},
-                            None, refs, position=position[parent]))
-    gaps.add(2, "nav-label-from-page", "NavigationItem#title delegates to the linked page, so short menu labels "
-             "(site-nav name) cannot differ from the page title; items omit title and show the page title")
-    gaps.add(2, "header-nav-from-registry", "Header menu membership and order live in layout/partials/nav.html "
-             "(hand edited); the packet derives the tree from site-nav.yml parents")
+    items = []
+    with open(os.path.join(site.root, site.home), encoding="utf-8") as handle:
+        header = chromelib.read(handle.read())
+    rewrite = rewrite or (lambda text, _page: text)
+
+    def entry(key, node, position, parent=None):
+        attrs = {"item_type": "dropdown" if "children" in node else "link", "visible": True, "privacy": "public"}
+        if "href" in node:
+            href = node["href"]
+            linked = f"/{prefix}" if href == "/" else rewrite(f'href="{href}"', site.home)[6:-1]
+            if not linked.startswith(("/", "http")):
+                gaps.add(2, "nav-unresolved", f"Menu link {href} matches no page")
+            attrs["url"] = linked
+        refs = {"navigation_area": ref("navigation_area", "platform-header")}
+        if parent:
+            refs["parent"] = ref("navigation_item", parent)
+        items.append(record(key, attrs, {"en": {"title": node["title"]}}, refs, position=position))
+
+    for index, node in enumerate(header.menu):
+        entry(f"menu/{index}", node, index)
+        for child_index, child in enumerate(node.get("children", [])):
+            entry(f"menu/{index}-{child_index}", child, child_index, parent=f"menu/{index}")
     for index, group in enumerate(("explore", "involved", "legal")):
         gkey = f"footer/group-{group}"
         items.append(record(gkey, {"item_type": "dropdown", "visible": True, "privacy": "public"},
@@ -469,7 +504,7 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
         gaps.add(4, "links-unresolved", "Relative links that match no page or upload; left as written for the "
                  "interactive link walk: " + ", ".join(sorted({u for _p, u in link_report.unresolved})[:8]) + " ...",
                  len(link_report.unresolved))
-    areas, items = build_navigation(site, gaps)
+    areas, items = build_navigation(site, gaps, rewrite, prefix)
     events = build_events(site, by_path, gaps, blobs)
     persons, authorships = peoplelib.build(site, record, ref, gaps)
     community, contact, socials = build_misc(site, by_path, gaps, blobs)

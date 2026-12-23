@@ -192,12 +192,12 @@ class _Splitter(HTMLParser):
         self.parts.append(("image", Image(src, attrs.get("alt") or "", found.group(1) if found else None)))
 
 
-def split(html, resolve, containers=None):
+def split(html, resolve, containers=None, lifted=None):
     """Return [('html', str) | ('image', Image) | ('card', Card) | part from containers] in reading order.
 
     `resolve(src)` is truthy for liftable images. `containers` maps a list class to a part that replaces the whole
     list (the foray directory becomes an events block, for example)."""
-    lifted = []
+    lifted = [] if lifted is None else lifted
     html = lift_containers(html, containers or {}, lifted)
     html = lift_cards(html, resolve, lifted)
     splitter = _Splitter(resolve)
