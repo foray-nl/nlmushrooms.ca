@@ -238,3 +238,12 @@ def test_reader_replaces_the_download_link_beside_it():
     assert packet.READER_DOWNLOAD.sub(lambda m: m.group(1), body) == (
         '<a class="issue-cover" href="o/a.pdf">cover</a><p><!--BLOCK:0--></p>')
 
+
+def test_image_block_with_a_class_is_its_own_block():
+    item = {"slug": "poster", "path": "images/p.png", "sha256": "0" * 64, "size": 1, "title": "P", "kind": "image", "content_type": "image/png", "filename": "p.png"}
+    seen = {}
+    plain, _ = packet.image_block(item, "Poster", {}, "Org", seen)
+    classed, rec = packet.image_block(item, "Poster", {}, "Org", seen, "foray-poster")
+    assert plain != classed
+    assert rec["attributes"]["css_settings"] == {"css_classes": "foray-poster"}
+

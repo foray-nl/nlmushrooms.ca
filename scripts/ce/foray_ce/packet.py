@@ -159,12 +159,15 @@ def seo_title(site, file):
     return " | ".join(parts + [name])
 
 
-def image_block(item, alt, blobs, owner, seen):
-    """One Image block per (file, alt): reused by every page that shows that picture with that text."""
+def image_block(item, alt, blobs, owner, seen, css_class=None):
+    """One Image block per (file, alt, class): reused by every page that shows that picture with that text."""
     register_blob(blobs, item, owner)
-    base = f"image/{item['slug']}"
+    base = f"image/{item['slug']}" + (f"/{css_class}" if css_class else "")
     key = base if seen.setdefault(base, alt) == alt else f"{base}-{hashlib.sha1(alt.encode()).hexdigest()[:6]}"
-    return key, record(key, {"type": "BetterTogether::Content::Image", "privacy": "public", "visible": True},
+    attrs = {"type": "BetterTogether::Content::Image", "privacy": "public", "visible": True}
+    if css_class:
+        attrs["css_settings"] = {"css_classes": css_class}
+    return key, record(key, attrs,
                        {"en": {"alt_text": alt}} if alt else None, files=[file_entry(item, "media")])
 
 
@@ -321,9 +324,13 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
             parts = [("html", f'<div class="home">{inline_images(body, resolve)}</div>')]
         else:
             parts = page_parts(body, file, resolve, uploads_by_slug, gaps, readers)
+        # A foray year page shows its poster beside the text; the class lets the stylesheet place it there.
+        poster = '<section class="poster"' in body
         for index, part in enumerate(parts):
+            css_class = "foray-poster" if poster and index == 0 and part[0] == "image" else None
             bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve,
-                              keep_markup=page.get("generated", False) or file == site.home)
+                              keep_markup=page.get("generated", False) or file == site.home,
+                              css_class=css_class)
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
@@ -331,7 +338,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
     return pages, blocks, page_blocks
 
 
-def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=False):
+def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=False, css_class=None):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
     if kind == "reader":
@@ -371,7 +378,7 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, keep_markup=Fa
     images = [part[1]] if kind == "image" else part[1]
     keys = []
     for img in images:
-        key, rec = image_block(resolve(img.src), img.alt, blobs, owner, shared.setdefault("alts", {}))
+        key, rec = image_block(resolve(img.src), img.alt, blobs, owner, shared.setdefault("alts", {}), css_class)
         if key not in shared:
             shared[key] = True
             blocks.append(rec)

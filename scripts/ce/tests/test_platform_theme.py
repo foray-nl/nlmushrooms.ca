@@ -41,8 +41,10 @@ def test_foray_pairs_meet_aa():
 def test_platform_css_is_current_and_leaves_page_chrome_to_ce():
     css = theme.TARGET.read_text(encoding="utf-8")
     assert css == theme.build(theme.SOURCE.read_text(encoding="utf-8")), "run scripts/ce/foray_ce/theme.py"
-    for chrome in (".navbar", ".site-footer", ".page-breadcrumb", "\nbody {"):
+    for chrome in (".site-footer", ".page-breadcrumb", "\nbody {"):
         assert chrome not in css
+    # The one menu rule carried over is how the site marks the current item.
+    assert all(".active" in line or "font-weight: 600" in line for line in css.splitlines() if ".navbar" in line)
     assert 'main a[href^="http"]:where' in css
     assert "\na[target=" not in css
 
