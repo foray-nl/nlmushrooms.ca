@@ -196,6 +196,10 @@ READER_LINK = re.compile(r'<a class="issue-button[^"]*" href="[^"]*?viewer\.html
                          r'data-reader="([^"]*)">.*?</a>\s*', re.S)
 
 
+# The reader block has its own download button, so the page's link beside the old button is dropped.
+READER_DOWNLOAD = re.compile(r'(<!--BLOCK:\d+-->)\s*<a class="issue-button" href="[^"]+\.pdf"[^>]*>.*?</a>', re.S)
+
+
 def take_readers(body, page, resolve, gaps):
     """Swap each reader button whose PDF is in the packet for a marker the splitter turns into a reader block."""
     parts = []
@@ -208,7 +212,8 @@ def take_readers(body, page, resolve, gaps):
         parts.append(("reader", item["slug"], html.unescape(match.group(2))))
         return f"<!--BLOCK:{len(parts) - 1}-->"
 
-    return READER_LINK.sub(take, body), parts
+    body = READER_LINK.sub(take, body)
+    return READER_DOWNLOAD.sub(lambda m: m.group(1), body), parts
 
 
 def page_parts(body, page, resolve, uploads_by_slug, gaps, lifted=None):

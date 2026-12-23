@@ -230,3 +230,11 @@ def test_header_menu_follows_the_site_navigation_and_home_stays_one_block(site_r
     assert block["attributes"]["content_data"]["html_content"].startswith('<div class="home">')
     assert 'src="/f/f25"' in block["attributes"]["content_data"]["html_content"]
     assert {"poster", "f25"} <= {r["key"] for r in files["records/uploads.yml"][1]}
+
+
+def test_reader_replaces_the_download_link_beside_it():
+    body = ('<a class="issue-cover" href="o/a.pdf">cover</a><p><!--BLOCK:0--> '
+            '<a class="issue-button" href="o/a.pdf" target="_blank">Download PDF<span> (3 MB)</span></a></p>')
+    assert packet.READER_DOWNLOAD.sub(lambda m: m.group(1), body) == (
+        '<a class="issue-cover" href="o/a.pdf">cover</a><p><!--BLOCK:0--></p>')
+
