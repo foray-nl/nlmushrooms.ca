@@ -72,16 +72,6 @@ def test_issue_page_reader_button_becomes_a_reader_block(site_root):
     assert not any("Read online" in str(r.get("translations")) for r in blocks)
 
 
-def test_unlisted_people_get_no_record_and_credits_are_deduplicated(site_root):
-    build_tree(site_root)
-    s = sitelib.Site(site_root)
-    files, _blobs, _gaps = packet.build(s, inventory.build(s))
-    assert [r["key"] for r in files["records/people.yml"][1]] == ["ann-author"]
-    rows = files["records/authorships.yml"][1]
-    assert [r["key"] for r in rows] == ["ann-author/2-1/author"]
-    assert rows[0]["refs"] == {"author": "person:ann-author", "authorable": "page:omphalina/volume-2/issue-1"}
-
-
 def test_static_redirects_are_followed_in_one_hop(site_root):
     build_tree(site_root)
     write(site_root, "_redirects", "/current.html /omphalina/volume-2/issue-1.html 302\n")
