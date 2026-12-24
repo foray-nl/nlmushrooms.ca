@@ -62,6 +62,15 @@ def test_record_pages_are_not_planted_and_old_addresses_lead_to_the_records(site
     assert got["/omphalina/volume-2/index.html"] == "/en/publications/omphalina/volumes/2"
 
 
+def test_page_pictures_are_planted_under_their_issue(site_root):
+    write(site_root, "images/omphalina/pages/2-1/page-4.jpg", "picture")
+    _site, files, _gaps = build(site_root)
+    page = files["publication_issue_pages"]["omphalina-2-1-p4"]
+    assert page["attributes"] == {"number": 4}
+    assert page["refs"] == {"issue": "publication_issue:omphalina-2-1"}
+    assert page["files"][0]["attachment"] == "image"
+
+
 def test_page_list_stops_at_a_whole_entry():
     text, cut = publications.page_list(range(1, 100, 2))
     assert cut and len(text) <= 50 and not text.endswith(",")

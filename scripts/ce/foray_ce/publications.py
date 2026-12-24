@@ -116,7 +116,7 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
     details = _read(site, "layout/omphalina-details.yml")
     credits = _read(site, "layout/contributor-credits.yml")
     owner = site.meta["organization"]["legal_name"]
-    volumes, issues, articles, authorships = [], [], [], []
+    volumes, issues, articles, authorships, page_images = [], [], [], [], []
     seen, unmatched, skipped_roles, cut = set(), set(), 0, 0
 
     def credit(name, role, kind, key, position, pages=None):
@@ -155,6 +155,16 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
                 register_blob(blobs, uploads_by_path[cover], owner)
             issues.append(record(key, attrs, {"en": {"title": f"Omphalina Volume {number}, Issue {issue['issue']}"}},
                                  refs, files=files or None))
+
+            prefix = f"images/omphalina/pages/{source_key}/page-"
+            for path in sorted(p for p in uploads_by_path if p.startswith(prefix)):
+                page = path[len(prefix):].split(".")[0]
+                if not page.isdigit():
+                    continue
+                page_images.append(record(f"{key}-p{int(page)}", {"number": int(page)},
+                                          refs={"issue": ref("publication_issue", key)},
+                                          files=[file_entry(uploads_by_path[path], "image")]))
+                register_blob(blobs, uploads_by_path[path], owner)
 
             grouped = {}
             for row in rows:
@@ -212,6 +222,8 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
              "records/publication_issues.yml": ("publication_issue", issues)}
     if articles:
         files["records/publication_articles.yml"] = ("publication_article", articles)
+    if page_images:
+        files["records/publication_issue_pages.yml"] = ("publication_issue_page", page_images)
     return files, authorships
 
 
