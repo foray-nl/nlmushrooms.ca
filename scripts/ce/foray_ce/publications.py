@@ -16,8 +16,8 @@ PAGES_LIMIT = 50
 
 
 def record_paths(volumes):
-    """{static page file: CE path} for every volume and issue page a record replaces."""
-    out = {}
+    """{static page file: CE path} for the index, volume and issue pages the records replace."""
+    out = {"omphalina.html": f"publications/{IDENTIFIER}"} if volumes else {}
     for volume in volumes:
         number = volume["volume"]
         base = f"publications/{IDENTIFIER}/volumes/{number}"
@@ -25,6 +25,20 @@ def record_paths(volumes):
         for issue in volume["issues"]:
             out[f"omphalina/volume-{number}/issue-{issue['issue']}.html"] = f"{base}/issues/{issue['issue']}"
     return out
+
+
+def intro(site, rewrite=None):
+    """The index page's own introduction and links: what sits between its heading and the volume list."""
+    path = os.path.join(site.root, "omphalina.html")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        found = re.search(r"</h1>(.*?)<h2", handle.read(), re.S)
+    text = found.group(1).strip() if found else ""
+    if not text:
+        return None
+    text = text.replace(" data-current-issue", "")
+    return rewrite(text, "omphalina.html") if rewrite else text
 
 
 def _plain(text):
@@ -93,7 +107,8 @@ def _title(article, by_name):
     return title if rest.replace("and", "") == "" else line
 
 
-def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps, blobs, file_entry, register_blob):
+def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps, blobs, file_entry, register_blob,
+          rewrite=None):
     """Return ({'records/x.yml': (type, [records])}, authorship records)."""
     if not site.omphalina:
         return {}, []
@@ -138,7 +153,7 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
             if cover in uploads_by_path:
                 files.append(file_entry(uploads_by_path[cover], "cover_image"))
                 register_blob(blobs, uploads_by_path[cover], owner)
-            issues.append(record(key, attrs, {"en": {"title": sitelib.issue_label(number, issue["issue"], volume["year"])}},
+            issues.append(record(key, attrs, {"en": {"title": f"Omphalina Volume {number}, Issue {issue['issue']}"}},
                                  refs, files=files or None))
 
             grouped = {}
@@ -187,8 +202,9 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
     first = min((r["attributes"]["published_at"] for r in issues), default=stamp)
     index = next((p for f, p in site.pages.items() if f == "omphalina.html"), {})
     texts = {"title": index.get("name") or "Omphalina"}
-    if index.get("description"):
-        texts["description"] = index["description"]
+    description = intro(site, rewrite) or index.get("description")
+    if description:
+        texts["description"] = description
     publication = record(IDENTIFIER, {"privacy": "public", "published_at": first}, {"en": texts},
                          {"community": ref("community", community_key)})
     files = {"records/publications.yml": ("publication", [publication]),

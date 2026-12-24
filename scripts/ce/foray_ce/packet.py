@@ -519,11 +519,14 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
                             {"en": {"title": group.capitalize()}},
                             {"navigation_area": ref("navigation_area", "platform-footer")}, position=index))
         for pos, file in enumerate(site.footer.get(group, [])):
-            refs = {"navigation_area": ref("navigation_area", "platform-footer"), "parent": ref("navigation_item", gkey),
-                    "linkable": ref("page", page_key(site, file))}
-            items.append(record(f"footer/{page_key(site, file)}", {"item_type": "link", "visible": True,
-                                                                 "privacy": "public"},
-                                None, refs, position=pos))
+            refs = {"navigation_area": ref("navigation_area", "platform-footer"), "parent": ref("navigation_item", gkey)}
+            attrs, texts = {"item_type": "link", "visible": True, "privacy": "public"}, None
+            if site.pages[file].get("record_path"):
+                attrs["url"] = f"/{prefix}/{site.path(file)}"
+                texts = {"en": {"title": site.pages[file]["name"]}}
+            else:
+                refs["linkable"] = ref("page", page_key(site, file))
+            items.append(record(f"footer/{page_key(site, file)}", attrs, texts, refs, position=pos))
     for file, page in site.pages.items():
         if not page.get("subnav"):
             continue
@@ -662,7 +665,7 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
     persons, by_name, unlisted = peoplelib.build(site, record, gaps)
     publication_files, authorships = publicationlib.build(
         site, record, ref, by_path, (by_name, unlisted), COMMUNITY_KEY, source_commit(site.root)[1], gaps, blobs,
-        file_entry, register_blob)
+        file_entry, register_blob, rewrite=rewrite)
     community, contact, socials = build_misc(site, by_path, gaps, blobs)
     reds = redirectlib.records(redirectlib.build(site, uploads, prefix, upload_template))
     prefix_rules = [e for e in redirectlib.build(site, uploads, prefix, upload_template) if e["from"].endswith("/*")]

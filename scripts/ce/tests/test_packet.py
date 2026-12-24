@@ -225,7 +225,7 @@ def test_header_menu_follows_the_site_navigation_and_home_panels_are_editable(si
     files, _blobs, _gaps = packet.build(s, inventory.build(s))
     menu = [r for r in files["records/navigation_items.yml"][1] if r["key"].startswith("menu/")]
     assert [r["translations"]["en"]["title"] for r in menu] == ["Home", "About Us", "Omph"]
-    assert [r["attributes"].get("url") for r in menu] == ["/en", None, "/en/omphalina"]
+    assert [r["attributes"].get("url") for r in menu] == ["/en", None, "/en/publications/omphalina"]
     assert menu[2]["refs"]["parent"] == "navigation_item:menu/1"
     home = [r for r in files["records/page_blocks.yml"][1] if r["refs"]["page"] == "page:home"]
     blocks = {f"content_block:{r['key']}": r for r in files["records/content_blocks.yml"][1]}

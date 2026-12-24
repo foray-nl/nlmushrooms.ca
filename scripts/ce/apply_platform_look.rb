@@ -22,9 +22,13 @@ header.fetch('social').each do |link|
   account = contact.social_media_accounts.find_or_initialize_by(platform_name: link.fetch('platform_name'))
   account.update!(handle: link.fetch('handle'), url: link.fetch('url'), privacy: 'public')
 end
-# The site credits contributors in each issue's contents, not as a row of names above the title.
-platform.contributors_display_visibility = 'off'
 platform.save!
+
+# The site's pages credit contributors in their own text, not as a row of names above the title. Set page by page:
+# a platform-wide setting would also hide the credits on publications, which have none of their own.
+BetterTogether::Page.where(platform_id: platform.id).find_each do |page|
+  page.update!(contributors_display_visibility: 'off') unless page.contributors_display_visibility == 'off'
+end
 
 # Hide the engine's default header items: the packet's menu (identifiers "menu-...") replaces them.
 area = BetterTogether::NavigationArea.where(platform_id: platform.id).detect { |a| a.identifier.start_with?('platform-header') }

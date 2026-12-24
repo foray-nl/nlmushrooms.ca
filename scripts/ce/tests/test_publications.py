@@ -65,3 +65,18 @@ def test_record_pages_are_not_planted_and_old_addresses_lead_to_the_records(site
 def test_page_list_stops_at_a_whole_entry():
     text, cut = publications.page_list(range(1, 100, 2))
     assert cut and len(text) <= 50 and not text.endswith(",")
+
+
+def test_the_publication_page_replaces_the_index_page_and_keeps_its_introduction(site_root):
+    site, files, _gaps = build(site_root)
+    assert "omphalina" not in files["pages"]
+    assert files["publication_issues"]["omphalina-2-1"]["translations"]["en"]["title"] == "Omphalina Volume 2, Issue 1"
+    got = {e["from"]: e["to"] for e in redirects.build(site, inventory.build(site))}
+    assert got["/omphalina.html"] == got["/omphalina"] == "/en/publications/omphalina"
+
+
+def test_introduction_is_the_text_between_the_heading_and_the_volume_list(tmp_path):
+    write(tmp_path, "omphalina.html", '<h1>Title</h1>\n<p>About it.</p>\n<a data-current-issue href="a.html">Now</a>\n<h2>Issues</h2>')
+    site = type("Site", (), {"root": str(tmp_path)})()
+    assert publications.intro(site) == '<p>About it.</p>\n<a href="a.html">Now</a>'
+    assert publications.intro(site, lambda text, page: f"{page}: {text}").startswith("omphalina.html: <p>")
