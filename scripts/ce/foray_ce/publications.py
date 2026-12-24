@@ -1,0 +1,202 @@
+"""Publication, volume, issue, article and credit records from the Omphalina data.
+
+The issues and their contents are records on CE, so the static volume and issue pages are not planted: their old
+addresses lead to the record pages. Credits are only for listed people (people.py), and a name stays in an article's
+title unless every author named there is credited.
+"""
+import datetime as dt
+import os
+import re
+
+from . import site as sitelib
+
+IDENTIFIER = "omphalina"
+ISSUE_ROLES = {"editor": "editor", "photograph": "photographer", "art": "artist", "cover": "cover_artist"}
+PAGES_LIMIT = 50
+
+
+def record_paths(volumes):
+    """{static page file: CE path} for every volume and issue page a record replaces."""
+    out = {}
+    for volume in volumes:
+        number = volume["volume"]
+        base = f"publications/{IDENTIFIER}/volumes/{number}"
+        out[f"omphalina/volume-{number}/index.html"] = base
+        for issue in volume["issues"]:
+            out[f"omphalina/volume-{number}/issue-{issue['issue']}.html"] = f"{base}/issues/{issue['issue']}"
+    return out
+
+
+def _plain(text):
+    return re.sub(r"\W+", "", str(text).lower())
+
+
+def _date(issue):
+    value = str(issue.get("date") or "")
+    return f"{value}-01" if re.fullmatch(r"\d{4}-\d{2}", value) else (value or None)
+
+
+def _published_at(date, stamp):
+    """Published when the issue is dated, never later than the source commit."""
+    if not date:
+        return stamp
+    then = f"{date}T12:00:00+00:00"
+    return then if dt.datetime.fromisoformat(then) <= dt.datetime.fromisoformat(stamp.replace("Z", "+00:00")) else stamp
+
+
+def page_list(pages):
+    """'4, 7-9': sorted page numbers with runs joined, cut at a whole entry to fit the field."""
+    runs = []
+    for page in sorted(set(pages)):
+        if runs and page == runs[-1][1] + 1:
+            runs[-1][1] = page
+        else:
+            runs.append([page, page])
+    out = ""
+    for first, last in runs:
+        entry = str(first) if first == last else f"{first}-{last}"
+        joined = f"{out}, {entry}" if out else entry
+        if len(joined) > PAGES_LIMIT:
+            return out, True
+        out = joined
+    return out, False
+
+
+def _articles(contents, rows):
+    """Contents lines in order, each with the credit rows that name it."""
+    articles = [{"line": line, "rows": []} for line in contents]
+    for row in (r for r in rows if r.get("role") == "author" and r.get("title")):
+        wanted = _plain(row["title"])
+        match = next((a for a in articles if _plain(a["line"]).startswith(wanted)), None)
+        if not match:
+            match = {"line": row["title"], "rows": []}
+            articles.append(match)
+        match["rows"].append(row)
+    return articles
+
+
+def _title(article, by_name):
+    """The line without its byline once everyone in the byline is credited; otherwise the line as written."""
+    line, rows = article["line"], article["rows"]
+    if not rows or any(row["name"] not in by_name for row in rows):
+        return line
+    title = rows[0]["title"]
+    byline = line[len(title):] if _plain(line).startswith(_plain(title)) else ""
+    rest = _plain(byline)
+    if not rest.startswith("by"):
+        return line
+    rest = rest[2:]
+    credited = {by_name[row["name"]] for row in rows}
+    names = [name for name, slug in by_name.items() if slug in credited]  # a byline may use any of their names
+    for name in sorted(names, key=len, reverse=True):
+        rest = rest.replace(_plain(name), "")
+    return title if rest.replace("and", "") == "" else line
+
+
+def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps, blobs, file_entry, register_blob):
+    """Return ({'records/x.yml': (type, [records])}, authorship records)."""
+    if not site.omphalina:
+        return {}, []
+    by_name, unlisted = people
+    details = _read(site, "layout/omphalina-details.yml")
+    credits = _read(site, "layout/contributor-credits.yml")
+    owner = site.meta["organization"]["legal_name"]
+    volumes, issues, articles, authorships = [], [], [], []
+    seen, unmatched, skipped_roles, cut = set(), set(), 0, 0
+
+    def credit(name, role, kind, key, position, pages=None):
+        attrs = {"role": role, "contribution_type": "content"}
+        if pages:
+            attrs["pages"] = pages
+        authorships.append(record(f"{by_name[name]}/{key}/{role}", attrs,
+                                  refs={"author": ref("person", by_name[name]), "authorable": ref(kind, key)},
+                                  position=position))
+
+    for volume in site.omphalina:
+        number = volume["volume"]
+        volume_key = f"{IDENTIFIER}-{number}"
+        volumes.append(record(volume_key, {"number": number, "year": volume["year"]},
+                              refs={"publication": ref("publication", IDENTIFIER)}))
+        for issue in volume["issues"]:
+            source_key = f"{number}-{issue['issue']}"
+            key = f"{IDENTIFIER}-{source_key}"
+            extra, rows = details.get(source_key) or {}, credits.get(source_key) or []
+            date = _date(issue)
+            attrs = {"number": issue["issue"], "privacy": "public", "published_at": _published_at(date, stamp)}
+            if date:
+                attrs["issue_date"] = date
+            if extra.get("pages"):
+                attrs["page_count"] = extra["pages"]
+            refs = {"volume": ref("publication_volume", volume_key)}
+            pdf = uploads_by_path.get(issue["pdf"])
+            if pdf:
+                refs["upload"] = ref("upload", pdf["slug"])
+            else:
+                gaps.add(3, "issue-without-pdf", "Issue PDF is not an available upload")
+            files = []
+            cover = issue.get("thumb") or f"images/omphalina/covers/volume-{number}-issue-{issue['issue']}.jpg"
+            if cover in uploads_by_path:
+                files.append(file_entry(uploads_by_path[cover], "cover_image"))
+                register_blob(blobs, uploads_by_path[cover], owner)
+            issues.append(record(key, attrs, {"en": {"title": sitelib.issue_label(number, issue["issue"], volume["year"])}},
+                                 refs, files=files or None))
+
+            grouped = {}
+            for row in rows:
+                name, role = row.get("name"), row.get("role")
+                if not name or name in unlisted:
+                    continue
+                if role != "author" and role not in ISSUE_ROLES:
+                    skipped_roles += 1
+                    continue
+                if name not in by_name:
+                    unmatched.add(f"{name} ({source_key})")
+                    continue
+                if role in ISSUE_ROLES:
+                    pages = grouped.setdefault((name, ISSUE_ROLES[role]), [])
+                    if str(row.get("page") or "").isdigit():
+                        pages.append(int(row["page"]))
+            for position, ((name, role), pages) in enumerate(grouped.items()):
+                text, was_cut = page_list(pages)
+                cut += was_cut
+                credit(name, role, "publication_issue", key, position, text or None)
+
+            for position, article in enumerate(_articles(extra.get("contents") or [], rows)):
+                article_key = f"{key}-{position + 1:02d}"
+                attrs = {"position": position}
+                start = next((r["page"] for r in article["rows"] if str(r.get("page") or "").isdigit()), None)
+                if start and int(start) > 0:
+                    attrs["start_page"] = int(start)
+                articles.append(record(article_key, attrs, {"en": {"title": _title(article, by_name)}},
+                                       {"issue": ref("publication_issue", key)}, position=position))
+                order = 0
+                for row in article["rows"]:
+                    if row["name"] in by_name and (row["name"], article_key) not in seen:
+                        seen.add((row["name"], article_key))
+                        credit(row["name"], "author", "publication_article", article_key, order)
+                        order += 1
+
+    if unmatched:
+        gaps.add(4, "credit-unmatched", "Credits with no listed contributor (bare surnames are not guessed): "
+                 + "; ".join(sorted(unmatched)), len(unmatched))
+    if skipped_roles:
+        gaps.add(4, "credit-role-unknown", "Credits whose role the source could not read are not carried", skipped_roles)
+    if cut:
+        gaps.add(2, "credit-pages-cut", "Page lists longer than the credit's pages field are cut", cut)
+    first = min((r["attributes"]["published_at"] for r in issues), default=stamp)
+    index = next((p for f, p in site.pages.items() if f == "omphalina.html"), {})
+    texts = {"title": index.get("name") or "Omphalina"}
+    if index.get("description"):
+        texts["description"] = index["description"]
+    publication = record(IDENTIFIER, {"privacy": "public", "published_at": first}, {"en": texts},
+                         {"community": ref("community", community_key)})
+    files = {"records/publications.yml": ("publication", [publication]),
+             "records/publication_volumes.yml": ("publication_volume", volumes),
+             "records/publication_issues.yml": ("publication_issue", issues)}
+    if articles:
+        files["records/publication_articles.yml"] = ("publication_article", articles)
+    return files, authorships
+
+
+def _read(site, rel):
+    return (sitelib.read_yaml(site.root, rel) or {}) if os.path.exists(os.path.join(site.root, rel)) else {}

@@ -137,7 +137,7 @@ def test_cli_dry_run_writes_nothing(site_root, tmp_path, capsys):
     out = tmp_path / "pk"
     assert seed_packet.main(["--root", site_root, "--out", str(out), "--dry-run"]) == 0
     assert not out.exists()
-    assert json.loads(capsys.readouterr().out)["blobs"] == 5
+    assert json.loads(capsys.readouterr().out)["blobs"] == 7
 
 
 def test_cli_writes_packet_with_hardlinked_blobs(site_root, tmp_path):
