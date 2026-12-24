@@ -8,7 +8,9 @@ from foray_ce import theme
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "platform_theme.json"
 PAIRS = [("primary_text", "primary"), ("navbar_link", "navbar_bg"), ("footer_link", "footer_bg"),
-         ("body_text", "band"), ("link", "band")]
+         ("body_text", "band"), ("link", "band"),
+         ("secondary_text", "secondary"), ("nav_active_text", "nav_active_bg"), ("section_nav_text", "section_nav_bg")]
+CHOICES = {"font", "heading_size", "email_link_icon", "content_width", "header_layout"}
 
 
 def luminance(hex_color):
@@ -28,7 +30,7 @@ def test_tokens_are_hex_and_known_font():
     theme = json.loads(DATA.read_text())["theme"]
     assert theme["font"] == "tahoma"
     for key, value in theme.items():
-        if key != "font":
+        if key not in CHOICES:
             assert re.fullmatch(r"#[0-9a-f]{6}", value), key
 
 
@@ -43,10 +45,16 @@ def test_platform_css_is_current_and_leaves_page_chrome_to_ce():
     assert css == theme.build(theme.SOURCE.read_text(encoding="utf-8")), "run scripts/ce/foray_ce/theme.py"
     for chrome in (".site-footer", ".page-breadcrumb", "\nbody {"):
         assert chrome not in css
-    # The only menu rules are the weight, how the site marks the current page, and the name the banner repeats.
-    assert all(any(k in line for k in (".active", "aria-current", "font-weight: 600", "::before", "#top-nav .navbar-brand")) for line in css.splitlines() if ".navbar" in line)
+    # The theme colours the current item and draws the header; only weight, shape and one exception remain.
+    assert all(any(k in line for k in ("foray-poster", "font-weight: 600", "::before")) for line in css.splitlines() if ".navbar" in line)
     assert 'main a[href^="http"]:where' in css
     assert "\na[target=" not in css
+
+
+def test_header_data_lists_the_social_accounts():
+    header = json.loads(theme.HEADER_TARGET.read_text(encoding="utf-8"))
+    assert header["banner"]
+    assert [s["platform_name"] for s in header["social"]] == ["Facebook", "Instagram", "Flickr"]
 
 
 def test_a_renamed_section_fails_loudly():

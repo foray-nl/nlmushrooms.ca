@@ -1,10 +1,11 @@
-"""The platform's look that a seed packet cannot carry: a stylesheet and the banner above the CE header.
+"""The platform's look that a seed packet cannot carry: a stylesheet and the banner header's data.
 
-    python3 scripts/ce/foray_ce/theme.py     rewrites scripts/ce/data/platform.css and header_slot.html
+    python3 scripts/ce/foray_ce/theme.py     rewrites scripts/ce/data/platform.css and header.json
 
-The stylesheet is the content styles of assets/styles/site.css plus the banner's. Navigation, breadcrumb and footer
+The stylesheet is the content styles of assets/styles/site.css plus CE-specific layout. Header, navigation, breadcrumb and footer
 belong to CE and take their colours from data/platform_theme.json. scripts/ce/apply_platform_look.rb applies all three.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -12,37 +13,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / "assets/styles/site.css"
 TARGET = ROOT / "scripts/ce/data/platform.css"
-SLOT_TARGET = ROOT / "scripts/ce/data/header_slot.html"
-# Not copied from site.css: its rules target every <header>, which would restyle CE's own.
-BANNER_CSS = """/* Banner and social links above the CE header */
-.site-banner { position: relative; text-align: center; padding: 1.5rem 1rem 1rem; background: #f5f5f5; }
-.site-banner img { max-width: 100%; height: auto; border-radius: 8px; }
-.site-banner .social-links ul { display: flex; justify-content: center; gap: 0.6rem; list-style: none; margin: 0.75rem 0 0; padding: 0; }
-.site-banner .social-link { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #243542; color: #fff; font-size: 1.3rem; text-decoration: none; }
-.site-banner .social-link:hover, .site-banner .social-link:focus-visible { background: #ee722a; color: #fff; }
-.site-banner .social-link:focus-visible { outline: 3px solid #243542; outline-offset: 2px; }
-@media (min-width: 1240px) {
-  .site-banner .social-links { position: absolute; top: 1.5rem; right: 1.5rem; }
-  .site-banner .social-links ul { margin: 0; flex-direction: column; }
-}
-"""
+HEADER_TARGET = ROOT / "scripts/ce/data/header.json"
 # What site.css does with <main> and element rules, restated for CE's page container.
 PAGE_CSS = """/* Type, matching the site */
 body, h1, h2, h3, h4, h5, h6, p, li, a, .nav-link { font-family: "Tahoma", Arial, sans-serif; letter-spacing: normal; }
 h1, h2, h3, h4 { font-weight: 700; line-height: normal; }
-:where(#page-container) h1 { font-size: 2rem; }
-:where(#page-container) h2 { font-size: 1.5rem; }
-:where(#page-container) h3 { font-size: 1.17rem; }
 :where(#page-container) p { line-height: normal; }
 :where(#page-container) :is(p, li) { color: #222; }
-/* Menu: the site marks the current page, and the menu holding it, with an orange pill */
+/* Menu: the site's weight and pill shape; the theme colours the current item */
 header .navbar .navbar-nav .nav-link { font-weight: 600; border-radius: 4px; padding: 0.4em 0.8em; }
-header .navbar .navbar-nav .nav-link.active { border-bottom-color: transparent; }
 header .navbar .navbar-nav .nav-link::before, header .navbar .navbar-nav .nav-link:not(.dropdown-toggle)::after { content: none; }
-header .navbar .navbar-nav .nav-link:hover, header .navbar .navbar-nav .nav-link:focus-visible, header .navbar .navbar-nav .nav-link[aria-current="page"], header .navbar .navbar-nav .nav-link.active { background: #b8480f; color: #fff; text-decoration: none; border-bottom-color: transparent; }
-header .navbar .dropdown-item[aria-current="page"] { background: #b8480f; color: #fff; }
 /* The site highlights no menu on a foray year page (the ones with a poster) */
-body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.active:not([aria-current]):not(:hover):not(:focus-visible) { background: transparent; }
+body:has(#page-container > .foray-poster) #main-nav .navbar .navbar-nav .nav-link.active:not([aria-current]):not(:hover):not(:focus-visible) { background: transparent; }
 #page-container .trix-content li { margin: 0; }
 /* Issue covers: a small picture with its text beside it */
 .content-block.issue-cover img { max-width: 12rem; height: auto; }
@@ -79,9 +61,6 @@ body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.a
 @media (min-width: 600px) {
   #page-container > .home-book .trix-content p:has(> img:only-child) { float: right; margin: 0 0 0.75rem 1rem; }
 }
-/* The banner already names the organisation: keep the account row slim, the name stays for screen readers */
-header #top-nav { justify-content: flex-end !important; padding-bottom: 0; }
-header #top-nav .navbar-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Foray cards: link-coloured, underlined year. CE's card title does not follow the theme link colour yet. */
 .events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
 /* Foray year pages: poster beside the text */
@@ -117,11 +96,11 @@ def build(css):
     kept = "\n".join(text for title, text in found if title.startswith(SECTIONS))
     kept = kept.replace("main.page a.", "main a.")
     header = "/* Generated by scripts/ce/foray_ce/theme.py from assets/styles/site.css. Do not edit by hand. */\n"
-    return header + ICON_LINK.sub("main a", kept) + "\n" + PAGE_CSS + BANNER_CSS
+    return header + ICON_LINK.sub("main a", kept) + "\n" + PAGE_CSS
 
 
-def build_slot(root):
-    """The header slot markup, with the banner pointing at its upload."""
+def build_header(root):
+    """The banner upload and social links that the platform's banner header shows."""
     sys.path.insert(0, str(root / "scripts/ce"))
     from foray_ce import blocks, chrome, inventory, site
 
@@ -130,9 +109,9 @@ def build_slot(root):
     banner = blocks.resolver(inventory.build(foray, hash_files=False))(header.banner[0])
     if not banner:
         raise ValueError(f"banner {header.banner[0]} is not an available file")
-    return chrome.header_slot(header, f"/f/{banner['slug']}")
+    return chrome.header_data(header, banner["slug"])
 
 
 if __name__ == "__main__":
     TARGET.write_text(build(SOURCE.read_text(encoding="utf-8")), encoding="utf-8")
-    SLOT_TARGET.write_text(build_slot(ROOT), encoding="utf-8")
+    HEADER_TARGET.write_text(json.dumps(build_header(ROOT), indent=2) + "\n", encoding="utf-8")

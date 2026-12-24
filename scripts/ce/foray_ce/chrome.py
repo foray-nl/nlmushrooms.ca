@@ -1,5 +1,4 @@
 """The static site's header: its menu tree and its banner with social links, read from the built home page."""
-from html import escape
 from html.parser import HTMLParser
 
 
@@ -52,11 +51,10 @@ def read(html):
     return parser
 
 
-def header_slot(header, banner_url):
-    """Markup for the CE platform's "above header" content slot: the banner and the social links."""
-    links = "".join(
-        f'<li><a class="social-link" href="{escape(s["href"])}" target="_blank" rel="noopener noreferrer" '
-        f'title="{escape(s["label"])}" aria-label="{escape(s["label"])}">'
-        f'<i class="{escape(s["icon"])}" aria-hidden="true"></i></a></li>' for s in header.social)
-    return (f'<div class="site-banner"><img src="{escape(banner_url)}" alt="{escape(header.banner[1])}">'
-            f'<div class="social-links"><ul>{links}</ul></div></div>\n')
+def header_data(header, banner_slug):
+    """The banner upload's identifier and the social accounts ("Facebook: ForayNL" style labels)."""
+    social = []
+    for link in header.social:
+        network, _, handle = link["label"].split(" (")[0].partition(": ")
+        social.append({"platform_name": network, "handle": handle, "url": link["href"]})
+    return {"banner": banner_slug, "social": social}
