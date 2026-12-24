@@ -85,7 +85,7 @@ header #top-nav .navbar-brand { position: absolute; width: 1px; height: 1px; ove
 /* Foray cards: link-coloured, underlined year. CE's card title does not follow the theme link colour yet. */
 .events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
 /* Breadcrumbs: the space the site leaves under them, a little more above a foray poster */
-.bt-breadcrumbs { margin-bottom: 0.8rem; }
+.bt-breadcrumbs { margin-bottom: 1.3rem; }
 #page-container:has(> .foray-poster) > .bt-breadcrumbs { margin-bottom: 1.5rem; }
 /* Foray year pages: poster beside the text */
 .content-block.foray-poster img { width: 100%; max-width: 25rem; height: auto; border-radius: 10px; }
