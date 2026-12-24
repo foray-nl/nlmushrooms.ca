@@ -306,3 +306,11 @@ def test_a_picture_inside_page_text_gets_its_own_upload():
     packet.add_inline_uploads(blocks, [item], recs, blobs, "Owner")
     assert [r["key"] for r in recs] == ["2025"]
     assert blobs["abc"]["source"] == "images/forays/2025.jpg"
+
+
+def test_a_card_whose_cover_is_already_an_upload_link_is_still_read_as_a_card():
+    markup = ('<li class="media-card"><div><h3>Volume 17</h3><p><a href="/en/omphalina/volume-17">Browse</a></p></div>'
+              '<img src="/f/covers-volume-17" alt="" width="600" height="777"></li>')
+    card = blocks.read_card(markup, lambda _src: None)
+    [(_kind, html)] = packet.card_parts(card, {}, None)
+    assert html.index('src="/f/covers-volume-17"') < html.index("<h3>Volume 17</h3>")

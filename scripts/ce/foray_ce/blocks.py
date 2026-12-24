@@ -96,7 +96,12 @@ def read_card(markup, resolve):
     reader = _CardReader()
     reader.feed(markup)
     reader.close()
-    if not reader.img or not resolve(reader.img.get("src") or ""):
+    if not reader.img:
+        return None
+    # A cover thumbnail already points at its upload; such a card is lifted only when it links to a page.
+    src = reader.img.get("src") or ""
+    linked_page = bool(reader.href) and not reader.href.startswith("/f/")
+    if not resolve(src) and not (src.startswith("/f/") and linked_page):
         return None
     t = {k: " ".join(v) for k, v in reader.texts.items()}
     label = t["label"] or (f"{t['title']}: {t['link']}" if t["title"] and t["link"] else t["title"] or t["link"])
