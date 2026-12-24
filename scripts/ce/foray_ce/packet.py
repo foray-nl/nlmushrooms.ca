@@ -95,7 +95,26 @@ def extract_body(html):
     return re.sub(r"<!-- layout:breadcrumb -->.*?<!-- /layout:breadcrumb -->", "", inner, flags=re.S).strip()
 
 
+# The static issue page's two tab panels, after clean_body has turned them into plain sections.
+TAB_PANE = re.compile(r'<div class="issue-section" id="(overview|contributors)"[^>]*>')
+
+
+def tab_segments(body):
+    """[(tab label or None, html)] in page order; the whole body unlabelled when the page has no tab panels."""
+    segments, done = [], 0
+    for pane in TAB_PANE.finditer(body):
+        inner, end = _element(body, pane.end(), "div")
+        segments += [(None, body[done:pane.start()]), (pane.group(1).capitalize(), inner)]
+        done = end
+    return [(label, html) for label, html in segments + [(None, body[done:])] if html.strip()]
+
+
 def _inner(html, pos, tag):
+    return _element(html, pos, tag)[0]
+
+
+def _element(html, pos, tag):
+    """(inner HTML, offset after the closing tag) of the element whose content starts at pos."""
     depth = 1
     for match in TAG.finditer(html, pos):
         name = match.group(2).lower()
@@ -103,8 +122,8 @@ def _inner(html, pos, tag):
             continue
         depth += -1 if match.group(1) else 1
         if depth == 0:
-            return html[pos:match.start()].strip()
-    return html[pos:].strip()
+            return html[pos:match.start()].strip(), match.end()
+    return html[pos:].strip(), len(html)
 
 
 def audit_body(html, page, gaps):
@@ -151,6 +170,17 @@ def build_uploads(site, uploads, gaps, blobs):
     if ods:
         gaps.add(2, "spreadsheet-upload", "Confirm Upload accepts .xlsx (species_lists/Omphalina contents.xlsx)", len(ods))
     return recs
+
+
+def add_inline_uploads(blocks, uploads, recs, blobs, owner):
+    """A picture inside page text, or a link to one, uses /f/<slug>, so it needs its own upload record."""
+    wanted = set(re.findall(r'(?:src|href)=\\?"/f/([A-Za-z0-9_.-]+)', json.dumps(blocks)))
+    have = {r["key"] for r in recs}
+    for item in uploads:
+        if item["status"] == "ok" and item["slug"] in wanted - have:
+            recs.append(record(item["slug"], {"privacy": "public"}, {"en": {"name": item["title"]}},
+                               files=[file_entry(item, "file")]))
+            register_blob(blobs, item, owner)
 
 
 def seo_title(site, file):
@@ -209,14 +239,21 @@ CONTAINERS = {"foray-directory": ("events", "all")}
 
 
 def card_parts(card, uploads_by_slug, gaps):
-    """A card that links to an upload is one FileDownload whose preview_image is the cover; otherwise a plain Image."""
+    """A card that links to an upload is one FileDownload whose preview_image is the cover. Any other card keeps its
+    title, text, link and picture as editable text."""
     slug = card.href[len("/f/"):].split("/")[0].split("?")[0] if card.href and card.href.startswith("/f/") else None
     if slug and slug in uploads_by_slug:
         return [("download", slug, card.label or uploads_by_slug[slug]["title"], card.text, card.image)]
+    if not (card.title or card.body or card.link_text):
+        return [("image", card.image)]
+    words = [f"<h3>{html.escape(card.title)}</h3>" if card.title else "", f"<p>{html.escape(card.body)}</p>" if card.body else ""]
     if card.href:
-        gaps.add(2, "image-link", "Image block has no link field, so a picture that linked to a page is a plain "
-                 "picture (needs link_url on Image)")
-    return [("image", card.image)]
+        words.append(f'<p><a href="{html.escape(card.href)}">{html.escape(card.link_text or card.title)}</a></p>')
+    width, height = card.size
+    size = f' width="{width}" height="{height}"' if width and height else ""
+    # The picture goes first: it floats beside its own card's words and starts below the card before.
+    words.insert(0, f'<p><img src="{html.escape(card.image.src)}" alt=""{size}></p>')
+    return [("html", "".join(words))]
 
 
 # The static "Read online" button opens a viewer that CE does not serve; the reader block takes its place.
@@ -352,34 +389,43 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         readers = []
         if page.get("generated"):
             body, readers = take_readers(body, file, resolve, gaps)
-            if 'class="nav nav-tabs"' in body:
-                gaps.add(2, "page-tabs", "No tabs block; tab panels are stacked sections")
             body = generatedlib.clean_body(body)
         if rewrite:
             body = rewrite(body, file)
         audit_body(body, file, gaps)
         position = 0
         if file == site.home:
-            parts = home_parts(body, resolve, all_slugs, gaps)
+            parts = [(None, part) for part in home_parts(body, resolve, all_slugs, gaps)]
         else:
             parts = []
-            for part in page_parts(body, file, resolve, uploads_by_slug, gaps, readers):
-                if part[0] == "html":
-                    parts.extend(editable_parts(part[1], resolve, all_slugs, gaps))
-                else:
-                    parts.append(part)
+            for label, segment in tab_segments(body):
+                for part in page_parts(segment, file, resolve, uploads_by_slug, gaps, readers):
+                    if part[0] == "html":
+                        parts.extend((label, p) for p in editable_parts(part[1], resolve, all_slugs, gaps))
+                    else:
+                        parts.append((label, part))
         # A foray year page shows its poster beside the text; the class lets the stylesheet place it there.
         poster = '<section class="poster"' in body
-        for index, part in enumerate(parts):
+        for index, (tab, part) in enumerate(parts):
             css_class = "foray-poster" if poster and index == 0 and part[0] == "image" else None
             if not css_class and part[0] in ("text", "image") and len(part) > 2:
                 css_class = part[2] or None
             bkey = emit_block(part, f"{key}.b{index}", blocks, shared, blobs, owner, resolve, css_class=css_class)
+            if tab:
+                label_tab(blocks, bkey, tab)
             page_blocks.append(record(f"{key}/{position}", {}, refs={"page": ref("page", key),
                                                                     "block": ref("content_block", bkey)},
                                       position=position))
             position += 1
     return pages, blocks, page_blocks
+
+
+def label_tab(blocks, bkey, label):
+    """Give a page's own block its tab label. A block shared between pages cannot carry one page's label."""
+    block = next(b for b in reversed(blocks) if b["key"] == bkey)
+    if not bkey.startswith("page/") and ".b" not in bkey:
+        raise ValueError(f"shared block {bkey} cannot take the tab label {label}")
+    block.setdefault("translations", {}).setdefault("en", {})["tab_label"] = label
 
 
 def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, css_class=None):
@@ -571,6 +617,7 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
     upload_recs = build_uploads(site, uploads, gaps, blobs)
     rewrite, link_report = linklib.make_rewriter(site, uploads, prefix, upload_template)
     pages, blocks, page_blocks = build_pages(site, uploads, gaps, blobs, rewrite)
+    add_inline_uploads(blocks, uploads, upload_recs, blobs, site.meta["organization"]["legal_name"])
     gaps.add(4, "links-rewritten", "Relative page and file links were rewritten to CE paths at build time",
              len(link_report.rewritten))
     if link_report.unresolved:

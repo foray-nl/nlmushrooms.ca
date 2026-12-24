@@ -48,9 +48,13 @@ body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.a
 .content-block.issue-cover img { max-width: 12rem; height: auto; }
 @media (min-width: 768px) {
   #page-container > .content-block.issue-cover { float: left; margin: 0 1.5rem 1rem 0 !important; width: 12rem; }
+  /* The issue tabs start below the floated cover, as on the old page. */
+  #page-container > .page-block-tabs { clear: both; }
   /* What follows the reader starts below the cover, not beside it */
   #page-container > .content_pdf_reader_block ~ .content-block { clear: both; }
   #page-container > :not([class*="home-"]) .trix-content p:has(> img:only-child) { float: left; clear: both; margin-right: 1.5rem; }
+  /* A floated picture stays inside its own block, so the next card starts below it */
+  #page-container > :not([class*="home-"]) .trix-content:has(p > img:only-child) { display: flow-root; }
 }
 /* Text saved in the editor becomes plain divs: keep paragraph spacing */
 #page-container .trix-content > div { margin-bottom: 1rem; }
@@ -71,8 +75,17 @@ body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.a
   #page-container > .home-book { grid-area: book; }
   #page-container > .home-photo { grid-area: photo; }
 }
-/* Past forays cards show the whole poster */
-.events-block-collection .card-img-top { object-fit: contain !important; height: auto !important; width: 100% !important; }
+/* The book cover sits to the right of the order details */
+@media (min-width: 600px) {
+  #page-container > .home-book .trix-content p:has(> img:only-child) { float: right; margin: 0 0 0.75rem 1rem; }
+}
+/* The banner already names the organisation: keep the account row slim, the name stays for screen readers */
+header #top-nav { justify-content: flex-end !important; padding-bottom: 0; }
+header #top-nav .navbar-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Past forays cards: the whole poster, the year, the place and the dates, as on the site */
+.events-block-collection .card-img-top { object-fit: contain !important; height: auto !important; width: 100% !important; max-height: none !important; max-width: none !important; }
+.events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
+.events-block-collection :is(.event-hosts, .card-title ~ .badge, .event-datetime .badge) { display: none !important; }
 /* Section menu: a row above the page, not a side column */
 .row:has(> #sidebar_nav) > div { width: 100%; }
 .row > #sidebar_nav { order: -1; }

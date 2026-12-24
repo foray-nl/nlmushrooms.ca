@@ -5,7 +5,7 @@ import pytest
 import yaml
 
 import seed_packet
-from foray_ce import editor, inventory, packet, site
+from foray_ce import blocks, editor, inventory, packet, site
 from conftest import write
 
 
@@ -285,3 +285,24 @@ def test_a_cover_class_stays_on_the_cover_and_off_the_text_around_it():
     classes = {(kind, rest[0]): rest[-1] for kind, *rest in segments}
     assert classes[("image", "a.jpg")] == ["issue-cover"]
     assert [c for (kind, _), c in classes.items() if kind == "text"] == [[], []]
+
+
+def test_a_card_linking_to_a_page_keeps_its_words():
+    card = blocks.Card(blocks.Image("images/forays/2025.jpg", "Poster", None), "/en/omphalina/volume-17/issue-1",
+                       "2025: Report", "", title="2025", link_text="Report", body="Pinchgut Lake",
+                       size=("420", "544"))
+    [(kind, html)] = packet.card_parts(card, {}, None)
+    assert kind == "html"
+    assert "<h3>2025</h3><p>Pinchgut Lake</p>" in html
+    assert '<a href="/en/omphalina/volume-17/issue-1">Report</a>' in html
+
+
+def test_a_picture_inside_page_text_gets_its_own_upload():
+    item = {"slug": "2025", "status": "ok", "title": "Poster", "path": "images/forays/2025.jpg", "sha256": "abc", "filename": "2025.jpg",
+            "size": 10, "content_type": "image/jpeg"}
+    blocks = [{"key": "b", "translations": {"en": {"content": '<p><img src="/f/2025" alt=""></p>'}}}]
+    recs, blobs = [], {}
+    packet.add_inline_uploads(blocks, [item], recs, blobs, "Owner")
+    packet.add_inline_uploads(blocks, [item], recs, blobs, "Owner")
+    assert [r["key"] for r in recs] == ["2025"]
+    assert blobs["abc"]["source"] == "images/forays/2025.jpg"

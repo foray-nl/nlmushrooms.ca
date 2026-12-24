@@ -39,8 +39,11 @@ class Image:
 class Card:
     """A card (cover image, label, optional title, text and one link) lifted whole out of a list of cards."""
 
-    def __init__(self, image, href, label, text):
+    def __init__(self, image, href, label, text, **shown):
         self.image, self.href, self.label, self.text = image, href, label, text
+        # The card's own words and picture size, for a card that stays as text on the page.
+        self.title, self.link_text = shown.get("title", ""), shown.get("link_text", "")
+        self.body, self.size = shown.get("body", ""), shown.get("size", (None, None))
 
 
 class _CardReader(HTMLParser):
@@ -98,7 +101,9 @@ def read_card(markup, resolve):
     t = {k: " ".join(v) for k, v in reader.texts.items()}
     label = t["label"] or (f"{t['title']}: {t['link']}" if t["title"] and t["link"] else t["title"] or t["link"])
     image = Image(reader.img.get("src"), reader.img.get("alt") or "", None)
-    return Card(image, reader.href, label, t["text"] if t["label"] == "" else "")
+    return Card(image, reader.href, label, t["text"] if t["label"] == "" else "",
+                title=t["title"] or t["label"], link_text=t["link"], body=t["text"],
+                size=(reader.img.get("width"), reader.img.get("height")))
 
 
 def lift_cards(html, resolve, lifted):
