@@ -241,9 +241,11 @@ def home_parts(body, resolve, uploads_by_slug, gaps):
 CONTAINERS = {"foray-directory": ("events", "all")}
 
 
-def card_parts(card, uploads_by_slug, gaps):
-    """A card that links to an upload is one FileDownload whose preview_image is the cover. Any other card keeps its
-    title, text, link and picture as editable text."""
+def card_parts(card, uploads_by_slug, gaps, resolve=lambda _src: None):
+    """A card with a title and a named link is a Card block. A bare cover linking to an upload is one FileDownload.
+    Any other card keeps its title, text, link and picture as editable text."""
+    if card.title and card.link_text and card.href and resolve(card.image.src):
+        return [("card_block", card)]
     slug = card.href[len("/f/"):].split("/")[0].split("?")[0] if card.href and card.href.startswith("/f/") else None
     if slug and slug in uploads_by_slug:
         return [("download", slug, card.label or uploads_by_slug[slug]["title"], card.text, card.image)]
@@ -290,7 +292,7 @@ def page_parts(body, page, resolve, uploads_by_slug, gaps, lifted=None):
     for part in blocklib.split(body, resolve, CONTAINERS, lifted):
         kind, value = part[0], part[1]
         if kind == "card":
-            parts.extend(card_parts(value, uploads_by_slug, gaps))
+            parts.extend(card_parts(value, uploads_by_slug, gaps, resolve))
             continue
         if kind != "image":
             parts.append(part)
@@ -381,7 +383,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         texts = {"title": page.get("title") or page["name"]}
         # CE appends the platform name, so the search title carries only the page and its sections.
         section_title = seo_title(site, file).removesuffix(f" | {site.meta['name']}")
-        if file != site.home and section_title != texts["title"]:
+        if section_title != texts["title"]:
             texts["seo_title"] = section_title
         refs = {"community": ref("community", COMMUNITY_KEY)}
         section = section_of(site, file)
@@ -437,6 +439,15 @@ def label_tab(blocks, bkey, label):
 def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, css_class=None):
     """Append the block record(s) for one part; return the key of the block the page should show."""
     kind = part[0]
+    if kind == "card_block":
+        card = part[1]
+        item = resolve(card.image.src)
+        register_blob(blobs, item, owner)
+        fields = {"heading": card.title, "link_url": card.href, "link_label": card.link_text,
+                  **({"body_text": card.body} if card.body else {})}
+        blocks.append(record(bkey, {"type": "BetterTogether::Content::CardBlock", "privacy": "public",
+                                    "visible": True}, {"en": fields}, files=[file_entry(item, "media")]))
+        return bkey
     if kind == "reader":
         blocks.append(record(bkey, {"type": "BetterTogether::Content::PdfReaderBlock", "privacy": "public",
                                     "visible": True}, {"en": {"label": part[2]}},
@@ -545,7 +556,7 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
     return areas, items
 
 
-STATUS = {"held": "confirmed", "cancelled": "cancelled", "not_held": "cancelled"}
+STATUS = {"held": "confirmed", "cancelled": "cancelled", "not_held": "not_held"}
 ZONE = ZoneInfo("America/St_Johns")
 
 
@@ -576,8 +587,27 @@ def event_description(foray):
     return " ".join(lines)
 
 
-def build_events(site, uploads_by_path, gaps, blobs):
+FORAY_CARD_LINKS = re.compile(r'<li class="foray-card" id="foray-(\d{4})">.*?</li>', re.S)
+
+
+def foray_links(site, rewrite):
+    """Year -> the links under that year's card on the Past Forays page (its report, mostly), rewritten for CE."""
+    path = os.path.join(site.root, "past_forays.html")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        cards = FORAY_CARD_LINKS.finditer(handle.read())
+    found = {}
+    for card in cards:
+        links = re.search(r'<p class="foray-links">(.*?)</p>', card.group(0), re.S)
+        if links:
+            found[int(card.group(1))] = rewrite(links.group(1).strip(), "past_forays.html")
+    return found
+
+
+def build_events(site, uploads_by_path, gaps, blobs, rewrite=None):
     recs, seen = [], {}
+    links = foray_links(site, rewrite or (lambda text, _page: text))
     for foray in site.forays:
         seen[foray["year"]] = seen.get(foray["year"], 0) + 1
         key = f"foray-{foray['year']}" + (f"-{seen[foray['year']]}" if seen[foray["year"]] > 1 else "")
@@ -588,6 +618,10 @@ def build_events(site, uploads_by_path, gaps, blobs):
             attrs["place_name"] = where
         tr = {"name": foray["name"]}
         description = event_description(foray)
+        # A year with two forays has one report link, on the first.
+        if seen[foray["year"]] == 1 and foray["year"] in links:
+            words = f"<div>{html.escape(description, quote=False)}</div>" if description else ""
+            description = f"{words}<div>{links[foray['year']]}</div>"
         if description:
             tr["description"] = description
         refs = {}
@@ -605,8 +639,6 @@ def build_events(site, uploads_by_path, gaps, blobs):
             register_blob(blobs, up, site.meta["organization"]["legal_name"])
         elif art:
             gaps.add(4, "event-card_art-unresolved", f"card_art {art} is not an inventoried upload (missing file)")
-        if foray.get("report"):
-            gaps.add(2, "event-report-ref", "Event has no report link; the report is linked from the foray page")
         recs.append(record(key, attrs, {"en": tr}, refs or None, files=files or None))
     return recs
 
@@ -661,7 +693,7 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
                  "interactive link walk: " + ", ".join(sorted({u for _p, u in link_report.unresolved})[:8]) + " ...",
                  len(link_report.unresolved))
     areas, items = build_navigation(site, gaps, rewrite, prefix)
-    events = build_events(site, by_path, gaps, blobs)
+    events = build_events(site, by_path, gaps, blobs, rewrite)
     persons, by_name, unlisted = peoplelib.build(site, record, gaps)
     publication_files, authorships = publicationlib.build(
         site, record, ref, by_path, (by_name, unlisted), COMMUNITY_KEY, source_commit(site.root)[1], gaps, blobs,

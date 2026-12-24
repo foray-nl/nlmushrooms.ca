@@ -54,7 +54,7 @@
 main.page { display: block; max-width: 860px; }
 main.page .content { min-width: 0; }
 main.page address { font-style: normal; margin: 0 0 1em; }
-main.page a { color: #b8480f; }
+main.page a { color: var(--bs-link-color); }
 .history { margin-top: 2rem; }
 .history h2 { font-size: 1.4em; }
 .history h3 { margin: 1.4em 0 0.3em; font-size: 1.1em; }
@@ -68,24 +68,24 @@ main.page a { color: #b8480f; }
 .history .source { margin-top: 1.5em; font-size: 0.9em; column-span: all; }
 /* Past Forays directory and report list */
 .foray-directory { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-.foray-card { display: flex; flex-direction: column; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; overflow: hidden; }
-.foray-card img { display: block; width: 100%; height: auto; aspect-ratio: 420 / 544; object-fit: cover; object-position: top; background: #f5f5f5; }
+.foray-card { display: flex; flex-direction: column; border: 1px solid var(--bs-border-color); border-radius: 6px; background: var(--bs-body-bg); overflow: hidden; }
+.foray-card img { display: block; width: 100%; height: auto; aspect-ratio: 420 / 544; object-fit: cover; object-position: top; background: var(--bs-tertiary-bg); }
 .foray-card-body { padding: 0.75rem 1rem 1rem; }
 .foray-card h3 { margin: 0 0 0.4rem; font-size: 1.15em; }
 .foray-card p { margin: 0 0 0.4rem; }
-.foray-place { color: #243542; }
+.foray-place { color: var(--bs-emphasis-color); }
 .foray-dates { font-weight: 600; }
 .foray-status { font-style: italic; }
-.foray-records a { color: #b8480f; }
-.foray-record-image { display: block; width: 100%; max-width: 320px; height: auto; margin: 1rem 0; border: 1px solid #d9d9d9; border-radius: 6px; }
+.foray-records a { color: var(--bs-link-color); }
+.foray-record-image { display: block; width: 100%; max-width: 320px; height: auto; margin: 1rem 0; border: 1px solid var(--bs-border-color); border-radius: 6px; }
 /* Media card: text on the left, image on the right; the whole card is the link target */
 .report-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-.media-card { position: relative; display: flex; align-items: stretch; justify-content: space-between; gap: 1rem; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; overflow: hidden; }
+.media-card { position: relative; display: flex; align-items: stretch; justify-content: space-between; gap: 1rem; border: 1px solid var(--bs-border-color); border-radius: 6px; background: var(--bs-body-bg); overflow: hidden; }
 .media-card:hover, .media-card:focus-within { border-color: #ee722a; box-shadow: 0 2px 8px rgba(36, 53, 66, 0.15); }
 .media-card-body { padding: 0.9rem 0 0.9rem 1rem; min-width: 0; }
 .media-card h3 { margin: 0 0 0.3rem; font-size: 1.3em; }
 .media-card p { margin: 0 0 0.4rem; }
-.media-card-img { flex: 0 0 110px; width: 110px; height: auto; align-self: stretch; object-fit: cover; object-position: top; background: #f5f5f5; }
+.media-card-img { flex: 0 0 110px; width: 110px; height: auto; align-self: stretch; object-fit: cover; object-position: top; background: var(--bs-tertiary-bg); }
 .stretched-link::after { content: ""; position: absolute; inset: 0; }
 /* science.html: article lists */
 .science-list { list-style: none; padding-left: 0; }
@@ -100,34 +100,34 @@ main.page a { color: #b8480f; }
 /* Omphalina: issue cover grid, current issue, submission guidelines */
 .issue-rows { list-style: none; margin: 1rem 0; padding: 0; }
 .issue-row, .issue-head { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
-.issue-row { padding: 1.5rem 0; border-top: 1px solid #d9d9d9; }
+.issue-row { padding: 1.5rem 0; border-top: 1px solid var(--bs-border-color); }
 .issue-row > div, .issue-head > div { flex: 1 1 16rem; }
 .issue-row h2 { margin-top: 0; font-size: 1.25rem; }
 .issue-cover { display: block; flex: 0 1 11rem; }
 .issue-head .issue-cover { flex-basis: 18rem; }
-.issue-cover img { display: block; width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; background: #f5f5f5; }
+.issue-cover img { display: block; width: 100%; height: auto; border: 1px solid var(--bs-border-color); border-radius: 4px; background: var(--bs-tertiary-bg); }
 .issue-cover:hover img, .issue-cover:focus-visible img { border-color: #ee722a; box-shadow: 0 2px 8px rgba(36, 53, 66, 0.2); }
-.issue-meta { color: #4a5a66; }
+.issue-meta { color: var(--bs-secondary-color); }
 .issue-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
-.issue-facts dt { font-weight: 600; color: #243542; }
+.issue-facts dt { font-weight: 600; color: var(--bs-emphasis-color); }
 .issue-facts dd { margin: 0; }
 .issue-actions a { margin-right: 1.25rem; }
 .issue-button { display: inline-block; margin-right: 1rem; padding: 0.5rem 1rem; border: 2px solid #243542; border-radius: 4px; font-weight: 600; text-decoration: none; }
-button.issue-button { background: #fff; cursor: pointer; font: inherit; font-weight: 600; color: #243542; }
+button.issue-button { background: var(--bs-body-bg); cursor: pointer; font: inherit; font-weight: 600; color: var(--bs-emphasis-color); }
 .issue-button { margin-bottom: 0.5rem; }
 main a.issue-button-primary, main a.issue-button-primary:hover, main a.issue-button-primary:focus-visible { background: #243542; color: #fff; }
 /* max-height is the frame (85vh) plus the button row: it animates in every browser, unlike grid row sizes. */
 .pdf-reader { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.45s ease, visibility 0.45s; }
 .pdf-reader.is-open { max-height: calc(85vh + 8rem); visibility: visible; }
 .pdf-reader p { margin-top: 1.5rem; }
-.pdf-reader iframe { box-sizing: border-box; display: block; width: 100%; height: 85vh; border: 1px solid #d9d9d9; border-radius: 4px; }
+.pdf-reader iframe { box-sizing: border-box; display: block; width: 100%; height: 85vh; border: 1px solid var(--bs-border-color); border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .pdf-reader { transition: none; } }
 .issue-toc li { margin-bottom: 0.3rem; }
 .issue-pager { display: flex; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
 .issue-pager .pager-next { margin-left: auto; }
 .current-issue { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .current-issue > div { flex: 1 1 320px; min-width: 0; }
-.current-issue img { display: block; width: 240px; max-width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; }
+.current-issue img { display: block; width: 240px; max-width: 100%; height: auto; border: 1px solid var(--bs-border-color); border-radius: 4px; }
 .submission { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .submission > div { flex: 1 1 320px; min-width: 0; }
 .submission img { max-width: 100%; height: auto; }
@@ -145,7 +145,7 @@ main a.issue-button-primary, main a.issue-button-primary:hover, main a.issue-but
 .contributor-letters a { display: inline-block; margin-right: 0.5rem; font-weight: 600; }
 .contributions { margin: 1.5rem 0; }
 /* Tabs, page pictures and lists of work. */
-.contributions .nav-tabs .nav-link { color: #243542; font: inherit; font-weight: 600; }
+.contributions .nav-tabs .nav-link { color: var(--bs-emphasis-color); font: inherit; font-weight: 600; }
 .tab-count { display: inline-block; min-width: 1.6em; padding: 0 0.4em; border-radius: 1em; background: #243542; color: #fff; font-size: 0.85em; text-align: center; }
 .work-list, .work-grid { list-style: none; margin: 0 0 1.5rem; padding: 0; }
 .work-list > li { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
@@ -156,7 +156,7 @@ main a.issue-button-primary, main a.issue-button-primary:hover, main a.issue-but
 .work-picture { flex: 0 0 6rem; }
 .work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1rem; }
 .work-grid span { display: block; margin-top: 0.25rem; font-size: 0.85em; }
-.work-picture img, .work-grid img { display: block; width: 100%; height: auto; border: 1px solid #d9d9d9; border-radius: 4px; }
+.work-picture img, .work-grid img { display: block; width: 100%; height: auto; border: 1px solid var(--bs-border-color); border-radius: 4px; }
 .contributions.is-tabbed .tab-pane > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Link icons: opens in a new tab, leaves this site, or turns the reader on this page. Links that are only a picture or
    an icon get none. Shapes: Font Awesome Free 6.7.2 (CC BY 4.0, https://fontawesome.com/license/free). The external
@@ -172,7 +172,6 @@ main a[data-reader-page] { --link-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3
 body, h1, h2, h3, h4, h5, h6, p, li, a, .nav-link { font-family: "Tahoma", Arial, sans-serif; letter-spacing: normal; }
 h1, h2, h3, h4 { font-weight: 700; line-height: normal; }
 :where(#page-container) p { line-height: normal; }
-:where(#page-container) :is(p, li) { color: #222; }
 /* Menu: the site's weight and pill shape; the theme colours the current item */
 header .navbar .navbar-nav .nav-link { font-weight: 600; border-radius: 4px; padding: 0.4em 0.8em; }
 header .navbar .navbar-nav .nav-link::before, header .navbar .navbar-nav .nav-link:not(.dropdown-toggle)::after { content: none; }
@@ -194,10 +193,12 @@ body:has(#page-container > .foray-poster) #main-nav .navbar .navbar-nav .nav-lin
 /* Text saved in the editor becomes plain divs: keep paragraph spacing */
 #page-container .trix-content > div { margin-bottom: 1rem; }
 /* Home page panels: one block each, placed as the site places them */
-#page-container > [class*="home-"] { background: #ffa64c; color: #000; border: 1px solid #222; border-radius: 8px; padding: 1rem; margin: 0 !important; }
-#page-container > [class*="home-"] a { color: #1b2a6b; }
+#page-container > [class*="home-"] { border-radius: 8px; padding: 1rem; margin: 0 !important; }
+/* The orange panels keep black text in both colour modes; the picture panels follow the page. */
+#page-container > [class*="home-"]:not(.home-foray, .home-photo) { background: #ffa64c; border: 1px solid #222; color: #000; --bs-body-color: #000; --bs-emphasis-color: #000; --bs-heading-color: #000; }
+#page-container > [class*="home-"]:not(.home-foray, .home-photo) a { color: #1b2a6b; }
 #page-container > [class*="home-"] img { max-width: 100%; height: auto; }
-#page-container > .home-foray, #page-container > .home-photo { background: none; border: 0; padding: 0; }
+#page-container > .home-foray, #page-container > .home-photo { padding: 0; }
 #page-container > :is(.home-about, .home-foray) { text-align: center; }
 #page-container > .home-about .trix-content p:not(:has(img)) { text-align: justify; }
 #page-container:has(> .home-about) { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
@@ -215,7 +216,7 @@ body:has(#page-container > .foray-poster) #main-nav .navbar .navbar-nav .nav-lin
   #page-container > .home-book .trix-content p:has(> img:only-child) { float: right; margin: 0 0 0.75rem 1rem; }
 }
 /* Foray cards: link-coloured, underlined year. CE's card title does not follow the theme link colour yet. */
-.events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
+.events-block-collection .card-title a { color: var(--bs-link-color) !important; text-decoration: underline !important; }
 /* The host app's success colour is too light for white badge text, and themes have no success colour yet. */
 .text-bg-success { color: #10261c !important; }
 /* Foray year pages: poster beside the text */

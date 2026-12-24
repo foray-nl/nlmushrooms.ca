@@ -13,7 +13,7 @@ HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 BLOCKS = HEADINGS | {"p", "ul", "ol", "blockquote", "address", "dl", "div", "section", "article", "figure", "nav"}
 # Wrapper classes worth carrying onto a picture's block, so the stylesheet can still size it.
 LAYOUT_CLASSES = {"issue-cover"}
-SKIP_CLASSES = {"visually-hidden", "contributor-letters"}
+SKIP_CLASSES = {"visually-hidden"}
 
 
 class _Tree(HTMLParser):
@@ -83,8 +83,11 @@ class _Writer:
         inner = "".join(self.inline(k, in_list) for k in node["kids"])
         if tag == "a":
             href = node["attrs"].get("href") or ""
-            # Page anchors do not survive the editor; a PDF page number on a file link does.
-            href = href.split("#")[0] if href.startswith("/en/") else href
+            # Page anchors do not survive the editor, except the letter headings CE anchors itself; a PDF page
+            # number on a file link does.
+            if href.startswith("/en/") and "#letter-" not in href:
+                href = href.split("#")[0]
+            href = href.replace("#letter-", "#section-")
             return f'<a href="{escape(href)}">{inner.strip()}</a>' if href and inner.strip() else inner
         if tag in ("strong", "b"):
             return f"<strong>{inner}</strong>"
