@@ -317,3 +317,24 @@ def test_a_card_whose_cover_is_already_an_upload_link_is_still_read_as_a_card():
     card = blocks.read_card(markup, lambda _src: None)
     [(_kind, html)] = packet.card_parts(card, {}, None)
     assert html.index('src="/f/covers-volume-17"') < html.index("<h3>Volume 17</h3>")
+
+
+def test_a_titled_card_with_a_link_is_a_card_block():
+    card = blocks.Card(blocks.Image("images/forays/2007.jpg", "Cover", None), "/f/2007-report", "2007: Report", "",
+                       title="2007", link_text="Report (PDF)", body="Burry Heights")
+    item = {"slug": "2007", "sha256": "ab" * 32, "path": "images/forays/2007.jpg", "size": 1,
+            "content_type": "image/jpeg", "filename": "2007.jpg"}
+    [part] = packet.card_parts(card, {"2007-report": {"title": "Report"}}, None, lambda _src: item)
+    out, blobs = [], {}
+    packet.emit_block(part, "p.b0", out, {}, blobs, "Owner", lambda _src: item)
+    assert out[0]["attributes"]["type"].endswith("CardBlock")
+    assert out[0]["translations"]["en"] == {"heading": "2007", "link_url": "/f/2007-report",
+                                            "link_label": "Report (PDF)", "body_text": "Burry Heights"}
+    assert out[0]["files"][0]["attachment"] == "media" and item["sha256"] in blobs
+
+
+def test_contributor_letter_links_point_at_the_ce_heading_anchors():
+    from foray_ce import editor
+
+    [segment] = editor.convert('<p class="contributor-letters"><a href="/en/contributors#letter-a">A</a></p>')
+    assert '<a href="/en/contributors#section-a">A</a>' in segment[1]

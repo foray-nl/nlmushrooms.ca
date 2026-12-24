@@ -60,3 +60,12 @@ def test_header_data_lists_the_social_accounts():
 def test_a_renamed_section_fails_loudly():
     with pytest.raises(ValueError):
         theme.build("/* Something else */\n.x { color: red; }\n")
+
+
+def test_copied_site_colours_follow_the_colour_mode():
+    from foray_ce import theme
+
+    out = theme.follow_colour_mode(".card { background: #fff; border: 1px solid #d9d9d9; color: #243542; }\n"
+                                   ".button { background: #243542; color: #fff; }")
+    assert "var(--bs-body-bg)" in out and "var(--bs-border-color)" in out and "var(--bs-emphasis-color)" in out
+    assert ".button { background: #243542; color: #fff; }" in out

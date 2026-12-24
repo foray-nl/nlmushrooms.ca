@@ -4,7 +4,8 @@
     python3 scripts/ce/a11y_check.py --base http://ce-hosted.localhost:3001/en \
         --axe /path/to/axe.min.js --out tmp/ce/a11y.json
 
-Runs axe-core (WCAG 2.0/2.1 A and AA) on the whole page at desktop and phone widths, then checks with the
+Runs axe-core (WCAG 2.0/2.1 A and AA) on the whole page at desktop and phone widths, in light and dark colour
+schemes (--schemes), then checks with the
 keyboard that every navigation menu opens, is reachable and closes, that focus stays visible, and that the
 "Read online" control opens the reader. Exit 1 when anything fails.
 """
@@ -53,13 +54,25 @@ def load(page, url, attempts=6):
         page.remove_listener("requestfailed", note)
 
 
+def colour_pairs(nodes):
+    """One example target per failing text/background pair, so a contrast report names every colour to fix."""
+    pairs = {}
+    for node in nodes:
+        for check in node.get("any", []):
+            data = check.get("data") or {}
+            if "fgColor" in data:
+                pair = f"{data['fgColor']} on {data.get('bgColor')}"
+                pairs.setdefault(pair, " ".join(map(str, node["target"]))[:140])
+    return pairs
+
+
 def run_axe(page, axe_path):
     page.add_script_tag(path=axe_path)
     found = page.evaluate(
         "tags => axe.run(document, {runOnly: {type: 'tag', values: tags}}).then(r => r.violations)", TAGS)
     return [{"id": v["id"], "impact": v["impact"], "count": len(v["nodes"]),
              "targets": [" ".join(map(str, n["target"])) for n in v["nodes"][:4]],
-             "summary": v["nodes"][0].get("failureSummary", "")[:300]} for v in found]
+             "summary": v["nodes"][0].get("failureSummary", "")[:300], "colors": colour_pairs(v["nodes"])} for v in found]
 
 
 def focus_walk(page, steps=40):
@@ -124,6 +137,7 @@ def main(argv=None):
     parser.add_argument("--base", required=True, help="site URL including the locale, e.g. https://host/en")
     parser.add_argument("--axe", required=True, help="path to axe.min.js")
     parser.add_argument("--paths", nargs="*", default=DEFAULT_PATHS)
+    parser.add_argument("--schemes", nargs="*", default=["light", "dark"], choices=["light", "dark"])
     parser.add_argument("--out")
     args = parser.parse_args(argv)
     from playwright.sync_api import sync_playwright
@@ -131,12 +145,12 @@ def main(argv=None):
     report = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width, height in WIDTHS:
-            page = browser.new_page(viewport={"width": width, "height": height}, bypass_csp=True)
+        for scheme, (width, height) in [(s, size) for s in args.schemes for size in WIDTHS]:
+            page = browser.new_page(viewport={"width": width, "height": height}, bypass_csp=True, color_scheme=scheme)
             for path in args.paths:
                 url = args.base.rstrip("/") + path
                 response, complete = load(page, url)
-                row = {"path": path, "width": width, "status": response.status if response else None,
+                row = {"path": path, "scheme": scheme, "width": width, "status": response.status if response else None,
                        "complete": complete, "axe": run_axe(page, args.axe)}
                 if width < 992:
                     toggler = page.locator(".navbar-toggler:visible").first
@@ -151,7 +165,7 @@ def main(argv=None):
                 if path.endswith("issue-1"):
                     row["reader"] = reader_check(page)
                 report.append(row)
-                print(width, path, row["status"], [f"{v['id']}x{v['count']}" for v in row["axe"]],
+                print(scheme, width, path, row["status"], [f"{v['id']}x{v['count']}" for v in row["axe"]],
                       row["complete"], row["menus"], len(row.get("focus", [])), row.get("reader", ""), flush=True)
             page.close()
         browser.close()
