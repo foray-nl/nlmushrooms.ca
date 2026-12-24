@@ -23,7 +23,7 @@ def build(root):
           - {name: Hidden Person, role: author, title: Two}
           - {name: Hidden Person, role: editor}
           - {name: Ann Author, role: photograph, page: 4}
-          - {name: Ann Author, role: photograph, page: 5}
+          - {name: A. Author, role: photograph, page: 5}
           - {name: Ann Author, role: photograph, page: 9}
           - {role: unread, page: 3}
     """)

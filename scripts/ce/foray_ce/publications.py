@@ -153,10 +153,11 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
                     unmatched.add(f"{name} ({source_key})")
                     continue
                 if role in ISSUE_ROLES:
-                    pages = grouped.setdefault((name, ISSUE_ROLES[role]), [])
+                    # by slug: two spellings of one name are one credit
+                    pages = grouped.setdefault((by_name[name], ISSUE_ROLES[role]), (name, []))[1]
                     if str(row.get("page") or "").isdigit():
                         pages.append(int(row["page"]))
-            for position, ((name, role), pages) in enumerate(grouped.items()):
+            for position, ((_slug, role), (name, pages)) in enumerate(grouped.items()):
                 text, was_cut = page_list(pages)
                 cut += was_cut
                 credit(name, role, "publication_issue", key, position, text or None)
@@ -171,8 +172,8 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
                                        {"issue": ref("publication_issue", key)}, position=position))
                 order = 0
                 for row in article["rows"]:
-                    if row["name"] in by_name and (row["name"], article_key) not in seen:
-                        seen.add((row["name"], article_key))
+                    if row["name"] in by_name and (by_name[row["name"]], article_key) not in seen:
+                        seen.add((by_name[row["name"]], article_key))
                         credit(row["name"], "author", "publication_article", article_key, order)
                         order += 1
 
