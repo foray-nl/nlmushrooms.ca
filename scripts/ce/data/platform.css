@@ -216,6 +216,8 @@ body:has(#page-container > .foray-poster) #main-nav .navbar .navbar-nav .nav-lin
 }
 /* Foray cards: link-coloured, underlined year. CE's card title does not follow the theme link colour yet. */
 .events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
+/* The host app's success colour is too light for white badge text, and themes have no success colour yet. */
+.text-bg-success { color: #10261c !important; }
 /* Foray year pages: poster beside the text */
 .content-block.foray-poster img { width: 100%; max-width: 25rem; height: auto; border-radius: 10px; }
 @media (min-width: 768px) {
