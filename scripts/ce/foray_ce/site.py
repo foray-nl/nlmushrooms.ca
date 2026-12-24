@@ -11,6 +11,8 @@ import unicodedata
 
 import yaml
 
+from . import generated
+
 EXCLUDE_DIRS = ("tmp", "docs", "archive", "layout", "vendor", "spec", "scripts", "manifests", "assets", "node_modules")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
 IMAGE_DIRS = ("images", "_wp_generated")
@@ -51,6 +53,7 @@ class Site:
         self.omphalina = read_yaml(root, "layout/omphalina.yml") or []
         self.socials = read_yaml(root, "layout/socials.yml") or []
         self.footer = read_yaml(root, "layout/footer.yml") or {}
+        self.pages.update({p["file"]: p for p in generated.discover(root, self.pages, self.home)})
 
     def own_slug(self, file):
         if file == self.home:
@@ -69,6 +72,8 @@ class Site:
         """Clean CE path without a locale prefix: '' for home, else 'past-forays/foray-2025'."""
         if file == self.home:
             return ""
+        if "fixed_path" in self.pages[file]:
+            return self.pages[file]["fixed_path"]
         return "/".join(self.own_slug(f) for f in self.chain(file))
 
     def old_paths(self, file):
@@ -77,6 +82,8 @@ class Site:
         forms = [f"/{file}", f"/{stem}"]
         if file == self.home:
             forms = ["/", "/index.html", "/index"]
+        elif stem.endswith("/index"):
+            forms = [f"/{file}", f"/{stem}", f"/{stem[:-len('/index')]}"]
         return forms
 
 

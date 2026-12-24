@@ -112,3 +112,35 @@ def test_real_fetcher_against_local_server_does_not_follow_redirects():
         assert fetch("http://127.0.0.1:1/")["status"] == 0
     finally:
         server.shutdown()
+
+
+def test_addresses_with_accents_or_dashes_are_encoded():
+    seen = []
+
+    class Opener:
+        def open(self, request, timeout):
+            seen.append(request.full_url)
+            raise OSError("stop here")
+
+    fetch = parity.Fetcher()
+    fetch.opener = Opener()
+    fetch("http://x.invalid/a\u2014b%20c?d=\u00e9#page=2")
+    assert seen == ["http://x.invalid/a%E2%80%94b%20c?d=%C3%A9#page=2"]
+
+
+def test_only_page_content_counts_and_platform_extras_are_informational():
+    old = parity.facts('<link rel="canonical" href="/a"><main><h1>A</h1><a href="x">x</a></main>')
+    new = parity.facts('<link rel="canonical" href="/a"><nav><h2>Menu</h2><a href="m">m</a></nav>'
+                       '<div id="page-container"><div><h2>a</h2></div><a href="x">x</a><h3>More</h3></div>'
+                       '<footer><a href="f">f</a></footer>')
+    assert new["links"] == 1
+    assert [d["field"] for d in parity.compare_pages(old, new)] == []
+    missing = parity.compare_pages(old, parity.facts('<link rel="canonical" href="/a"><div id="page-container"></div>'))
+    assert [(d["field"], d["informational"]) for d in missing] == [("headings", False), ("links", True)]
+
+
+def test_hidden_words_inside_a_heading_do_not_count():
+    old = '<main><h3><a href="x">Page 6<span class="visually-hidden">: read from here</span></a></h3></main>'
+    new = '<div id="page-container"><h5>Page 6</h5></div>'
+    diffs = parity.compare_pages(parity.facts(old), parity.facts(new))
+    assert not [d for d in diffs if d["field"] == "headings"]

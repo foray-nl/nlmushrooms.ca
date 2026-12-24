@@ -5,6 +5,8 @@ import re
 from . import site as sitelib
 
 KIND = {".pdf": "document", ".xlsx": "spreadsheet"}
+# Page thumbnails and covers referenced inline by generated lists: thousands of them, too many for one block each.
+THUMBNAIL_DIR = "images/omphalina/"
 
 
 def humanize(rel):
@@ -35,7 +37,8 @@ def _alt_texts(site):
     for volume in site.omphalina:
         for issue in volume["issues"]:
             label = sitelib.issue_label(volume["volume"], issue["issue"], volume["year"])
-            alts[issue["thumb"]] = f"Cover of {label}"
+            cover = issue.get("thumb") or f"{THUMBNAIL_DIR}covers/volume-{volume['volume']}-issue-{issue['issue']}.jpg"
+            alts[cover] = f"Cover of {label}"
     meta = site.meta
     if meta.get("image") and meta.get("image_alt"):
         alts[meta["image"]] = meta["image_alt"]
@@ -58,6 +61,9 @@ def build(site, files=None, hash_files=True):
             label = sitelib.issue_label(volume["volume"], issue["issue"], volume["year"])
             titles[issue["pdf"]] = label
             preferred[issue["pdf"]] = f"omphalina-{sitelib.roman(volume['volume'])}-{issue['issue']}"
+    for rel in images:
+        if rel.startswith(THUMBNAIL_DIR):
+            preferred[rel] = sitelib.slugify("omphalina-" + os.path.splitext(rel[len(THUMBNAIL_DIR):])[0])
     for path, (_ys, title, slug) in reports.items():
         titles[path], preferred[path] = title, slug
     alts = _alt_texts(site)
@@ -71,7 +77,8 @@ def build(site, files=None, hash_files=True):
         elif sitelib.is_lfs_pointer(full):
             status = "lfs_pointer"
         entry = {
-            "path": rel, "slug": slugs[rel], "kind": KIND.get(os.path.splitext(rel)[1].lower(), "image"),
+            "path": rel, "slug": slugs[rel], "kind": "thumbnail" if rel.startswith(THUMBNAIL_DIR)
+            else KIND.get(os.path.splitext(rel)[1].lower(), "image"),
             "title": titles.get(rel) or humanize(rel), "alt": alts.get(rel),
             "content_type": sitelib.content_type(rel), "filename": os.path.basename(rel),
             "status": status, "size": os.path.getsize(full) if status != "missing" else 0, "sha256": None,
