@@ -41,7 +41,7 @@ def test_volumes_issues_and_articles_become_records(site_root):
     assert issue["refs"] == {"volume": "publication_volume:omphalina-2", "upload": "upload:omphalina-ii-1"}
     titles = [a["translations"]["en"]["title"] for a in files["publication_articles"].values()]
     assert titles == ["One", "Two, by Ann Author and Hidden Person", "Notices"]
-    assert files["publication_articles"]["omphalina-2-1-01"]["attributes"] == {"position": 0, "start_page": 3}
+    assert files["publication_articles"]["omphalina-2-1-01"]["attributes"] == {"start_page": 3}
 
 
 def test_only_listed_people_are_credited_on_the_issue_and_its_articles(site_root):

@@ -164,7 +164,7 @@ def build(site, record, ref, uploads_by_path, people, community_key, stamp, gaps
 
             for position, article in enumerate(_articles(extra.get("contents") or [], rows)):
                 article_key = f"{key}-{position + 1:02d}"
-                attrs = {"position": position}
+                attrs = {}
                 start = next((r["page"] for r in article["rows"] if str(r.get("page") or "").isdigit()), None)
                 if start and int(start) > 0:
                     attrs["start_page"] = int(start)
