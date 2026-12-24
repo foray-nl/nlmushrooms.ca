@@ -12,6 +12,9 @@
     "navbar_link": "#ffffff",
     "footer_bg": "#243542",
     "footer_link": "#ffffff",
+    "section_nav_bg": "#fde2bd",
+    "section_nav_text": "#243542",
+    "section_nav_border": "#ee722a",
     "font": "tahoma"
   }
 }

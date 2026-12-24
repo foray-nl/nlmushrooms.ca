@@ -82,17 +82,6 @@ body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.a
 /* The banner already names the organisation: keep the account row slim, the name stays for screen readers */
 header #top-nav { justify-content: flex-end !important; padding-bottom: 0; }
 header #top-nav .navbar-brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Past forays cards: the whole poster, the year, the place and the dates, as on the site */
-.events-block-collection .card-img-top { object-fit: contain !important; height: auto !important; width: 100% !important; max-height: none !important; max-width: none !important; }
-.events-block-collection .card-title a { color: #b8480f !important; text-decoration: underline !important; }
-.events-block-collection :is(.event-hosts, .card-title ~ .badge, .event-datetime .badge) { display: none !important; }
-/* Section menu: a row above the page, not a side column */
-.row:has(> #sidebar_nav) > div { width: 100%; }
-.row > #sidebar_nav { order: -1; }
-#sidebar_nav .accordion { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin-bottom: 1rem; }
-#sidebar_nav .accordion > * { border: 0; background: none; }
-#sidebar_nav a { color: #243542; }
-#sidebar_nav a[aria-current="page"], #sidebar_nav a.active { color: #243542; font-weight: 700; text-decoration: underline; text-underline-offset: 0.4em; }
 /* Foray year pages: poster beside the text */
 .content-block.foray-poster img { width: 100%; max-width: 25rem; height: auto; border-radius: 10px; }
 @media (min-width: 768px) {

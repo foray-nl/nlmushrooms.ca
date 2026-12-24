@@ -3,6 +3,7 @@
 packet.yml, MANIFEST.json, one records/<type>.yml per record type and blobs/<sha256>. Every place where the
 protocol or the CE models cannot carry the data is recorded in the gap log against the numbered deficiency list.
 """
+import datetime as dt
 import hashlib
 import html
 import json
@@ -11,6 +12,7 @@ import re
 import shutil
 import subprocess
 import urllib.parse
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -381,6 +383,7 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
         refs = {"community": ref("community", COMMUNITY_KEY)}
         section = section_of(site, file)
         if section:
+            attrs["section_nav_placement"] = "top"
             refs["sidebar_nav"] = ref("navigation_area", f"section-{page_key(site, section)}")
         pages.append(record(key, attrs, {"en": texts}, refs))
         if body is None:
@@ -448,7 +451,9 @@ def emit_block(part, bkey, blocks, shared, blobs, owner, resolve, css_class=None
     if kind == "events":
         blocks.append(record(bkey, {"type": "BetterTogether::Content::EventsBlock", "privacy": "public", "visible": True,
                                     "content_data": {"event_scope": part[1], "item_limit": 50,
-                                                     "display_style": "grid"}}))
+                                                     "display_style": "grid", "card_image_shape": "portrait",
+                                                     "show_hosts": "false", "show_privacy": "false",
+                                                     "show_location": "true", "show_summary": "true"}}))
         return bkey
     if kind == "download":
         cover = part[4] if len(part) > 4 else None
@@ -534,7 +539,35 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
     return areas, items
 
 
-STATUS = {"held": "confirmed", "cancelled": "cancelled"}
+STATUS = {"held": "confirmed", "cancelled": "cancelled", "not_held": "cancelled"}
+ZONE = ZoneInfo("America/St_Johns")
+
+
+def event_dates(foray):
+    """Whole-day forays run to the end of the last day; a year with no confirmed dates is dated to the year."""
+    if foray.get("start"):
+        precision, first = "day", as_date(foray["start"])
+        last = as_date(foray["end"]) if foray.get("end") else first
+    else:
+        precision = "year"
+        first, last = dt.date(foray["year"], 1, 1), dt.date(foray["year"], 12, 31)
+    return {"date_precision": precision,
+            "starts_at": dt.datetime.combine(first, dt.time(0, 0), ZONE).isoformat(),
+            "ends_at": dt.datetime.combine(last, dt.time(23, 59, 59), ZONE).isoformat()}
+
+
+def as_date(value):
+    return value if isinstance(value, dt.date) else dt.date.fromisoformat(str(value))
+
+
+def event_description(foray):
+    """What the site's card says under the dates: a status worth reading, the blurb and the report."""
+    lines = []
+    if foray.get("status") == "cancelled":
+        lines.append("In-person foray cancelled.")
+    if foray.get("blurb"):
+        lines.append(foray["blurb"])
+    return " ".join(lines)
 
 
 def build_events(site, uploads_by_path, gaps, blobs):
@@ -543,32 +576,32 @@ def build_events(site, uploads_by_path, gaps, blobs):
         seen[foray["year"]] = seen.get(foray["year"], 0) + 1
         key = f"foray-{foray['year']}" + (f"-{seen[foray['year']]}" if seen[foray["year"]] > 1 else "")
         attrs = {"privacy": "public", "status": STATUS.get(foray.get("status", "held"), "draft"),
-                 "timezone": "America/St_Johns"}
-        if foray.get("start"):
-            attrs["starts_at"] = str(foray["start"])
-        if foray.get("end"):
-            attrs["ends_at"] = str(foray["end"])
+                 "timezone": "America/St_Johns", **event_dates(foray)}
         where = ", ".join(x for x in (foray.get("venue"), foray.get("area")) if x)
-        tr = {"name": foray["name"]}
         if where:
-            tr["description"] = where
+            attrs["place_name"] = where
+        tr = {"name": foray["name"]}
+        description = event_description(foray)
+        if description:
+            tr["description"] = description
+        refs = {}
+        if foray.get("page") in site.pages:
+            refs["main_page"] = ref("page", page_key(site, foray["page"]))
         files = []
         art = (foray.get("art") or {}).get("file")
         card = f"images/forays/{foray['year']}.jpg"
         art = card if card in uploads_by_path else art
         up = uploads_by_path.get(art) if art else None
+        if not up:
+            up = uploads_by_path.get("images/forays/default.jpg")
         if up:
             files.append(file_entry(up, "cover_image"))
             register_blob(blobs, up, site.meta["organization"]["legal_name"])
         elif art:
             gaps.add(4, "event-card_art-unresolved", f"card_art {art} is not an inventoried upload (missing file)")
         if foray.get("report"):
-            gaps.add(2, "event-report-ref", "Event has no report link; the report PDF stays an Upload and a page link")
-        if not foray.get("start"):
-            gaps.add(2, "event-without-dates", "Foray without a confirmed start date")
-        recs.append(record(key, attrs, {"en": tr}, files=files or None))
-    gaps.add(2, "event-fields", "Event has no year, venue or area fields; venue and area are folded into the "
-             "description, year comes from starts_at", len(recs))
+            gaps.add(2, "event-report-ref", "Event has no report link; the report is linked from the foray page")
+        recs.append(record(key, attrs, {"en": tr}, refs or None, files=files or None))
     return recs
 
 

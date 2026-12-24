@@ -70,7 +70,10 @@ def test_events_use_ce_fields_and_card_art_becomes_the_cover_image(built):
     assert events["foray-2021"]["attributes"]["status"] == "cancelled"
     assert events["foray-2025"]["attributes"]["status"] == "confirmed"
     assert not {"year", "venue", "area", "review_note"} & set(events["foray-2025"]["attributes"])
-    assert "refs" not in events["foray-2025"]
+    assert events["foray-2025"]["refs"] == {"main_page": "page:past-forays/foray-2025"}
+    assert events["foray-2025"]["attributes"]["place_name"] == "Pinchgut Lake, West"
+    assert events["foray-2025"]["attributes"]["date_precision"] == "day"
+    assert events["foray-2025"]["attributes"]["ends_at"].startswith("2025-09-28T23:59:59-02:30")
 
 
 def test_social_accounts_hang_off_a_community_contact_detail(built):
