@@ -303,6 +303,8 @@ def chrome_images(site, resolve):
 def section_of(site, file):
     """The page whose section menu this page shows, or None."""
     page = site.pages[file]
+    if page.get("generated"):
+        return None
     if page.get("subnav"):
         return file
     parent = page.get("parent")
@@ -473,10 +475,12 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
             continue
         area = f"section-{page_key(site, file)}"
         areas.append(record(area, {"visible": True}, {"en": {"name": page["name"]}}))
-        members = [file] + [f for f, p in site.pages.items() if p.get("parent") == file and not p.get("subnav_hidden")]
+        members = [file] + [f for f, p in site.pages.items() if p.get("parent") == file
+                            and not p.get("subnav_hidden") and not p.get("generated")]
         for pos, member in enumerate(members):
             items.append(record(f"{area}/{page_key(site, member)}",
-                                {"item_type": "link", "visible": True, "privacy": "public"}, None,
+                                {"item_type": "link", "visible": True, "privacy": "public"},
+                                {"en": {"title": site.pages[member]["name"]}},
                                 {"navigation_area": ref("navigation_area", area),
                                  "linkable": ref("page", page_key(site, member))}, position=pos))
     if site.footer.get("tagline"):

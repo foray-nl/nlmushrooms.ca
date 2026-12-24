@@ -11,9 +11,8 @@ from .blocks import VOID
 KEEP_AS_HTML = ("<table", "<form", "<iframe", "<video", "<audio")
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
 BLOCKS = HEADINGS | {"p", "ul", "ol", "blockquote", "address", "dl", "div", "section", "article", "figure", "nav"}
-# Wrapper classes worth carrying onto the block, so the stylesheet can still place it.
-LAYOUT_CLASSES = {"foray-records", "foray-neighbours", "foray-place", "issue-head", "issue-toc", "issue-meta",
-                  "issue-rows", "contributions", "social-list"}
+# Wrapper classes worth carrying onto a picture's block, so the stylesheet can still size it.
+LAYOUT_CLASSES = {"issue-cover"}
 SKIP_CLASSES = {"visually-hidden", "contributor-letters"}
 
 
@@ -68,6 +67,9 @@ class _Writer:
         self.keep_pictures = keep_pictures
         self.segments, self.html, self.run, self.classes = [], [], [], []
 
+    def picture(self, node):
+        return _thumbnail(node, 326 if self.keep_pictures else 150, node["attrs"].get("alt") or "")
+
     def inline(self, node, in_list=False):
         if isinstance(node, str):
             return escape(node, quote=False)
@@ -77,7 +79,7 @@ class _Writer:
         if tag == "br":
             return "<br>"
         if tag == "img":
-            return _thumbnail(node)
+            return self.picture(node)
         inner = "".join(self.inline(k, in_list) for k in node["kids"])
         if tag == "a":
             href = node["attrs"].get("href") or ""
@@ -122,6 +124,15 @@ class _Writer:
             self.html.append(markup)
 
     def walk(self, node):
+        """A layout class belongs to its own wrapper only, so that wrapper gets segments of its own."""
+        if not isinstance(node, str) and _classes(node) & LAYOUT_CLASSES and not _skipped(node):
+            self.flush()
+            self._walk(node)
+            self.flush()
+        else:
+            self._walk(node)
+
+    def _walk(self, node):
         if isinstance(node, str):
             self.run.append(escape(node, quote=False))
             return
@@ -129,10 +140,14 @@ class _Writer:
             return
         tag, names = node["tag"], _classes(node)
         self.classes.extend(names & LAYOUT_CLASSES)
+        linked = [k for k in node["kids"] if tag == "a" and not isinstance(k, str) and k["tag"] == "img"]
+        if linked and (self.keep_pictures or not linked[0]["attrs"].get("alt")):
+            self.run.append(self.inline(node) + "<br>")
+            return
         if tag == "img":
             alt, src = node["attrs"].get("alt") or "", node["attrs"].get("src") or ""
             if self.keep_pictures or not alt:
-                self.run.append(_thumbnail(node, 326 if self.keep_pictures else 150, alt) + "<br>")
+                self.run.append(self.picture(node) + "<br>")
                 return
             keep = sorted(set(self.classes))
             self.flush()

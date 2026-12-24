@@ -39,8 +39,19 @@ h1, h2, h3, h4 { font-weight: 700; line-height: normal; }
 header .navbar .navbar-nav .nav-link { font-weight: 600; border-radius: 4px; padding: 0.4em 0.8em; }
 header .navbar .navbar-nav .nav-link.active { border-bottom-color: transparent; }
 header .navbar .navbar-nav .nav-link::before, header .navbar .navbar-nav .nav-link:not(.dropdown-toggle)::after { content: none; }
-header .navbar .navbar-nav .nav-link:hover, header .navbar .navbar-nav .nav-link:focus-visible, header .navbar .navbar-nav .nav-link[aria-current="page"], header .navbar .nav-item.dropdown:has([aria-current="page"]) > .nav-link { background: #b8480f; color: #fff; text-decoration: none; border-bottom-color: transparent; }
+header .navbar .navbar-nav .nav-link:hover, header .navbar .navbar-nav .nav-link:focus-visible, header .navbar .navbar-nav .nav-link[aria-current="page"], header .navbar .navbar-nav .nav-link.active { background: #b8480f; color: #fff; text-decoration: none; border-bottom-color: transparent; }
 header .navbar .dropdown-item[aria-current="page"] { background: #b8480f; color: #fff; }
+/* The site highlights no menu on a foray year page (the ones with a poster) */
+body:has(#page-container > .foray-poster) header .navbar .navbar-nav .nav-link.active:not([aria-current]):not(:hover):not(:focus-visible) { background: transparent; }
+#page-container .trix-content li { margin: 0; }
+/* Issue covers: a small picture with its text beside it */
+.content-block.issue-cover img { max-width: 12rem; height: auto; }
+@media (min-width: 768px) {
+  #page-container > .content-block.issue-cover { float: left; margin: 0 1.5rem 1rem 0 !important; width: 12rem; }
+  /* What follows the reader starts below the cover, not beside it */
+  #page-container > .content_pdf_reader_block ~ .content-block { clear: both; }
+  #page-container > :not([class*="home-"]) .trix-content p:has(> img:only-child) { float: left; clear: both; margin-right: 1.5rem; }
+}
 /* Text saved in the editor becomes plain divs: keep paragraph spacing */
 #page-container .trix-content > div { margin-bottom: 1rem; }
 /* Home page panels: one block each, placed as the site places them */
@@ -49,6 +60,7 @@ header .navbar .dropdown-item[aria-current="page"] { background: #b8480f; color:
 #page-container > [class*="home-"] img { max-width: 100%; height: auto; }
 #page-container > .home-foray, #page-container > .home-photo { background: none; border: 0; padding: 0; }
 #page-container > :is(.home-about, .home-foray) { text-align: center; }
+#page-container > .home-about .trix-content p:not(:has(img)) { text-align: justify; }
 #page-container:has(> .home-about) { display: grid; grid-template-columns: 1fr; gap: 1.5rem; align-items: start; }
 #page-container:has(> .home-about) > * { grid-column: 1 / -1; min-width: 0; width: 100%; }
 @media (min-width: 900px) {
@@ -60,12 +72,14 @@ header .navbar .dropdown-item[aria-current="page"] { background: #b8480f; color:
   #page-container > .home-photo { grid-area: photo; }
 }
 /* Past forays cards show the whole poster */
-.events-block-collection img { object-fit: contain !important; height: auto !important; }
+.events-block-collection .card-img-top { object-fit: contain !important; height: auto !important; width: 100% !important; }
 /* Section menu: a row above the page, not a side column */
 .row:has(> #sidebar_nav) > div { width: 100%; }
 .row > #sidebar_nav { order: -1; }
 #sidebar_nav .accordion { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; margin-bottom: 1rem; }
 #sidebar_nav .accordion > * { border: 0; background: none; }
+#sidebar_nav a { color: #243542; }
+#sidebar_nav a[aria-current="page"], #sidebar_nav a.active { color: #243542; font-weight: 700; text-decoration: underline; text-underline-offset: 0.4em; }
 /* Foray year pages: poster beside the text */
 .content-block.foray-poster img { width: 100%; max-width: 25rem; height: auto; border-radius: 10px; }
 @media (min-width: 768px) {

@@ -274,3 +274,14 @@ def test_section_pages_share_a_side_menu(site_root):
     for page in files["records/pages.yml"][1]:
         if "sidebar_nav" in page["refs"]:
             assert page["refs"]["sidebar_nav"].split(":", 1)[1] in areas
+
+
+def test_a_cover_class_stays_on_the_cover_and_off_the_text_around_it():
+    from foray_ce import editor
+
+    segments = editor.convert('<h1>Volume 1</h1><div><a class="issue-cover" href="/a.pdf">'
+                              '<img src="a.jpg" alt="Cover"></a></div><p>After</p>')
+
+    classes = {(kind, rest[0]): rest[-1] for kind, *rest in segments}
+    assert classes[("image", "a.jpg")] == ["issue-cover"]
+    assert [c for (kind, _), c in classes.items() if kind == "text"] == [[], []]
