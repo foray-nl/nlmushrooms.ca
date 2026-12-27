@@ -11,7 +11,7 @@ import unicodedata
 
 import yaml
 
-from . import generated
+from . import generated, publications
 
 EXCLUDE_DIRS = ("tmp", "docs", "archive", "layout", "vendor", "spec", "scripts", "manifests", "assets", "node_modules")
 IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp")
@@ -54,6 +54,9 @@ class Site:
         self.socials = read_yaml(root, "layout/socials.yml") or []
         self.footer = read_yaml(root, "layout/footer.yml") or {}
         self.pages.update({p["file"]: p for p in generated.discover(root, self.pages, self.home)})
+        for file, record_path in publications.record_paths(self.omphalina).items():
+            if file in self.pages:
+                self.pages[file]["record_path"] = record_path
 
     def own_slug(self, file):
         if file == self.home:
@@ -72,6 +75,8 @@ class Site:
         """Clean CE path without a locale prefix: '' for home, else 'past-forays/foray-2025'."""
         if file == self.home:
             return ""
+        if "record_path" in self.pages[file]:
+            return self.pages[file]["record_path"]
         if "fixed_path" in self.pages[file]:
             return self.pages[file]["fixed_path"]
         return "/".join(self.own_slug(f) for f in self.chain(file))

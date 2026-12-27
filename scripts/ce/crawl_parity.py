@@ -27,7 +27,7 @@ def main(argv=None, fetcher=None):
     parser.add_argument("--old", help="base URL of the old site; omit to skip page comparison")
     parser.add_argument("--locale-prefix", default="en")
     parser.add_argument("--upload-url-template", default=redirects.DEFAULT_UPLOAD_TEMPLATE)
-    parser.add_argument("--kinds", nargs="*", choices=["page", "netlify", "upload", "archive", "tooling"])
+    parser.add_argument("--kinds", nargs="*", choices=["page", "record", "netlify", "upload", "archive", "tooling"])
     parser.add_argument("--limit", type=int)
     parser.add_argument("--timeout", type=float, default=15)
     parser.add_argument("--delay", type=float, default=0.2)

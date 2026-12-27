@@ -16,7 +16,7 @@ def test_rewrites_pages_and_files_and_reports_the_rest(site_root):
             '<a href="nope.html">n</a> <a href="https://x.test/">e</a> <img src="images/x.png">')
     out = rewrite(html, "omphalina_2021.html")
     assert 'href="/en/past-forays/foray-2025#top"' in out
-    assert 'href="/en/omphalina"' in out
+    assert 'href="/en/publications/omphalina"' in out
     assert 'href="/f/a-article"' in out
     assert 'href="nope.html"' in out and 'href="https://x.test/"' in out and 'src="images/x.png"' in out
     assert report.summary() == {"rewritten": 3, "unresolved": 1, "inline_images": 1}

@@ -15,8 +15,8 @@ import os
 import sys
 
 DEFAULT_PATHS = [
-    "/", "/past-forays", "/past-forays/foray-2025", "/foray-2026", "/omphalina", "/omphalina/volume-17",
-    "/omphalina/volume-17/issue-1", "/omphalina/search", "/contributors", "/about-us/mission",
+    "/", "/past-forays", "/past-forays/foray-2025", "/foray-2026", "/publications/omphalina",
+    "/publications/omphalina/volumes/17", "/publications/omphalina/volumes/17/issues/1", "/omphalina/search", "/contributors", "/about-us/mission",
     "/about-us/contacts", "/membership", "/science", "/species-list-explanations", "/resources/fungal-websites",
 ]
 WIDTHS = [(1440, 900), (430, 900)]
@@ -159,10 +159,10 @@ def main(argv=None):
                         page.keyboard.press("Enter")
                         page.wait_for_timeout(600)
                 row["menus"] = menu_check(page) if path == "/" else []
-                if path == "/" or path.endswith("issue-1"):
+                if path == "/" or path.endswith("issues/1"):
                     load(page, url)
                     row["focus"] = focus_walk(page)
-                if path.endswith("issue-1"):
+                if path.endswith("issues/1"):
                     row["reader"] = reader_check(page)
                 report.append(row)
                 print(scheme, width, path, row["status"], [f"{v['id']}x{v['count']}" for v in row["axe"]],

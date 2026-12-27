@@ -22,6 +22,7 @@ from . import editor as editorlib
 from . import generated as generatedlib
 from . import links as linklib
 from . import people as peoplelib
+from . import publications as publicationlib
 from . import redirects as redirectlib
 from . import site as sitelib
 
@@ -363,6 +364,8 @@ def build_pages(site, uploads, gaps, blobs, rewrite=None):
     all_slugs = {u["slug"]: u for u in uploads if u["status"] == "ok"}
     shared = {}
     for file, page in site.pages.items():
+        if page.get("record_path"):
+            continue  # a publication record page replaces it
         parent = page.get("parent")
         order[parent] = order.get(parent, 0) + 1
         key = page_key(site, file)
@@ -527,11 +530,14 @@ def build_navigation(site, gaps, rewrite=None, prefix="en"):
                             {"en": {"title": group.capitalize()}},
                             {"navigation_area": ref("navigation_area", "platform-footer")}, position=index))
         for pos, file in enumerate(site.footer.get(group, [])):
-            refs = {"navigation_area": ref("navigation_area", "platform-footer"), "parent": ref("navigation_item", gkey),
-                    "linkable": ref("page", page_key(site, file))}
-            items.append(record(f"footer/{page_key(site, file)}", {"item_type": "link", "visible": True,
-                                                                 "privacy": "public"},
-                                None, refs, position=pos))
+            refs = {"navigation_area": ref("navigation_area", "platform-footer"), "parent": ref("navigation_item", gkey)}
+            attrs, texts = {"item_type": "link", "visible": True, "privacy": "public"}, None
+            if site.pages[file].get("record_path"):
+                attrs["url"] = f"/{prefix}/{site.path(file)}"
+                texts = {"en": {"title": site.pages[file]["name"]}}
+            else:
+                refs["linkable"] = ref("page", page_key(site, file))
+            items.append(record(f"footer/{page_key(site, file)}", attrs, texts, refs, position=pos))
     for file, page in site.pages.items():
         if not page.get("subnav"):
             continue
@@ -659,9 +665,6 @@ def build_misc(site, uploads_by_path, gaps, blobs):
         if account["platform"].lower() == "flickr":
             gaps.add(2, "social-flickr", "SocialMediaAccount::PLATFORMS has no Flickr")
     gaps.add(2, "social-icon", "SocialMediaAccount has no icon field; the icon follows the platform", len(socials))
-    omphalina = sum(len(v["issues"]) + 1 for v in site.omphalina)
-    gaps.add(2, "omphalina-model", "Omphalina volumes and issues have no seed type; the volume pages carry the issue "
-             "grid in their body and every issue PDF and cover is an Upload", omphalina)
     return community, contact, socials
 
 
@@ -691,7 +694,10 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
                  len(link_report.unresolved))
     areas, items = build_navigation(site, gaps, rewrite, prefix)
     events = build_events(site, by_path, gaps, blobs, rewrite)
-    persons, authorships = peoplelib.build(site, record, ref, gaps)
+    persons, by_name, unlisted = peoplelib.build(site, record, gaps)
+    publication_files, authorships = publicationlib.build(
+        site, record, ref, by_path, (by_name, unlisted), COMMUNITY_KEY, source_commit(site.root)[1], gaps, blobs,
+        file_entry, register_blob, rewrite=rewrite)
     community, contact, socials = build_misc(site, by_path, gaps, blobs)
     reds = redirectlib.records(redirectlib.build(site, uploads, prefix, upload_template))
     prefix_rules = [e for e in redirectlib.build(site, uploads, prefix, upload_template) if e["from"].endswith("/*")]
@@ -718,8 +724,10 @@ def build(site, uploads, prefix="en", upload_template=redirectlib.DEFAULT_UPLOAD
              "records/navigation_areas.yml": ("navigation_area", areas),
              "records/navigation_items.yml": ("navigation_item", items), "records/events.yml": ("event", events),
              "records/redirects.yml": ("redirect", reds)}
+    files.update(publication_files)
     if persons:
         files["records/people.yml"] = ("person", persons)
+    if authorships:
         files["records/authorships.yml"] = ("authorship", authorships)
     gaps.add(4, "cross-record-refs", "References use the type:key string form resolved packet-local; counted here",
              sum(len(r.get("refs", {})) for _t, recs in files.values() for r in recs))
