@@ -26,6 +26,8 @@ platform.save!
 
 # The site's pages credit contributors in their own text, not as a row of names above the title. Set page by page:
 # a platform-wide setting would also hide the credits on publications, which have none of their own.
+# An earlier version of this script did set it platform-wide, so put the default back.
+platform.update!(contributors_display_visibility: 'on')
 BetterTogether::Page.where(platform_id: platform.id).find_each do |page|
   page.update!(contributors_display_visibility: 'off') unless page.contributors_display_visibility == 'off'
 end

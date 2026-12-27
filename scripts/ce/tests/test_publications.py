@@ -85,7 +85,21 @@ def test_the_publication_page_replaces_the_index_page_and_keeps_its_introduction
 
 
 def test_introduction_is_the_text_between_the_heading_and_the_volume_list(tmp_path):
-    write(tmp_path, "omphalina.html", '<h1>Title</h1>\n<p>About it.</p>\n<a data-current-issue href="a.html">Now</a>\n<h2>Issues</h2>')
+    write(tmp_path, "omphalina.html", '<h1>Title</h1>\n<p>About it.</p>\n<ul>\n  <li><a data-current-issue href="a.html">Now</a></li>'
+          '\n  <li><a href="b.html">Back</a></li>\n</ul>\n<h2>Issues</h2>')
     site = type("Site", (), {"root": str(tmp_path)})()
-    assert publications.intro(site) == '<p>About it.</p>\n<a href="a.html">Now</a>'
+    assert publications.intro(site) == '<p>About it.</p>\n<ul>\n  <li><a href="b.html">Back</a></li>\n</ul>'
     assert publications.intro(site, lambda text, page: f"{page}: {text}").startswith("omphalina.html: <p>")
+
+
+def test_a_credit_finds_its_own_line_among_shortened_and_repeated_titles():
+    contents = ["Species by trail, by Ann Author", "Species by trail - lichens, by Lee Lichen",
+                "Irene and pines, by Ann Author", "Irene, by Ann Author",
+                "Review, by Ann Author", "Review, by Lee Lichen"]
+    rows = [{"name": name, "role": "author", "title": title} for name, title in
+            [("Lee Lichen", "Species by trail"), ("Ann Author", "Irene"), ("Lee Lichen", "Review")]]
+    found = {a["line"]: [r["name"] for r in a["rows"]] for a in publications._articles(contents, rows)}
+    assert found["Species by trail - lichens, by Lee Lichen"] == ["Lee Lichen"]
+    assert found["Irene, by Ann Author"] == ["Ann Author"]
+    assert found["Review, by Lee Lichen"] == ["Lee Lichen"]
+    assert len(found) == len(contents)

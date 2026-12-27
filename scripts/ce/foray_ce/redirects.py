@@ -72,7 +72,8 @@ def build(site, uploads, prefix="en", upload_template=DEFAULT_UPLOAD_TEMPLATE, i
         dest = target(prefix, site.path(file))
         for old in site.old_paths(file):
             if old != "/":
-                add(old, dest, 301, "page", file)
+                # A record page is built differently from the old page, so it is not compared with it.
+                add(old, dest, 301, "record" if "record_path" in site.pages[file] else "page", file)
     files = {}
     for item in uploads:
         dest = upload_template.format(slug=item["slug"])

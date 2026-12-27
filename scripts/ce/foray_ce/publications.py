@@ -37,7 +37,8 @@ def intro(site, rewrite=None):
     text = found.group(1).strip() if found else ""
     if not text:
         return None
-    text = text.replace(" data-current-issue", "")
+    # A link to today's issue would go stale: the publication page lists the issues itself.
+    text = re.sub(r"\s*<li>(?:(?!</li>).)*?data-current-issue(?:(?!</li>).)*</li>", "", text, flags=re.S)
     return rewrite(text, "omphalina.html") if rewrite else text
 
 
@@ -76,12 +77,21 @@ def page_list(pages):
     return out, False
 
 
+def _match(articles, title, name):
+    """The contents line a credit names. Shortened and repeated titles are told apart by the byline."""
+    wanted = _plain(title)
+    found = [a for a in articles if _plain(a["line"]).startswith(wanted)]
+    exact = [a for a in found if _plain(a["line"].rsplit(", by ", 1)[0]) == wanted]
+    named = [a for a in found if _plain(name) in _plain(a["line"].rsplit(", by ", 1)[-1])]
+    both = [a for a in exact if a in named]
+    return next(iter(both or named or exact or found), None)
+
+
 def _articles(contents, rows):
     """Contents lines in order, each with the credit rows that name it."""
     articles = [{"line": line, "rows": []} for line in contents]
     for row in (r for r in rows if r.get("role") == "author" and r.get("title")):
-        wanted = _plain(row["title"])
-        match = next((a for a in articles if _plain(a["line"]).startswith(wanted)), None)
+        match = _match(articles, row["title"], row.get("name") or "")
         if not match:
             match = {"line": row["title"], "rows": []}
             articles.append(match)
